@@ -1,0 +1,283 @@
+@import "tailwindcss" source(none);
+@source "../src";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is([data-theme="dark"] *));
+
+/*
+ * Design system definition.
+ *
+ * The @theme inline block maps CSS custom properties to Tailwind utility
+ * classes (e.g. --color-primary -> bg-primary, text-primary).
+ *
+ * Each `[data-theme="..."]` block below defines the actual color values
+ * (oklch) for one theme. The `data-theme` attribute lives on <html> and is
+ * switched at runtime by ThemeProvider (see src/hooks/useTheme.tsx). All
+ * colors MUST use oklch format.
+ *
+ * To add a new semantic color:
+ * 1. Add the variable to every `[data-theme="..."]` block below
+ * 2. Register it in @theme inline as --color-<name>: var(--<name>)
+ */
+
+@theme inline {
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --radius-2xl: calc(var(--radius) + 8px);
+  --radius-3xl: calc(var(--radius) + 12px);
+  --radius-4xl: calc(var(--radius) + 16px);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-ring-offset-background: var(--background);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+}
+
+:root {
+  --radius: 0.75rem;
+  --font-display: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
+  --font-body: "DM Sans", ui-sans-serif, system-ui, sans-serif;
+}
+
+/* ---------------------------------------------------------------------- */
+/* 1. Dark (default) — original teal / amber workspace theme              */
+/* ---------------------------------------------------------------------- */
+:root,
+[data-theme="dark"] {
+  --background: oklch(0.17 0.02 250);
+  --foreground: oklch(0.96 0.01 240);
+  --card: oklch(0.21 0.022 252);
+  --card-foreground: oklch(0.96 0.01 240);
+  --popover: oklch(0.21 0.022 252);
+  --popover-foreground: oklch(0.96 0.01 240);
+  --primary: oklch(0.79 0.15 184);
+  --primary-foreground: oklch(0.19 0.03 220);
+  --secondary: oklch(0.27 0.025 252);
+  --secondary-foreground: oklch(0.95 0.01 240);
+  --muted: oklch(0.25 0.02 252);
+  --muted-foreground: oklch(0.72 0.02 250);
+  --accent: oklch(0.82 0.14 78);
+  --accent-foreground: oklch(0.2 0.03 60);
+  --destructive: oklch(0.62 0.2 22);
+  --destructive-foreground: oklch(0.98 0.005 240);
+  --border: oklch(0.31 0.02 252);
+  --input: oklch(0.31 0.02 252);
+  --ring: oklch(0.79 0.15 184);
+  --chart-1: oklch(0.79 0.15 184);
+  --chart-2: oklch(0.82 0.14 78);
+  --chart-3: oklch(0.7 0.12 220);
+  --chart-4: oklch(0.75 0.13 150);
+  --chart-5: oklch(0.68 0.15 20);
+  --sidebar: oklch(0.19 0.02 252);
+  --sidebar-foreground: oklch(0.96 0.01 240);
+  --sidebar-primary: oklch(0.79 0.15 184);
+  --sidebar-primary-foreground: oklch(0.19 0.03 220);
+  --sidebar-accent: oklch(0.27 0.025 252);
+  --sidebar-accent-foreground: oklch(0.95 0.01 240);
+  --sidebar-border: oklch(0.31 0.02 252);
+  --sidebar-ring: oklch(0.79 0.15 184);
+
+  --gradient-hero: radial-gradient(120% 90% at 15% 0%,
+      oklch(0.79 0.15 184 / 0.18) 0%,
+      transparent 55%),
+    radial-gradient(90% 80% at 100% 10%, oklch(0.82 0.14 78 / 0.12) 0%, transparent 60%);
+  --gradient-line: linear-gradient(90deg, transparent, oklch(0.79 0.15 184 / 0.6), transparent);
+  --shadow-card: 0 1px 0 0 oklch(1 0 0 / 0.04) inset, 0 18px 40px -24px oklch(0 0 0 / 0.8);
+  --shadow-glow: 0 0 0 1px oklch(0.79 0.15 184 / 0.25), 0 12px 40px -12px oklch(0.79 0.15 184 / 0.35);
+}
+
+/* ---------------------------------------------------------------------- */
+/* 2. Light (default) — bright surfaces + understated navy/teal brand     */
+/*    colors merged in from the former "Professional" theme               */
+/* ---------------------------------------------------------------------- */
+[data-theme="light"] {
+  --background: oklch(0.985 0.004 240);
+  --foreground: oklch(0.2 0.02 250);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.2 0.02 250);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.2 0.02 250);
+  --primary: oklch(0.42 0.13 255);
+  --primary-foreground: oklch(0.98 0.005 240);
+  --secondary: oklch(0.95 0.01 240);
+  --secondary-foreground: oklch(0.22 0.02 250);
+  --muted: oklch(0.96 0.008 240);
+  --muted-foreground: oklch(0.47 0.02 250);
+  --accent: oklch(0.55 0.08 200);
+  --accent-foreground: oklch(0.98 0.005 240);
+  --destructive: oklch(0.55 0.21 25);
+  --destructive-foreground: oklch(0.98 0.005 240);
+  --border: oklch(0.9 0.008 240);
+  --input: oklch(0.9 0.008 240);
+  --ring: oklch(0.42 0.13 255);
+  --chart-1: oklch(0.42 0.13 255);
+  --chart-2: oklch(0.55 0.08 200);
+  --chart-3: oklch(0.6 0.03 250);
+  --chart-4: oklch(0.5 0.1 150);
+  --chart-5: oklch(0.45 0.09 300);
+  --sidebar: oklch(0.97 0.006 240);
+  --sidebar-foreground: oklch(0.2 0.02 250);
+  --sidebar-primary: oklch(0.42 0.13 255);
+  --sidebar-primary-foreground: oklch(0.98 0.005 240);
+  --sidebar-accent: oklch(0.95 0.01 240);
+  --sidebar-accent-foreground: oklch(0.22 0.02 250);
+  --sidebar-border: oklch(0.9 0.008 240);
+  --sidebar-ring: oklch(0.42 0.13 255);
+
+  --gradient-hero: radial-gradient(100% 70% at 10% 0%,
+      oklch(0.42 0.13 255 / 0.06) 0%,
+      transparent 55%),
+    radial-gradient(80% 60% at 100% 10%, oklch(0.55 0.08 200 / 0.05) 0%, transparent 60%);
+  --gradient-line: linear-gradient(90deg, transparent, oklch(0.42 0.13 255 / 0.35), transparent);
+  --shadow-card: 0 1px 0 0 oklch(1 0 0 / 0.7) inset, 0 8px 20px -16px oklch(0.2 0.02 250 / 0.15);
+  --shadow-glow: 0 0 0 1px oklch(0.42 0.13 255 / 0.15), 0 6px 20px -10px oklch(0.42 0.13 255 / 0.18);
+}
+
+/* ---------------------------------------------------------------------- */
+/* 3. Dragon — ember / fire theme with animated dragon backdrop           */
+/* ---------------------------------------------------------------------- */
+[data-theme="dragon"] {
+  --background: oklch(0.14 0.03 25);
+  --foreground: oklch(0.95 0.02 60);
+  --card: oklch(0.19 0.035 20);
+  --card-foreground: oklch(0.95 0.02 60);
+  --popover: oklch(0.19 0.035 20);
+  --popover-foreground: oklch(0.95 0.02 60);
+  --primary: oklch(0.68 0.19 40);
+  --primary-foreground: oklch(0.12 0.02 40);
+  --secondary: oklch(0.24 0.03 20);
+  --secondary-foreground: oklch(0.92 0.02 60);
+  --muted: oklch(0.22 0.03 20);
+  --muted-foreground: oklch(0.68 0.03 40);
+  --accent: oklch(0.78 0.15 85);
+  --accent-foreground: oklch(0.16 0.03 60);
+  --destructive: oklch(0.6 0.22 25);
+  --destructive-foreground: oklch(0.98 0.01 60);
+  --border: oklch(0.3 0.045 25);
+  --input: oklch(0.3 0.045 25);
+  --ring: oklch(0.68 0.19 40);
+  --chart-1: oklch(0.68 0.19 40);
+  --chart-2: oklch(0.78 0.15 85);
+  --chart-3: oklch(0.55 0.2 20);
+  --chart-4: oklch(0.6 0.18 10);
+  --chart-5: oklch(0.72 0.14 60);
+  --sidebar: oklch(0.12 0.03 25);
+  --sidebar-foreground: oklch(0.95 0.02 60);
+  --sidebar-primary: oklch(0.68 0.19 40);
+  --sidebar-primary-foreground: oklch(0.12 0.02 40);
+  --sidebar-accent: oklch(0.24 0.03 20);
+  --sidebar-accent-foreground: oklch(0.92 0.02 60);
+  --sidebar-border: oklch(0.3 0.045 25);
+  --sidebar-ring: oklch(0.68 0.19 40);
+
+  --dragon-ember-1: oklch(0.68 0.19 40);
+  --dragon-ember-2: oklch(0.78 0.15 85);
+
+  --gradient-hero: radial-gradient(130% 100% at 20% 0%,
+      oklch(0.68 0.19 40 / 0.28) 0%,
+      transparent 55%),
+    radial-gradient(90% 80% at 100% 15%, oklch(0.78 0.15 85 / 0.16) 0%, transparent 60%);
+  --gradient-line: linear-gradient(90deg, transparent, oklch(0.78 0.15 85 / 0.7), transparent);
+  --shadow-card: 0 1px 0 0 oklch(1 0 0 / 0.04) inset, 0 18px 40px -22px oklch(0 0 0 / 0.85);
+  --shadow-glow: 0 0 0 1px oklch(0.68 0.19 40 / 0.35), 0 14px 44px -12px oklch(0.68 0.19 40 / 0.45);
+}
+
+@theme inline {
+  --font-display: var(--font-display);
+  --font-sans: var(--font-body);
+}
+
+@layer base {
+  * {
+    border-color: var(--color-border);
+  }
+
+  body {
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+    font-family: var(--font-body);
+    -webkit-font-smoothing: antialiased;
+    transition: background-color 0.25s ease, color 0.25s ease;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+    letter-spacing: -0.02em;
+  }
+
+  ::selection {
+    background: oklch(0.79 0.15 184 / 0.3);
+  }
+}
+
+@utility hero-surface {
+  background-image: var(--gradient-hero);
+}
+
+@utility rule-line {
+  background-image: var(--gradient-line);
+}
+
+@utility card-surface {
+  background-color: var(--color-card);
+  border: 1px solid var(--color-border);
+  box-shadow: var(--shadow-card);
+  transition: background-color 0.25s ease, border-color 0.25s ease;
+}
+
+@utility glow-ring {
+  box-shadow: var(--shadow-glow);
+}
+
+/* ---------------------------------------------------------------------- */
+/* Dragon theme animation                                                 */
+/* ---------------------------------------------------------------------- */
+
+.dragon-fx {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.dragon-fx__canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
