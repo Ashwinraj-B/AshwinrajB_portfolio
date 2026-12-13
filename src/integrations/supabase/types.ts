@@ -10,6 +10,7 @@ export type Database = {
     Tables: {
       certifications: {
         Row: {
+          category: string;
           created_at: string;
           file_path: string;
           file_size: number;
@@ -22,6 +23,7 @@ export type Database = {
           year: string;
         };
         Insert: {
+          category?: string;
           created_at?: string;
           file_path?: string;
           file_size?: number;
@@ -34,6 +36,7 @@ export type Database = {
           year?: string;
         };
         Update: {
+          category?: string;
           created_at?: string;
           file_path?: string;
           file_size?: number;

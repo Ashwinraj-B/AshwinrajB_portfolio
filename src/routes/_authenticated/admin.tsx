@@ -405,11 +405,12 @@ function Admin() {
                 table="certifications"
                 queryKey={portfolioKeys.certifications}
                 fetcher={fetchCertifications}
-                blank={{ name: "New certification", issuer: "", year: "", sort_order: 99 }}
+                blank={{ name: "New certification", issuer: "", year: "", category: "", sort_order: 99 }}
                 fields={[
                   { key: "name", label: "Name" },
                   { key: "issuer", label: "Issuer" },
                   { key: "year", label: "Year" },
+                  { key: "category", label: "Category (groups certificates, e.g. Internships)" },
                   { key: "sort_order", label: "Order", type: "number" },
                   {
                     key: "file_path",

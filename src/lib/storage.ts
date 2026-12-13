@@ -8,6 +8,11 @@ export const MEDIA_BUCKET = "portfolio-media";
 export const IMAGE_MIME_TYPES = ["image/png", "image/jpeg", "image/webp", "image/gif"];
 export const DOCUMENT_MIME_TYPES = ["application/pdf", "image/png", "image/jpeg", "image/webp"];
 
+/** True for files served from /public or an absolute URL, as opposed to a Supabase Storage object path. */
+export function isStaticPath(path: string): boolean {
+    return path.startsWith("/") || /^https?:\/\//i.test(path);
+}
+
 /**
  * Build a public URL for a stored object. Safe to call with an empty path
  * (returns ""), so callers can do `path ? getPublicUrl(...) : null` or just
@@ -15,6 +20,8 @@ export const DOCUMENT_MIME_TYPES = ["application/pdf", "image/png", "image/jpeg"
  */
 export function getPublicUrl(bucket: string, path: string): string {
     if (!path) return "";
+    // Static files shipped with the site (e.g. "/certificates/...") and full URLs are used as-is.
+    if (isStaticPath(path)) return path;
     const { data } = supabase.storage.from(bucket).getPublicUrl(path);
     return data.publicUrl;
 }
@@ -47,7 +54,7 @@ export async function uploadFile(bucket: string, folder: string, file: File): Pr
 
 /** Best-effort delete — failures are swallowed since a missing file isn't worth surfacing. */
 export async function removeFile(bucket: string, path: string): Promise<void> {
-    if (!path) return;
+    if (!path || isStaticPath(path)) return; // static files are not in Storage
     try {
         await supabase.storage.from(bucket).remove([path]);
     } catch {

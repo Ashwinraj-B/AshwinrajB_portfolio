@@ -63,6 +63,17 @@ function Home() {
   const s = settings.data;
   const categories = Array.from(new Set((skills.data ?? []).map((k) => k.category)));
 
+  // Group certificates by category, keeping the order of first appearance (data is sorted by sort_order).
+  const certGroups = (() => {
+    const map = new Map<string, NonNullable<typeof certs.data>>();
+    for (const c of certs.data ?? []) {
+      const key = c.category?.trim() || "Other";
+      if (!map.has(key)) map.set(key, []);
+      map.get(key)!.push(c);
+    }
+    return Array.from(map, ([category, items]) => ({ category, items }));
+  })();
+
   return (
     <div className="min-h-screen bg-background text-foreground">
       <header className="sticky top-0 z-40 border-b border-border/60 bg-background/80 backdrop-blur">
@@ -304,64 +315,78 @@ function Home() {
         {certs.data?.length ? (
           <section className="py-16" id="certifications">
             <SectionHeading index="05" title="Certifications" />
-            <ul className="divide-y divide-border rounded-xl border border-border">
-              {certs.data.map((c) => {
-                const fileUrl = c.file_path ? getPublicUrl(CERTIFICATES_BUCKET, c.file_path) : "";
-                const isPdf = c.file_type === "application/pdf";
-                return (
-                  <li
-                    key={c.id}
-                    className="flex flex-wrap items-center justify-between gap-3 px-6 py-4"
-                  >
-                    <div className="flex items-center gap-3">
-                      {fileUrl ? (
-                        isPdf ? (
-                          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-secondary text-muted-foreground">
-                            <FileText className="h-5 w-5" />
-                          </span>
-                        ) : (
-                          <img
-                            src={fileUrl}
-                            alt=""
-                            className="h-10 w-10 shrink-0 rounded-md object-cover"
-                          />
-                        )
-                      ) : null}
-                      <div>
-                        <p className="font-medium">
-                          {fileUrl ? (
-                            <a
-                              href={fileUrl}
-                              target="_blank"
-                              rel="noreferrer"
-                              className="hover:text-primary"
-                            >
-                              {c.name}
-                            </a>
-                          ) : (
-                            c.name
-                          )}
-                        </p>
-                        <p className="text-sm text-muted-foreground">{c.issuer}</p>
-                      </div>
-                    </div>
-                    <div className="flex items-center gap-4">
-                      {fileUrl ? (
-                        <a
-                          href={fileUrl}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="inline-flex items-center gap-1 text-xs text-primary hover:underline"
+            <div className="space-y-10">
+              {certGroups.map((group) => (
+                <div key={group.category}>
+                  <h3 className="mb-3 flex items-baseline gap-2 text-sm font-semibold uppercase tracking-wider text-muted-foreground">
+                    {group.category}
+                    <span className="font-mono text-xs font-normal normal-case">
+                      {group.items.length}
+                    </span>
+                  </h3>
+                  <ul className="divide-y divide-border rounded-xl border border-border">
+                    {group.items.map((c) => {
+                      const fileUrl = c.file_path ? getPublicUrl(CERTIFICATES_BUCKET, c.file_path) : "";
+                      const isPdf = c.file_type === "application/pdf";
+                      return (
+                        <li
+                          key={c.id}
+                          className="flex flex-wrap items-center justify-between gap-3 px-6 py-4"
                         >
-                          View certificate <ArrowUpRight className="h-3 w-3" />
-                        </a>
-                      ) : null}
-                      <span className="font-mono text-xs text-muted-foreground">{c.year}</span>
-                    </div>
-                  </li>
-                );
-              })}
-            </ul>
+                          <div className="flex items-center gap-3">
+                            {fileUrl ? (
+                              isPdf ? (
+                                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-secondary text-muted-foreground">
+                                  <FileText className="h-5 w-5" />
+                                </span>
+                              ) : (
+                                <img
+                                  src={fileUrl}
+                                  alt=""
+                                  loading="lazy"
+                                  decoding="async"
+                                  className="h-10 w-10 shrink-0 rounded-md object-cover"
+                                />
+                              )
+                            ) : null}
+                            <div>
+                              <p className="font-medium">
+                                {fileUrl ? (
+                                  <a
+                                    href={fileUrl}
+                                    target="_blank"
+                                    rel="noreferrer"
+                                    className="hover:text-primary"
+                                  >
+                                    {c.name}
+                                  </a>
+                                ) : (
+                                  c.name
+                                )}
+                              </p>
+                              <p className="text-sm text-muted-foreground">{c.issuer}</p>
+                            </div>
+                          </div>
+                          <div className="flex items-center gap-4">
+                            {fileUrl ? (
+                              <a
+                                href={fileUrl}
+                                target="_blank"
+                                rel="noreferrer"
+                                className="inline-flex items-center gap-1 text-xs text-primary hover:underline"
+                              >
+                                View certificate <ArrowUpRight className="h-3 w-3" />
+                              </a>
+                            ) : null}
+                            <span className="font-mono text-xs text-muted-foreground">{c.year}</span>
+                          </div>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </div>
+              ))}
+            </div>
           </section>
         ) : null}
       </main>
