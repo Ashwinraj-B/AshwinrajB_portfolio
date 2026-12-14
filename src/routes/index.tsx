@@ -1,15 +1,18 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   ArrowUpRight,
+  ChevronRight,
   FileText,
   Github,
   Linkedin,
   Mail,
   MapPin,
+  Menu,
   Sparkles,
   Star,
+  X,
 } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
@@ -24,6 +27,7 @@ import {
   fetchSettings,
   fetchSkills,
   portfolioKeys,
+  type Certification,
 } from "@/lib/portfolio";
 import { CERTIFICATES_BUCKET, MEDIA_BUCKET, getPublicUrl } from "@/lib/storage";
 import { fetchGithubProfile, fetchGithubRepos, githubUsername, mergeProjects } from "@/lib/github";
@@ -89,6 +93,76 @@ function ProfileLink({
   );
 }
 
+type CourseFeatureProps = {
+  course?: Certification;
+};
+
+/** Decorative vector artwork used when a credential is being earned or has no file. */
+function CredentialArtwork() {
+  return (
+    <span className="credential-artwork" aria-hidden="true">
+      <svg viewBox="0 0 112 88" fill="none">
+        <path d="M13 67C26 54 34 59 44 42C54 24 70 19 98 24" stroke="var(--credential-art)" strokeWidth="1.5" strokeDasharray="3 4" />
+        <path d="M18 23C34 11 57 11 75 22C92 32 99 49 91 66" stroke="var(--credential-art-soft)" strokeWidth="1.25" />
+        <path d="M34 31L57 17L81 31L81 57L57 71L34 57V31Z" fill="var(--credential-art-fill)" stroke="var(--credential-art)" strokeWidth="1.4" />
+        <path d="M46 42H68M46 49H63" stroke="var(--credential-art)" strokeWidth="2" strokeLinecap="round" />
+        <circle cx="57" cy="17" r="4" fill="var(--credential-art)" />
+        <circle cx="81" cy="57" r="3.5" fill="var(--credential-art-soft)" />
+        <circle cx="34" cy="57" r="3.5" fill="var(--credential-art-soft)" />
+        <path d="M14 14L17 19L22 22L17 25L14 30L11 25L6 22L11 19L14 14Z" fill="var(--credential-art)" opacity=".75" />
+        <circle cx="98" cy="73" r="5" fill="var(--credential-art)" opacity=".4" />
+      </svg>
+    </span>
+  );
+}
+
+/** The IIT Patna course remains visible until its issued certificate is uploaded. */
+function IITPatnaCourseFeature({ course }: CourseFeatureProps) {
+  const name = course?.name || "AI & Data Science Certification";
+  const issuer = course?.issuer || "IIT Patna / Vishlesan I-Hub Foundation";
+  return (
+    <article className="iit-course-feature">
+      <div className="iit-course-art" aria-hidden="true">
+        <svg viewBox="0 0 300 230" fill="none">
+          <circle cx="148" cy="112" r="72" stroke="var(--course-art-line)" strokeWidth="1.2" strokeDasharray="4 7" />
+          <ellipse cx="148" cy="112" rx="111" ry="43" transform="rotate(-27 148 112)" stroke="var(--course-art-line)" strokeWidth="1.5" />
+          <ellipse cx="148" cy="112" rx="111" ry="43" transform="rotate(47 148 112)" stroke="var(--course-art-line)" strokeWidth="1.2" />
+          <path d="M91 146L148 63L205 146H91Z" fill="var(--course-art-fill)" stroke="var(--course-art-accent)" strokeWidth="1.6" />
+          <path d="M118 129L148 85L178 129H118Z" fill="var(--course-art-accent)" fillOpacity=".22" stroke="var(--course-art-accent)" />
+          <circle cx="148" cy="111" r="15" fill="var(--panel-solid)" stroke="var(--course-art-accent)" strokeWidth="1.5" />
+          <path d="M141 111H155M148 104V118" stroke="var(--course-art-accent)" strokeWidth="2" strokeLinecap="round" />
+          <circle cx="46" cy="65" r="6" fill="var(--course-art-accent)" />
+          <circle cx="249" cy="60" r="4" fill="var(--course-art-accent)" opacity=".8" />
+          <circle cx="229" cy="175" r="7" fill="var(--course-art-accent)" opacity=".55" />
+          <path d="M31 169C59 147 73 180 99 161M198 34C219 17 235 25 258 16" stroke="var(--course-art-line)" strokeWidth="2" strokeLinecap="round" />
+          <path d="M40 36L43 43L50 46L43 49L40 56L37 49L30 46L37 43L40 36Z" fill="var(--course-art-accent)" />
+          <path d="M260 123L263 130L270 133L263 136L260 143L257 136L250 133L257 130L260 123Z" fill="var(--course-art-accent)" opacity=".7" />
+        </svg>
+        <span className="iit-course-art-label">AI <i>/</i> DS</span>
+      </div>
+      <div className="iit-course-copy">
+        <div className="iit-course-meta">
+          <span className="iit-course-kicker">Current learning journey</span>
+          <span className="iit-course-status"><span aria-hidden="true" /> Ongoing</span>
+        </div>
+        <h3>{name}</h3>
+        <p className="iit-course-issuer">{issuer}</p>
+        <p className="iit-course-description">
+          This programme is currently in progress. The illustrated course record stays here until the issued credential is added.
+        </p>
+        <div className="iit-course-progress" role="img" aria-label="Course status: ongoing">
+          <span />
+        </div>
+        <p className="iit-course-footnote">In progress · Certificate pending</p>
+      </div>
+    </article>
+  );
+}
+
+function isIITPatnaAICourse(course: Certification): boolean {
+  return /iit\s*patna/i.test(course.issuer || "") && /ai.*data science/i.test(course.name || "");
+}
+
 const NAV_LINKS = [
   { href: "#top", label: "Home" },
   { href: "#about", label: "About" },
@@ -100,12 +174,35 @@ const NAV_LINKS = [
   { href: "#memories", label: "Memories" },
 ];
 
+const PORTFOLIO_LAYOUT_STYLES = `
+.portfolio-nav-toggle { display:none; align-items:center; justify-content:center; gap:.5rem; min-height:2.5rem; border:1px solid var(--panel-edge); border-radius:.8rem; background:color-mix(in oklab,var(--color-secondary) 68%,transparent); color:var(--foreground); font-size:.8rem; font-weight:600; transition:background-color 180ms ease,border-color 180ms ease; }
+.portfolio-nav-toggle:hover { background:var(--color-secondary); }
+.portfolio-nav-overlay { position:fixed; inset:0; z-index:90; display:flex; align-items:stretch; background:rgb(0 0 0 / .58); -webkit-backdrop-filter:blur(5px); backdrop-filter:blur(5px); animation:portfolio-nav-fade 180ms ease both; }
+.portfolio-nav-drawer { display:flex; flex-direction:column; gap:1.25rem; width:min(22rem,calc(100vw - 2.5rem)); height:100vh; height:100dvh; min-height:0; overflow-x:hidden; overflow-y:auto; overscroll-behavior:contain; padding:calc(1.25rem + env(safe-area-inset-top)) 1rem calc(1rem + env(safe-area-inset-bottom)); border-right:1px solid var(--panel-edge); background:var(--panel-solid); color:var(--foreground); box-shadow:1.5rem 0 4rem rgb(0 0 0 / .35); animation:portfolio-nav-drawer-in 220ms cubic-bezier(.2,.8,.2,1) both; }
+.portfolio-nav-drawer-head { display:flex; align-items:center; justify-content:space-between; gap:1rem; padding:0 .25rem .9rem; border-bottom:1px solid var(--panel-edge); }
+.portfolio-nav-drawer-links { display:grid; gap:.35rem; }
+.portfolio-nav-drawer-link { display:flex; min-height:2.85rem; align-items:center; justify-content:space-between; gap:.75rem; padding:.7rem .85rem; border:1px solid transparent; border-radius:.85rem; color:var(--muted-foreground); font-size:.92rem; font-weight:550; transition:background-color 160ms ease,color 160ms ease,border-color 160ms ease; }
+.portfolio-nav-drawer-link:hover,.portfolio-nav-drawer-link:focus-visible { background:color-mix(in oklab,var(--color-secondary) 78%,transparent); color:var(--foreground); outline:none; }
+.portfolio-nav-drawer-link[aria-current="location"] { border-color:color-mix(in oklab,var(--color-primary) 38%,transparent); background:color-mix(in oklab,var(--color-primary) 14%,transparent); color:var(--foreground); }
+.portfolio-nav-drawer-footer { display:grid; gap:.35rem; margin-top:auto; padding-top:1rem; border-top:1px solid var(--panel-edge); }
+.portfolio-home section[data-reveal] > .float-panel { padding:clamp(1rem,2.6vw,2.25rem); }
+.portfolio-home .portfolio-cert-card,.portfolio-home .portfolio-skill-card { min-width:0; }
+@keyframes portfolio-nav-fade { from { opacity:0; } to { opacity:1; } }
+@keyframes portfolio-nav-drawer-in { from { opacity:.7; transform:translateX(-1.25rem); } to { opacity:1; transform:translateX(0); } }
+@media (max-width:1100px),(max-height:760px) { .portfolio-nav-inline { display:none !important; } .portfolio-nav-toggle { display:inline-flex; } }
+@media (max-width:639px) { .portfolio-nav-drawer { width:min(20rem,calc(100vw - 2rem)); } .portfolio-nav-toggle { width:2.65rem; padding:0; } }
+@media (prefers-reduced-motion:reduce) { .portfolio-nav-overlay,.portfolio-nav-drawer,.portfolio-nav-toggle,.portfolio-nav-drawer-link { animation:none !important; transition:none !important; } }
+`;
+
 function Home() {
   const { user } = useSession();
   const isAdmin = useIsAdmin(user?.id);
   const dragon = useDragon();
   const { theme } = useTheme();
   const [activeSection, setActiveSection] = useState("top");
+  const [navOpen, setNavOpen] = useState(false);
+  const navPanelRef = useRef<HTMLElement | null>(null);
+  const navToggleRef = useRef<HTMLButtonElement | null>(null);
 
   const settings = useQuery({ queryKey: portfolioKeys.settings, queryFn: fetchSettings });
   const experiences = useQuery({ queryKey: portfolioKeys.experiences, queryFn: fetchExperiences });
@@ -135,11 +232,11 @@ function Home() {
   const s = settings.data;
   const heroImage = s?.hero_image_path ? getPublicUrl(MEDIA_BUCKET, s.hero_image_path) : "";
 
-  // The original home layout stays intact, with a five-item overview per section.
+  // Keep the homepage highlights concise, but always show every skill and certification.
   const homeExperiences = (experiences.data ?? []).slice(0, 5);
   const homeEducation = (education.data ?? []).slice(0, 5);
-  const homeSkills = (skills.data ?? []).slice(0, 5);
-  const homeCertifications = (certs.data ?? []).slice(0, 5);
+  const homeSkills = skills.data ?? [];
+  const homeCertifications = certs.data ?? [];
   const homeMemories = (memories.data ?? []).slice(0, 5);
   const allProjects = mergeProjects(projects.data ?? [], ghRepos.data, ghUser).slice(0, 5);
   const categories = Array.from(new Set(homeSkills.map((k) => k.category)));
@@ -150,7 +247,11 @@ function Home() {
     0,
   );
 
-  // Group certificates by category, keeping the order of first appearance (data is sorted by sort_order).
+  // Keep the IIT Patna course as a dedicated ongoing feature until a file is uploaded.
+  const iitPatnaCourse = homeCertifications.find(isIITPatnaAICourse);
+  const showIITPatnaOngoing = !iitPatnaCourse?.file_path;
+
+  // Group completed credentials by category; the ongoing course is rendered separately.
   const certGroups = (() => {
     const map = new Map<string, NonNullable<typeof certs.data>>();
     for (const c of homeCertifications) {
@@ -158,11 +259,14 @@ function Home() {
       if (!map.has(key)) map.set(key, []);
       map.get(key)!.push(c);
     }
-    return Array.from(map, ([category, items]) => ({ category, items }));
+    return Array.from(map, ([category, items]) => ({
+      category,
+      items: showIITPatnaOngoing ? items.filter((item) => !isIITPatnaAICourse(item)) : items,
+    })).filter((group) => group.items.length > 0);
   })();
 
   // Inner padding: the Dragon frames already supply their own.
-  const pad = dragon ? "p-2 sm:p-3" : "p-6";
+  const pad = dragon ? "p-2 sm:p-3" : "p-4 sm:p-5";
 
   const activeNavLinks = NAV_LINKS.filter(({ href }) => {
     if (href === "#top") return true;
@@ -171,7 +275,7 @@ function Home() {
     if (href === "#education") return education.isLoading || homeEducation.length > 0;
     if (href === "#projects") return projects.isLoading || ghRepos.isLoading || allProjects.length > 0;
     if (href === "#skills") return skills.isLoading || homeSkills.length > 0;
-    if (href === "#certifications") return certs.isLoading || homeCertifications.length > 0;
+    if (href === "#certifications") return true;
     if (href === "#memories") return memories.isLoading || homeMemories.length > 0;
     return false;
   });
@@ -187,6 +291,41 @@ function Home() {
     targets.forEach((target) => observer.observe(target));
     return () => observer.disconnect();
   }, [navSignature]);
+
+  // Compact navigation: lock background scrolling, support Escape, and trap focus.
+  useEffect(() => {
+    if (!navOpen) return;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    navPanelRef.current?.querySelector<HTMLElement>('a[href], button:not([disabled])')?.focus();
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setNavOpen(false);
+        return;
+      }
+      if (event.key !== "Tab") return;
+      const focusable = navPanelRef.current?.querySelectorAll<HTMLElement>(
+        'a[href], button:not([disabled])',
+      );
+      if (!focusable?.length) return;
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener("keydown", handleKeyDown);
+      navToggleRef.current?.focus();
+    };
+  }, [navOpen]);
 
   /* ------------------------------ hero body ------------------------------ */
   const heroBody = (
@@ -215,7 +354,7 @@ function Home() {
       <div
         className={cn(
           "relative z-10",
-          dragon ? "px-2 py-6 sm:px-6 sm:py-10" : "px-6 py-14 sm:px-12 sm:py-20",
+          dragon ? "px-2 py-6 sm:px-6 sm:py-10" : "px-5 py-9 sm:px-9 sm:py-14 lg:px-12 lg:py-16",
         )}
       >
         {settings.isLoading ? (
@@ -226,28 +365,28 @@ function Home() {
           </div>
         ) : (
           <>
-            <div className="flex flex-col items-start gap-6 sm:flex-row sm:items-center">
+            <div className="flex flex-col items-start gap-4 sm:flex-row sm:items-center sm:gap-6">
               {s?.avatar_path ? (
                 <img
                   src={getPublicUrl(MEDIA_BUCKET, s.avatar_path)}
                   alt={s.full_name}
-                  className="h-28 w-28 shrink-0 rounded-full object-cover ring-2 ring-primary/70 ring-offset-2 ring-offset-transparent sm:h-32 sm:w-32"
+                  className="h-24 w-24 shrink-0 rounded-full object-cover ring-2 ring-primary/70 ring-offset-2 ring-offset-transparent sm:h-28 sm:w-28 lg:h-32 lg:w-32"
                 />
               ) : null}
               <div>
-                <p className="mb-5 inline-flex items-center gap-2 rounded-full border border-border bg-card/70 px-3 py-1 text-xs text-muted-foreground backdrop-blur">
+                <p className="mb-3 inline-flex items-center gap-2 rounded-full border border-border bg-card/70 px-3 py-1 text-xs text-muted-foreground backdrop-blur sm:mb-4">
                   <Sparkles className="h-3.5 w-3.5 text-link" />
                   Open to AI / ML & Data Science roles
                 </p>
-                <h1 className="max-w-3xl text-4xl font-bold leading-[1.08] sm:text-6xl">
+                <h1 className="max-w-3xl break-words text-3xl font-bold leading-[1.08] sm:text-5xl lg:text-6xl">
                   {s?.full_name}
                 </h1>
               </div>
             </div>
-            <p className="mt-5 max-w-2xl text-lg text-foreground/90">{s?.headline}</p>
-            <p className="mt-2 max-w-2xl text-sm text-muted-foreground">{s?.tagline}</p>
+            <p className="mt-4 max-w-2xl text-base leading-relaxed text-foreground/90 sm:mt-5 sm:text-lg">{s?.headline}</p>
+            <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted-foreground">{s?.tagline}</p>
 
-            <div className="mt-8 flex flex-wrap items-center gap-3">
+            <div className="mt-6 flex flex-wrap items-center gap-2.5 sm:mt-8 sm:gap-3">
               {s?.email ? (
                 <CtaLink href={`mailto:${s.email}`}>
                   <Mail className="h-4 w-4" /> Get in touch
@@ -271,7 +410,7 @@ function Home() {
             </div>
 
             {s?.location ? (
-              <p className="mt-6 inline-flex items-center gap-2 text-sm text-muted-foreground">
+              <p className="mt-4 inline-flex items-center gap-2 text-sm text-muted-foreground sm:mt-6">
                 <MapPin className="h-4 w-4" /> {s.location}
               </p>
             ) : null}
@@ -282,9 +421,10 @@ function Home() {
   );
 
   return (
-    <div className="min-h-screen text-foreground">
+    <div className="portfolio-home min-h-screen text-foreground">
+      <style>{PORTFOLIO_LAYOUT_STYLES}</style>
       <a href="#main-content" className="portfolio-skip-link">Skip to main content</a>
-      <header className="portfolio-site-header sticky top-2 z-50 px-3 sm:px-6">
+      <header className="portfolio-site-header sticky top-2 z-50 px-2 sm:px-4 lg:px-6">
         <div className="float-panel mx-auto max-w-6xl overflow-hidden rounded-2xl">
           <div className="flex min-w-0 items-center justify-between gap-3 px-3 py-2.5 sm:px-5">
             <a href="#top" className="flex min-w-0 items-center gap-2.5 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
@@ -294,7 +434,19 @@ function Home() {
                 <span className="text-[11px] text-muted-foreground">Personal portfolio</span>
               </span>
             </a>
-            <div className="flex min-w-0 flex-1 items-center gap-1 overflow-x-auto" aria-label="Page sections">
+            <button
+              ref={navToggleRef}
+              type="button"
+              className="portfolio-nav-toggle px-3"
+              onClick={() => setNavOpen(true)}
+              aria-label="Open portfolio navigation"
+              aria-controls="portfolio-nav-drawer"
+              aria-expanded={navOpen}
+            >
+              <Menu className="h-4 w-4" />
+              <span className="hidden sm:inline">Sections</span>
+            </button>
+            <nav className="portfolio-nav-inline flex min-w-0 flex-1 items-center gap-1 overflow-x-auto" aria-label="Section navigation">
               {activeNavLinks.map((item) => (
                 <a key={item.href} href={item.href}
                   aria-current={activeSection === item.href.slice(1) ? "location" : undefined}
@@ -302,7 +454,7 @@ function Home() {
                   {item.label}
                 </a>
               ))}
-            </div>
+            </nav>
             <div className="flex shrink-0 items-center gap-1">
               <Link to="/linkedin" aria-label="LinkedIn profile" className="rounded-xl p-2 text-muted-foreground hover:bg-secondary hover:text-foreground"><Linkedin className="h-4 w-4" /></Link>
               <Link to="/github" aria-label="GitHub projects" className="rounded-xl p-2 text-muted-foreground hover:bg-secondary hover:text-foreground"><Github className="h-4 w-4" /></Link>
@@ -313,7 +465,64 @@ function Home() {
         </div>
       </header>
 
-      <main id="main-content" tabIndex={-1} className="mx-auto max-w-5xl space-y-6 px-4 pb-10 pt-6 outline-none sm:space-y-8 sm:px-6">
+      {navOpen ? (
+        <div className="portfolio-nav-overlay" role="presentation" onClick={() => setNavOpen(false)}>
+          <aside
+            id="portfolio-nav-drawer"
+            ref={navPanelRef}
+            className="portfolio-nav-drawer"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Portfolio navigation"
+            onClick={(event) => event.stopPropagation()}
+          >
+            <div className="portfolio-nav-drawer-head">
+              <div>
+                <p className="text-base font-semibold">Explore portfolio</p>
+                <p className="mt-1 text-xs text-muted-foreground">Jump to a section</p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setNavOpen(false)}
+                className="rounded-xl border border-border p-2 text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                aria-label="Close navigation"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+            <nav className="portfolio-nav-drawer-links" aria-label="Portfolio sections">
+              {activeNavLinks.map((item) => (
+                <a
+                  key={item.href}
+                  href={item.href}
+                  onClick={() => setNavOpen(false)}
+                  aria-current={activeSection === item.href.slice(1) ? "location" : undefined}
+                  className="portfolio-nav-drawer-link"
+                >
+                  <span>{item.label}</span>
+                  <ChevronRight className="h-4 w-4 shrink-0 opacity-60" />
+                </a>
+              ))}
+            </nav>
+            <div className="portfolio-nav-drawer-footer">
+              <p className="px-3 pb-1 text-[11px] font-semibold uppercase tracking-[.16em] text-muted-foreground">More</p>
+              <Link to="/linkedin" onClick={() => setNavOpen(false)} className="portfolio-nav-drawer-link">
+                <span>LinkedIn profile</span><ChevronRight className="h-4 w-4 shrink-0 opacity-60" />
+              </Link>
+              <Link to="/github" onClick={() => setNavOpen(false)} className="portfolio-nav-drawer-link">
+                <span>GitHub projects</span><ChevronRight className="h-4 w-4 shrink-0 opacity-60" />
+              </Link>
+              {isAdmin ? (
+                <Link to="/admin" onClick={() => setNavOpen(false)} className="portfolio-nav-drawer-link">
+                  <span>Admin dashboard</span><ChevronRight className="h-4 w-4 shrink-0 opacity-60" />
+                </Link>
+              ) : null}
+            </div>
+          </aside>
+        </div>
+      ) : null}
+
+      <main id="main-content" tabIndex={-1} className="mx-auto max-w-6xl space-y-6 px-3 pb-10 pt-5 outline-none sm:space-y-8 sm:px-5 sm:pt-6 lg:px-7">
         {/* Hero */}
         <section id="top" className="scroll-mt-24">
           {dragon ? (
@@ -331,12 +540,12 @@ function Home() {
             <div
               className={
                 s?.about_image_path
-                  ? "grid items-start gap-10 md:grid-cols-[minmax(0,1fr)_16rem]"
+                  ? "grid items-start gap-6 sm:gap-8 lg:grid-cols-[minmax(0,1fr)_16rem] lg:gap-10"
                   : ""
               }
             >
               <div>
-                <div className="max-w-3xl space-y-4 text-base leading-relaxed text-muted-foreground">
+                <div className="max-w-3xl space-y-3 text-sm leading-relaxed text-muted-foreground sm:space-y-4 sm:text-base">
                   {aboutText
                     .split("\n")
                     .filter(Boolean)
@@ -548,59 +757,78 @@ function Home() {
           </div>
         </FloatingSection>
 
-        {/* Skills */}
-        {skills.isLoading || categories.length ? (
-          <FloatingSection id="skills" index="05" title="Skills">
-            <div className="grid gap-5 sm:grid-cols-2">
-              {skills.isLoading ? <Skeleton className="h-32 w-full rounded-2xl" /> : null}
-              {categories.map((cat) => (
-                <FloatingCard key={cat} as="div" className={pad}>
-                  <h3 className="mb-4 text-sm font-semibold uppercase tracking-wider text-muted-foreground">
-                    {cat}
-                  </h3>
-                  <ul className="flex flex-wrap gap-2">
-                    {homeSkills
-                      .filter((k) => k.category === cat)
-                      .map((k) => (
-                        <li
-                          key={k.id}
-                          className="rounded-md bg-secondary px-2.5 py-1 text-sm text-secondary-foreground"
-                        >
-                          {k.name}
-                        </li>
-                      ))}
-                  </ul>
-                </FloatingCard>
-              ))}
+        {/* Skills — an open skill stream with category bands, not a tiled grid. */}
+        <FloatingSection id="skills" index="05" title="Skills">
+          {skills.isLoading ? <Skeleton className="h-28 w-full rounded-2xl" /> : null}
+          {skills.isError ? (
+            <div className="portfolio-data-state" role="alert">
+              <p>Skills could not be loaded right now.</p>
+              <Button size="sm" variant="secondary" onClick={() => void skills.refetch()}>Try again</Button>
             </div>
-          </FloatingSection>
-        ) : null}
+          ) : null}
+          {!skills.isLoading && !skills.isError && !homeSkills.length ? (
+            <p className="text-sm text-muted-foreground">Skills will appear here when they are added in Admin.</p>
+          ) : null}
+          {categories.length ? (
+            <div className="skill-weave">
+              {categories.map((cat, categoryIndex) => {
+                const items = homeSkills.filter((skill) => skill.category === cat);
+                return (
+                  <section key={cat} className="skill-weave-band" data-pattern={categoryIndex % 4}>
+                    <div className="skill-weave-heading">
+                      <span className="skill-weave-index">{String(categoryIndex + 1).padStart(2, "0")}</span>
+                      <h3>{cat}</h3>
+                      <span className="skill-weave-count">{items.length}</span>
+                    </div>
+                    <ul className="skill-weave-tags">
+                      {items.map((skill, skillIndex) => (
+                        <li key={skill.id} data-pattern={skillIndex % 5}>{skill.name}</li>
+                      ))}
+                    </ul>
+                  </section>
+                );
+              })}
+            </div>
+          ) : null}
+        </FloatingSection>
 
-        {/* Certifications — documents live in Supabase Storage (certificates bucket) */}
-        {certs.isLoading || homeCertifications.length ? (
-          <FloatingSection id="certifications" index="06" title="Certifications">
-            <div className="space-y-10">
-              {certGroups.map((group) => (
-                <div key={group.category}>
-                  <h3 className="mb-3 flex items-baseline gap-2 text-sm font-semibold uppercase tracking-wider text-muted-foreground">
-                    {group.category}
-                    <span className="font-mono text-xs font-normal normal-case">
-                      {group.items.length}
-                    </span>
-                  </h3>
-                  <ul className="card-surface divide-y divide-border overflow-hidden rounded-2xl">
-                    {group.items.map((c) => {
-                      const fileUrl = c.file_path
-                        ? getPublicUrl(CERTIFICATES_BUCKET, c.file_path)
-                        : "";
-                      const isPdf = c.file_type === "application/pdf";
-                      const previewUrl = c.preview_path
-                        ? getPublicUrl(CERTIFICATES_BUCKET, c.preview_path)
-                        : "";
-                      const thumb = previewUrl || (!isPdf ? fileUrl : "");
-                      return (
+        {/* Certifications — all records follow an editorial credential timeline, never a grid. */}
+        <FloatingSection id="certifications" index="06" title="Certifications">
+          <div className="certification-intro">
+            <p>Credentials, programmes and professional learning</p>
+            <span>{homeCertifications.length} records</span>
+          </div>
+
+          {showIITPatnaOngoing ? <IITPatnaCourseFeature course={iitPatnaCourse} /> : null}
+
+          {certs.isLoading ? <Skeleton className="mt-5 h-24 w-full rounded-2xl" /> : null}
+          {certs.isError ? (
+            <div className="portfolio-data-state mt-5" role="alert">
+              <p>Certificate records could not be loaded. The IIT Patna course illustration remains visible.</p>
+              <Button size="sm" variant="secondary" onClick={() => void certs.refetch()}>Retry certificates</Button>
+            </div>
+          ) : null}
+          {!certs.isLoading && !certs.isError && !homeCertifications.length ? (
+            <p className="mt-5 text-sm text-muted-foreground">No completed certificates have been added yet. The current IIT Patna programme remains visible above.</p>
+          ) : null}
+
+          <div className="credential-groups">
+            {certGroups.map((group, groupIndex) => (
+              <section key={group.category} className="credential-group" data-pattern={groupIndex % 4}>
+                <div className="credential-group-heading">
+                  <span className="credential-group-kicker">Collection {String(groupIndex + 1).padStart(2, "0")}</span>
+                  <h3>{group.category}</h3>
+                  <span>{group.items.length} {group.items.length === 1 ? "record" : "records"}</span>
+                </div>
+                <ol className="credential-timeline">
+                  {group.items.map((c, itemIndex) => {
+                    const fileUrl = c.file_path ? getPublicUrl(CERTIFICATES_BUCKET, c.file_path) : "";
+                    const isPdf = c.file_type === "application/pdf";
+                    const previewUrl = c.preview_path ? getPublicUrl(CERTIFICATES_BUCKET, c.preview_path) : "";
+                    const thumb = previewUrl || (!isPdf ? fileUrl : "");
+                    return (
+                      <li key={c.id} className="credential-entry" data-pattern={itemIndex % 4}>
                         <CertificateHover
-                          key={c.id}
                           previewUrl={previewUrl}
                           fileUrl={fileUrl}
                           isPdf={isPdf}
@@ -608,75 +836,44 @@ function Home() {
                           issuer={c.issuer}
                           year={c.year}
                         >
-                          <li className="flex flex-wrap items-center justify-between gap-3 px-5 py-4 transition-colors hover:bg-secondary/50 sm:px-6">
-                            <div className="flex items-center gap-3">
-                              {thumb ? (
-                                <img
-                                  src={thumb}
-                                  alt=""
-                                  loading="lazy"
-                                  decoding="async"
-                                  className="h-10 w-10 shrink-0 rounded-md border border-border object-cover object-top"
-                                />
-                              ) : fileUrl ? (
-                                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-secondary text-muted-foreground">
-                                  <FileText className="h-5 w-5" />
-                                </span>
-                              ) : null}
-                              <div>
-                                <p className="font-medium">
-                                  {fileUrl ? (
-                                    <a
-                                      href={fileUrl}
-                                      target="_blank"
-                                      rel="noreferrer"
-                                      className="hover:text-link"
-                                    >
-                                      {c.name}
-                                    </a>
-                                  ) : (
-                                    c.name
-                                  )}
-                                </p>
-                                <p className="text-sm text-muted-foreground">{c.issuer}</p>
+                          <article className="credential-card">
+                            {thumb ? (
+                              <img src={thumb} alt="" loading="lazy" decoding="async" className="credential-thumbnail" />
+                            ) : (
+                              <CredentialArtwork />
+                            )}
+                            <div className="credential-details">
+                              <div className="credential-title-row">
+                                <h4>{c.name}</h4>
+                                {c.year ? <span className="credential-year">{c.year}</span> : null}
+                              </div>
+                              {c.issuer ? <p className="credential-issuer">{c.issuer}</p> : null}
+                              <div className="credential-card-footer">
+                                <span>{isPdf ? "PDF credential" : fileUrl ? "Image credential" : "Credential record"}</span>
+                                {fileUrl ? (
+                                  <a href={fileUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-xs font-semibold text-link hover:underline">
+                                    View certificate <ArrowUpRight className="h-3 w-3" />
+                                  </a>
+                                ) : <span className="credential-no-file">Record saved</span>}
                               </div>
                             </div>
-                            <div className="flex items-center gap-4">
-                              {fileUrl ? (
-                                <a
-                                  href={fileUrl}
-                                  target="_blank"
-                                  rel="noreferrer"
-                                  className="inline-flex items-center gap-1 text-xs font-medium text-link hover:underline"
-                                >
-                                  View certificate <ArrowUpRight className="h-3 w-3" />
-                                </a>
-                              ) : null}
-                              <span className="font-mono text-xs text-muted-foreground">
-                                {c.year}
-                              </span>
-                            </div>
-                          </li>
+                          </article>
                         </CertificateHover>
-                      );
-                    })}
-                  </ul>
-                </div>
-              ))}
-            </div>
-            <div className="mt-8">
-              <ProfileLink
-                href={profileUrl(s?.linkedin_url, "/details/certifications/")}
-                icon={Linkedin}
-              >
-                Licenses &amp; certifications on LinkedIn
-              </ProfileLink>
-              <p className="mt-1 text-xs text-muted-foreground">
-                Rest the pointer on a certificate for a second to preview it.
-              </p>
-            </div>
-          </FloatingSection>
-        ) : null}
+                      </li>
+                    );
+                  })}
+                </ol>
+              </section>
+            ))}
+          </div>
+
+          <div className="mt-7">
+            <ProfileLink href={profileUrl(s?.linkedin_url, "/details/certifications/")} icon={Linkedin}>
+              Licenses &amp; certifications on LinkedIn
+            </ProfileLink>
+            <p className="mt-1 text-xs text-muted-foreground">Rest the pointer on a certificate for a larger preview.</p>
+          </div>
+        </FloatingSection>
 
         {/* Memories — memorable photos from Supabase Storage (portfolio-media bucket) */}
         {memories.isLoading || homeMemories.length ? (
@@ -688,7 +885,7 @@ function Home() {
       </main>
 
       <footer className="px-4 pb-8 sm:px-6">
-        <div className="float-panel mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3 rounded-3xl px-6 py-5 text-sm text-muted-foreground">
+        <div className="float-panel mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 rounded-3xl px-4 py-4 text-sm text-muted-foreground sm:px-6 sm:py-5">
           <p>
             © {new Date().getFullYear()} {s?.full_name}
           </p>

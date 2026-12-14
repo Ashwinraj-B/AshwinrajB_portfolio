@@ -38,26 +38,28 @@ export function FloatingSection({
       return;
     }
     setRevealReady(true);
-    const observer = new IntersectionObserver(([entry]) => {
-      if (entry.isIntersecting) {
-        setRevealed(true);
-        observer.unobserve(node);
-      }
-    }, { threshold: 0.12, rootMargin: "0px 0px -5% 0px" });
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        // Reveal on entry and fade away again after the section leaves view.
+        setRevealed(entry.isIntersecting);
+      },
+      // Threshold zero is important for tall sections: any visible portion counts.
+      { threshold: 0, rootMargin: "-2% 0px -4% 0px" },
+    );
     observer.observe(node);
     return () => observer.disconnect();
   }, []);
 
   const heading = title ? <SectionHeading index={index} title={title} /> : null;
   return (
-    <section ref={sectionRef} id={id} data-reveal className={cn("scroll-mt-28", revealReady && "reveal-section", revealed && "is-revealed")}>
+    <section ref={sectionRef} id={id} data-reveal className={cn("floating-flow-section scroll-mt-28", revealReady && "reveal-section", revealed && "is-revealed")}>
       {dragon ? (
-        <DracoFrame variant="red-wing-crest" className={cn("draco-section", className)}>
+        <DracoFrame variant="red-wing-crest" className={cn("draco-section portfolio-section-surface", className)}>
           {heading}
           {children}
         </DracoFrame>
       ) : (
-        <div className={cn("float-panel rounded-3xl p-6 sm:p-10", className)}>
+        <div className={cn("float-panel portfolio-section-surface rounded-3xl p-6 sm:p-10", className)}>
           {heading}
           {children}
         </div>
