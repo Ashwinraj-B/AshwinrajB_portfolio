@@ -108,3 +108,13 @@ export async function fetchAdminLinkedInInterests(): Promise<LinkedInInterest[]>
   if (error) throw new Error(error.message);
   return data ?? [];
 }
+
+
+export async function fetchAdminLinkedInPosts(): Promise<LinkedInPost[]> {
+  const query = supabase.from("linkedin_posts" as never).select("*")
+    .order("posted_at", { ascending: false, nullsFirst: false })
+    .limit(500);
+  const { data, error } = await (query as unknown as Promise<QueryResult<LinkedInPost>>);
+  if (error) throw new Error(error.message);
+  return data ?? [];
+}
