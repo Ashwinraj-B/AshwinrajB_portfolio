@@ -7,14 +7,14 @@
 The GitHub connector uses the public GitHub REST API and imports only the following supported categories:
 
 - **Public profile:** display name, bio and avatar.
-- **Public repositories:** original, non-fork, non-archived repositories. Private repositories are never requested.
+- **Public repositories:** all public repositories, including forks, archived repositories and the profile-README repository. Private repositories are never requested.
 - **Repository details:** description, repository URL and homepage/demo URL.
 - **Technology metadata:** the primary programming language and repository topics.
 - **Homepage selection:** imported projects are stored in Supabase. New projects remain hidden from the homepage until **Show on homepage** is enabled in Admin → Projects.
 
 Matching curated projects retain their manually written content and are locked against automatic text replacement. Profile fields are only filled when the corresponding site field is empty. Use **Lock GitHub sync** in the project editor to keep a repository's title, summary, technologies and links under manual control.
 
-The sync paginates public repositories (100 per page) and has a safety ceiling of 2,000 results per run. Forks and archived repositories are intentionally not promoted into portfolio projects.
+The sync paginates public repositories (100 per page) and has a safety ceiling of 2,000 results per run. Imported repository records are hidden from the homepage by default, so you can decide which original projects, forks or archived repositories to feature.
 
 ### LinkedIn — OpenID Connect basic profile
 
