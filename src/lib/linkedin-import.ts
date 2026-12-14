@@ -1,10 +1,10 @@
 import type { Certification, Education, Experience, Skill, SiteSettings } from "@/lib/portfolio";
 
 /**
- * LinkedIn has no public API for personal profiles, so the portfolio is updated from
- * LinkedIn's own "Get a copy of your data" export. Everything below runs in the admin's
- * browser. Only the fields listed here are read; the export's address, birth date and
- * other private columns are never looked at or stored.
+ * The official LinkedIn OpenID Connect API supplies basic identity fields only. This
+ * planner handles the separate LinkedIn "Get a copy of your data" export for detailed
+ * profile sections. Everything below runs in the admin's browser and only reads the
+ * whitelisted columns; unrelated private export fields are never stored.
  */
 
 /** Minimal RFC-4180 CSV parser (quoted fields, escaped quotes, newlines inside quotes, BOM). */
