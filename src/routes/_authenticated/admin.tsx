@@ -13,6 +13,7 @@ import { Switch } from "@/components/ui/switch";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { UploadField } from "@/components/admin/UploadField";
 import { LinkedInImport } from "@/components/admin/LinkedInImport";
+import { BundledFilesUploader } from "@/components/admin/BundledFilesUploader";
 import { useIsAdmin, useSession } from "@/hooks/useAuth";
 import { CERTIFICATES_BUCKET, MEDIA_BUCKET } from "@/lib/storage";
 import {
@@ -300,6 +301,7 @@ function SettingsEditor() {
           [
             ["avatar_path", "Profile photo (round, top of the page)"],
             ["about_image_path", "About photo (portrait beside the About text)"],
+            ["hero_image_path", "Hero background photo (top banner)"],
           ] as const
         ).map(([key, label]) => (
           <div key={key} className="space-y-2">
@@ -528,6 +530,7 @@ function Admin() {
             </TabsContent>
 
             <TabsContent value="certs">
+              <BundledFilesUploader />
               <CollectionEditor
                 table="certifications"
                 queryKey={portfolioKeys.certifications}

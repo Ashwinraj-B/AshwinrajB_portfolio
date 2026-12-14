@@ -25,6 +25,8 @@ import {
 } from "@/lib/portfolio";
 import { CERTIFICATES_BUCKET, MEDIA_BUCKET, getPublicUrl } from "@/lib/storage";
 import { fetchGithubRepos, githubUsername, mergeProjects } from "@/lib/github";
+import { ProjectReadmeHover, ReadmeButton } from "@/components/ProjectReadmeHover";
+import { CertificateHover } from "@/components/CertificateHover";
 import { useIsAdmin, useSession } from "@/hooks/useAuth";
 import { ThemeSwitcher } from "@/components/ThemeSwitcher";
 import { DragonBackground } from "@/components/DragonBackground";
@@ -108,6 +110,9 @@ function Home() {
     staleTime: 10 * 60 * 1000,
     retry: false, // rate-limited or offline: fall back to the saved projects
   });
+  const heroImage = settings.data?.hero_image_path
+    ? getPublicUrl(MEDIA_BUCKET, settings.data.hero_image_path)
+    : "";
   const allProjects = mergeProjects(projects.data ?? [], ghRepos.data, ghUser);
   const certs = useQuery({ queryKey: portfolioKeys.certifications, queryFn: fetchCertifications });
 
@@ -163,8 +168,25 @@ function Home() {
 
       <main className="mx-auto max-w-5xl px-6">
         {/* Hero */}
-        <section className="hero-surface relative -mx-6 overflow-hidden px-6 py-20 sm:py-28">
-          <DragonBackground />
+        <section
+          data-theme={heroImage ? "dark" : undefined}
+          className="hero-surface relative -mx-6 overflow-hidden px-6 py-20 text-foreground sm:py-28"
+        >
+          {heroImage ? (
+            <>
+              <div
+                aria-hidden="true"
+                className="absolute inset-0 bg-black bg-no-repeat [background-position:15%_0%] [background-size:auto_230%] sm:[background-position:96%_0%] sm:[background-size:auto_210%]"
+                style={{ backgroundImage: `url("${heroImage}")` }}
+              />
+              <div
+                aria-hidden="true"
+                className="absolute inset-0 bg-gradient-to-r from-black via-black/80 to-black/10 sm:via-black/55"
+              />
+            </>
+          ) : (
+            <DragonBackground />
+          )}
           <div className="relative z-10">
             {settings.isLoading ? (
               <div className="space-y-4">
@@ -342,80 +364,84 @@ function Home() {
           <SectionHeading index="04" title="Projects" />
           <div className="grid gap-4 sm:grid-cols-2">
             {allProjects.map((p) => (
-              <article
-                key={p.id}
-                className={`card-surface overflow-hidden rounded-xl transition-shadow hover:glow-ring ${
-                  p.featured ? "sm:col-span-2" : ""
-                }`}
-              >
-                {p.image_path ? (
-                  <img
-                    src={getPublicUrl(MEDIA_BUCKET, p.image_path)}
-                    alt={p.title}
-                    className="aspect-video w-full object-cover"
-                  />
-                ) : null}
-                <div className="p-6">
-                  <div className="flex items-start justify-between gap-3">
-                    <h3 className="text-lg font-semibold">{p.title}</h3>
-                    {p.featured ? <Badge variant="secondary">Featured</Badge> : null}
-                  </div>
-                  <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{p.summary}</p>
-                  {p.tech?.length ? (
-                    <ul className="mt-4 flex flex-wrap gap-2">
-                      {p.tech.map((t) => (
-                        <li
-                          key={t}
-                          className="rounded-md border border-border bg-secondary px-2 py-0.5 font-mono text-xs text-muted-foreground"
-                        >
-                          {t}
-                        </li>
-                      ))}
-                    </ul>
+              <ProjectReadmeHover key={p.id} repoUrl={p.repo_url} title={p.title}>
+                <article
+                  className={`card-surface overflow-hidden rounded-xl transition-shadow hover:glow-ring ${
+                    p.featured ? "sm:col-span-2" : ""
+                  }`}
+                >
+                  {p.image_path ? (
+                    <img
+                      src={getPublicUrl(MEDIA_BUCKET, p.image_path)}
+                      alt={p.title}
+                      className="aspect-video w-full object-cover"
+                    />
                   ) : null}
-                  {p.fromGithub ? (
-                    <p className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground">
-                      {p.language ? <span>{p.language}</span> : null}
-                      {p.stars ? (
-                        <span className="inline-flex items-center gap-1">
-                          <Star className="h-3 w-3" /> {p.stars}
-                        </span>
-                      ) : null}
-                      {p.pushedAt ? (
-                        <span>
-                          Updated{" "}
-                          {new Date(p.pushedAt).toLocaleDateString("en-GB", {
-                            month: "short",
-                            year: "numeric",
-                          })}
-                        </span>
-                      ) : null}
+                  <div className="p-6">
+                    <div className="flex items-start justify-between gap-3">
+                      <h3 className="text-lg font-semibold">{p.title}</h3>
+                      {p.featured ? <Badge variant="secondary">Featured</Badge> : null}
+                    </div>
+                    <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
+                      {p.summary}
                     </p>
-                  ) : null}
-                  <div className="mt-4 flex gap-3 text-sm">
-                    {p.repo_url ? (
-                      <a
-                        className="inline-flex items-center gap-1 text-primary hover:underline"
-                        href={p.repo_url}
-                        target="_blank"
-                        rel="noreferrer"
-                      >
-                        Code <ArrowUpRight className="h-3.5 w-3.5" />
-                      </a>
+                    {p.tech?.length ? (
+                      <ul className="mt-4 flex flex-wrap gap-2">
+                        {p.tech.map((t) => (
+                          <li
+                            key={t}
+                            className="rounded-md border border-border bg-secondary px-2 py-0.5 font-mono text-xs text-muted-foreground"
+                          >
+                            {t}
+                          </li>
+                        ))}
+                      </ul>
                     ) : null}
-                    {p.demo_url ? (
-                      <a
-                        className="inline-flex items-center gap-1 text-accent hover:underline"
-                        href={p.demo_url}
-                        target="_blank"
-                        rel="noreferrer"
-                      >
-                        Live demo <ArrowUpRight className="h-3.5 w-3.5" />
-                      </a>
+                    {p.fromGithub ? (
+                      <p className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground">
+                        {p.language ? <span>{p.language}</span> : null}
+                        {p.stars ? (
+                          <span className="inline-flex items-center gap-1">
+                            <Star className="h-3 w-3" /> {p.stars}
+                          </span>
+                        ) : null}
+                        {p.pushedAt ? (
+                          <span>
+                            Updated{" "}
+                            {new Date(p.pushedAt).toLocaleDateString("en-GB", {
+                              month: "short",
+                              year: "numeric",
+                            })}
+                          </span>
+                        ) : null}
+                      </p>
                     ) : null}
+                    <div className="mt-4 flex gap-3 text-sm">
+                      {p.repo_url ? (
+                        <a
+                          className="inline-flex items-center gap-1 text-primary hover:underline"
+                          href={p.repo_url}
+                          target="_blank"
+                          rel="noreferrer"
+                        >
+                          Code <ArrowUpRight className="h-3.5 w-3.5" />
+                        </a>
+                      ) : null}
+                      {p.repo_url ? <ReadmeButton repoUrl={p.repo_url} title={p.title} /> : null}
+                      {p.demo_url ? (
+                        <a
+                          className="inline-flex items-center gap-1 text-accent hover:underline"
+                          href={p.demo_url}
+                          target="_blank"
+                          rel="noreferrer"
+                        >
+                          Live demo <ArrowUpRight className="h-3.5 w-3.5" />
+                        </a>
+                      ) : null}
+                    </div>
                   </div>
-                </div>
-              </article>
+                </article>
+              </ProjectReadmeHover>
             ))}
           </div>
           <div className="mt-6">
@@ -475,61 +501,70 @@ function Home() {
                         ? getPublicUrl(CERTIFICATES_BUCKET, c.file_path)
                         : "";
                       const isPdf = c.file_type === "application/pdf";
+                      const previewUrl = c.preview_path
+                        ? getPublicUrl(CERTIFICATES_BUCKET, c.preview_path)
+                        : "";
+                      const thumb = previewUrl || (!isPdf ? fileUrl : "");
                       return (
-                        <li
+                        <CertificateHover
                           key={c.id}
-                          className="flex flex-wrap items-center justify-between gap-3 px-6 py-4"
+                          previewUrl={previewUrl}
+                          fileUrl={fileUrl}
+                          isPdf={isPdf}
+                          name={c.name}
+                          issuer={c.issuer}
+                          year={c.year}
                         >
-                          <div className="flex items-center gap-3">
-                            {fileUrl ? (
-                              isPdf ? (
-                                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-secondary text-muted-foreground">
-                                  <FileText className="h-5 w-5" />
-                                </span>
-                              ) : (
+                          <li className="flex flex-wrap items-center justify-between gap-3 px-6 py-4">
+                            <div className="flex items-center gap-3">
+                              {thumb ? (
                                 <img
-                                  src={fileUrl}
+                                  src={thumb}
                                   alt=""
                                   loading="lazy"
                                   decoding="async"
-                                  className="h-10 w-10 shrink-0 rounded-md object-cover"
+                                  className="h-10 w-10 shrink-0 rounded-md border border-border object-cover object-top"
                                 />
-                              )
-                            ) : null}
-                            <div>
-                              <p className="font-medium">
-                                {fileUrl ? (
-                                  <a
-                                    href={fileUrl}
-                                    target="_blank"
-                                    rel="noreferrer"
-                                    className="hover:text-primary"
-                                  >
-                                    {c.name}
-                                  </a>
-                                ) : (
-                                  c.name
-                                )}
-                              </p>
-                              <p className="text-sm text-muted-foreground">{c.issuer}</p>
+                              ) : fileUrl ? (
+                                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-secondary text-muted-foreground">
+                                  <FileText className="h-5 w-5" />
+                                </span>
+                              ) : null}
+                              <div>
+                                <p className="font-medium">
+                                  {fileUrl ? (
+                                    <a
+                                      href={fileUrl}
+                                      target="_blank"
+                                      rel="noreferrer"
+                                      className="hover:text-primary"
+                                    >
+                                      {c.name}
+                                    </a>
+                                  ) : (
+                                    c.name
+                                  )}
+                                </p>
+                                <p className="text-sm text-muted-foreground">{c.issuer}</p>
+                              </div>
                             </div>
-                          </div>
-                          <div className="flex items-center gap-4">
-                            {fileUrl ? (
-                              <a
-                                href={fileUrl}
-                                target="_blank"
-                                rel="noreferrer"
-                                className="inline-flex items-center gap-1 text-xs text-primary hover:underline"
-                              >
-                                View certificate <ArrowUpRight className="h-3 w-3" />
-                              </a>
-                            ) : null}
-                            <span className="font-mono text-xs text-muted-foreground">
-                              {c.year}
-                            </span>
-                          </div>
-                        </li>
+                            <div className="flex items-center gap-4">
+                              {fileUrl ? (
+                                <a
+                                  href={fileUrl}
+                                  target="_blank"
+                                  rel="noreferrer"
+                                  className="inline-flex items-center gap-1 text-xs text-primary hover:underline"
+                                >
+                                  View certificate <ArrowUpRight className="h-3 w-3" />
+                                </a>
+                              ) : null}
+                              <span className="font-mono text-xs text-muted-foreground">
+                                {c.year}
+                              </span>
+                            </div>
+                          </li>
+                        </CertificateHover>
                       );
                     })}
                   </ul>

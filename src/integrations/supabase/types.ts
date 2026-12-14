@@ -17,6 +17,7 @@ export type Database = {
           file_type: string;
           id: string;
           issuer: string;
+          preview_path: string;
           name: string;
           sort_order: number;
           updated_at: string;
@@ -30,6 +31,7 @@ export type Database = {
           file_type?: string;
           id?: string;
           issuer?: string;
+          preview_path?: string;
           name: string;
           sort_order?: number;
           updated_at?: string;
@@ -43,6 +45,7 @@ export type Database = {
           file_type?: string;
           id?: string;
           issuer?: string;
+          preview_path?: string;
           name?: string;
           sort_order?: number;
           updated_at?: string;
@@ -164,6 +167,7 @@ export type Database = {
           full_name: string;
           github_url: string;
           headline: string;
+          hero_image_path: string;
           id: boolean;
           linkedin_url: string;
           location: string;
@@ -179,6 +183,7 @@ export type Database = {
           full_name?: string;
           github_url?: string;
           headline?: string;
+          hero_image_path?: string;
           id?: boolean;
           linkedin_url?: string;
           location?: string;
@@ -194,6 +199,7 @@ export type Database = {
           full_name?: string;
           github_url?: string;
           headline?: string;
+          hero_image_path?: string;
           id?: boolean;
           linkedin_url?: string;
           location?: string;

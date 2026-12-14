@@ -13,6 +13,7 @@ export type SiteSettings = {
   resume_url: string;
   avatar_path: string;
   about_image_path: string;
+  hero_image_path: string;
 };
 
 export type Experience = {
@@ -59,6 +60,7 @@ export type Certification = {
   year: string;
   category: string;
   sort_order: number;
+  preview_path: string;
   file_path: string;
   file_type: string;
   file_size: number;
