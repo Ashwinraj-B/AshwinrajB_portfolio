@@ -122,6 +122,7 @@ export function mergeProjects(
       featured: false,
       sort_order: maxOrder + 1 + i,
       image_path: "",
+      show_on_home: false,
       stars: r.stargazers_count,
       language: r.language ?? undefined,
       pushedAt: r.pushed_at,
@@ -140,6 +141,7 @@ export type GithubEvent = {
   payload?: {
     action?: string;
     ref?: string;
+    ref_type?: string;
     commits?: { message: string; sha: string }[];
     pull_request?: { title?: string; html_url?: string };
     issue?: { title?: string; html_url?: string };
