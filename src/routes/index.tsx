@@ -176,6 +176,16 @@ function Home() {
 
   // Inner padding: the Dragon frames already supply their own.
   const pad = dragon ? "p-2 sm:p-3" : "p-5 sm:p-6 lg:p-7";
+  const activeNavLinks = NAV_LINKS.filter((item) => {
+    if (item.href === "#about") return Boolean(aboutText && s?.show_about_on_home);
+    if (item.href === "#work") return homeExperiences.length > 0;
+    if (item.href === "#education") return homeEducation.length > 0;
+    if (item.href === "#projects") return allProjects.length > 0;
+    if (item.href === "#skills") return homeSkills.length > 0;
+    if (item.href === "#certifications") return homeCertifications.length > 0;
+    if (item.href === "#memories") return homeMemories.length > 0;
+    return true;
+  });
 
   /* ------------------------------ hero body ------------------------------ */
   const heroBody = (
@@ -292,7 +302,7 @@ function Home() {
                 {s?.full_name || "Portfolio"}
               </a>
               <div className="flex min-w-0 flex-1 items-center gap-1 overflow-x-auto text-xs sm:text-sm">
-                {NAV_LINKS.map((l) => (
+                {activeNavLinks.map((l) => (
                   <a key={l.href} className="shrink-0 rounded-full px-2.5 py-1.5 text-muted-foreground transition-colors hover:bg-secondary/70 hover:text-foreground sm:px-3" href={l.href}>
                     {l.label}
                   </a>
@@ -313,7 +323,7 @@ function Home() {
         ) : null}
 
         {/* About */}
-        {aboutText ? (
+        {aboutText && s?.show_about_on_home ? (
           <FloatingSection id="about" index="01" title="About">
             <div
               className={
@@ -434,7 +444,8 @@ function Home() {
           </FloatingSection>
         ) : null}
 
-        {/* Projects — curated rows from Supabase merged with live GitHub repositories */}
+        {/* Projects — only rows explicitly selected in Admin appear here. */}
+        {allProjects.length ? (
         <FloatingSection id="projects" index="04" title="Projects">
           <div className="grid gap-5 sm:grid-cols-2">
             {allProjects.length === 0 && (projects.isLoading || ghRepos.isLoading) ? (
@@ -534,6 +545,7 @@ function Home() {
             ) : null}
           </div>
         </FloatingSection>
+        ) : null}
 
         {/* Skills */}
         {skills.isLoading || homeSkills.length ? (
