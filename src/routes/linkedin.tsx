@@ -46,7 +46,7 @@ function LinkedInPage() {
     <div className="min-h-screen text-foreground">
       <header className="sticky top-0 z-40 border-b border-border bg-background/75 px-4 backdrop-blur-xl sm:px-6">
         <nav aria-label="Social profile navigation" className="mx-auto flex max-w-6xl items-center justify-between gap-3 py-3">
-          <Link to="/" className="font-display text-sm font-semibold">Ashwinraj B <span className="text-muted-foreground">/ LinkedIn</span></Link>
+          <Link to="/" className="min-w-0 truncate font-display text-sm font-semibold">Ashwinraj B <span className="hidden text-muted-foreground sm:inline">/ LinkedIn</span></Link>
           <div className="flex items-center gap-2">
             <Button asChild size="sm" variant="ghost"><Link to="/">Portfolio</Link></Button>
             <Button asChild size="sm" variant="ghost"><Link to="/github">GitHub</Link></Button>
