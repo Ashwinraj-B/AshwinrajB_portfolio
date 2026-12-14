@@ -158,6 +158,7 @@ export type Database = {
       site_settings: {
         Row: {
           about: string;
+          about_image_path: string;
           avatar_path: string;
           email: string;
           full_name: string;
@@ -172,6 +173,7 @@ export type Database = {
         };
         Insert: {
           about?: string;
+          about_image_path?: string;
           avatar_path?: string;
           email?: string;
           full_name?: string;
@@ -186,6 +188,7 @@ export type Database = {
         };
         Update: {
           about?: string;
+          about_image_path?: string;
           avatar_path?: string;
           email?: string;
           full_name?: string;

@@ -179,7 +179,7 @@ function Home() {
                     <img
                       src={getPublicUrl(MEDIA_BUCKET, s.avatar_path)}
                       alt={s.full_name}
-                      className="h-24 w-24 shrink-0 rounded-full object-cover ring-2 ring-border sm:h-28 sm:w-28"
+                      className="h-28 w-28 shrink-0 rounded-full object-cover ring-2 ring-border sm:h-32 sm:w-32"
                     />
                   ) : null}
                   <div>
@@ -240,21 +240,40 @@ function Home() {
         {s?.about ? (
           <section className="py-16" id="about">
             <SectionHeading index="01" title="About" />
-            <div className="max-w-3xl space-y-4 text-base leading-relaxed text-muted-foreground">
-              {s.about
-                .split("\n")
-                .filter(Boolean)
-                .map((para, i) => (
-                  <p key={i}>{para}</p>
-                ))}
-            </div>
-            <div className="mt-6 flex flex-wrap gap-x-6 gap-y-2">
-              <ProfileLink href={s.linkedin_url} icon={Linkedin}>
-                Connect on LinkedIn
-              </ProfileLink>
-              <ProfileLink href={s.github_url} icon={Github}>
-                Follow on GitHub
-              </ProfileLink>
+            <div
+              className={
+                s.about_image_path
+                  ? "grid items-start gap-10 md:grid-cols-[minmax(0,1fr)_16rem]"
+                  : ""
+              }
+            >
+              <div>
+                <div className="max-w-3xl space-y-4 text-base leading-relaxed text-muted-foreground">
+                  {s.about
+                    .split("\n")
+                    .filter(Boolean)
+                    .map((para, i) => (
+                      <p key={i}>{para}</p>
+                    ))}
+                </div>
+                <div className="mt-6 flex flex-wrap gap-x-6 gap-y-2">
+                  <ProfileLink href={s.linkedin_url} icon={Linkedin}>
+                    Connect on LinkedIn
+                  </ProfileLink>
+                  <ProfileLink href={s.github_url} icon={Github}>
+                    Follow on GitHub
+                  </ProfileLink>
+                </div>
+              </div>
+              {s.about_image_path ? (
+                <img
+                  src={getPublicUrl(MEDIA_BUCKET, s.about_image_path)}
+                  alt={`${s.full_name} portrait`}
+                  loading="lazy"
+                  decoding="async"
+                  className="mx-auto aspect-[3/4] w-full max-w-64 rounded-2xl object-cover ring-1 ring-border md:order-last md:max-w-none"
+                />
+              ) : null}
             </div>
           </section>
         ) : null}

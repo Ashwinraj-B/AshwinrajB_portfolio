@@ -14,7 +14,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { UploadField } from "@/components/admin/UploadField";
 import { LinkedInImport } from "@/components/admin/LinkedInImport";
 import { useIsAdmin, useSession } from "@/hooks/useAuth";
-import { CERTIFICATES_BUCKET } from "@/lib/storage";
+import { CERTIFICATES_BUCKET, MEDIA_BUCKET } from "@/lib/storage";
 import {
   fetchCertifications,
   fetchEducation,
@@ -295,12 +295,92 @@ function SettingsEditor() {
           </div>
         ))}
       </div>
+      <div className="grid gap-6 sm:grid-cols-2">
+        {(
+          [
+            ["avatar_path", "Profile photo (round, top of the page)"],
+            ["about_image_path", "About photo (portrait beside the About text)"],
+          ] as const
+        ).map(([key, label]) => (
+          <div key={key} className="space-y-2">
+            <Label>{label}</Label>
+            <UploadField
+              bucket={MEDIA_BUCKET}
+              folder="profile"
+              value={String(current[key] ?? "")}
+              onChange={(path) => setDraft({ ...current, [key]: path })}
+              kind="image"
+            />
+          </div>
+        ))}
+      </div>
       <div className="flex justify-end">
         <Button onClick={() => save.mutate(current)}>
           <Save className="h-4 w-4" /> Save profile
         </Button>
       </div>
     </div>
+  );
+}
+
+function PasswordChange() {
+  const [pw, setPw] = useState("");
+  const [confirm, setConfirm] = useState("");
+  const [busy, setBusy] = useState(false);
+
+  async function submit(e: React.FormEvent) {
+    e.preventDefault();
+    if (pw !== confirm) {
+      toast.error("The two passwords don't match");
+      return;
+    }
+    setBusy(true);
+    const { error } = await supabase.auth.updateUser({ password: pw });
+    setBusy(false);
+    if (error) {
+      toast.error(error.message);
+      return;
+    }
+    toast.success("Password changed");
+    setPw("");
+    setConfirm("");
+  }
+
+  return (
+    <form onSubmit={submit} className="card-surface mt-6 space-y-4 rounded-xl p-5">
+      <h3 className="text-sm font-semibold">Change password</h3>
+      <div className="grid gap-4 sm:grid-cols-2">
+        <div className="space-y-2">
+          <Label htmlFor="new-password">New password</Label>
+          <Input
+            id="new-password"
+            type="password"
+            autoComplete="new-password"
+            minLength={8}
+            required
+            value={pw}
+            onChange={(e) => setPw(e.target.value)}
+          />
+        </div>
+        <div className="space-y-2">
+          <Label htmlFor="confirm-password">Confirm new password</Label>
+          <Input
+            id="confirm-password"
+            type="password"
+            autoComplete="new-password"
+            minLength={8}
+            required
+            value={confirm}
+            onChange={(e) => setConfirm(e.target.value)}
+          />
+        </div>
+      </div>
+      <div className="flex justify-end">
+        <Button type="submit" variant="secondary" disabled={busy}>
+          {busy ? "Saving…" : "Change password"}
+        </Button>
+      </div>
+    </form>
   );
 }
 
@@ -364,6 +444,7 @@ function Admin() {
 
             <TabsContent value="profile">
               <SettingsEditor />
+              <PasswordChange />
             </TabsContent>
 
             <TabsContent value="experience">

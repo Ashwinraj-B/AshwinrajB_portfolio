@@ -12,6 +12,7 @@ export type SiteSettings = {
   github_url: string;
   resume_url: string;
   avatar_path: string;
+  about_image_path: string;
 };
 
 export type Experience = {
