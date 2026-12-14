@@ -54,10 +54,13 @@ async function importRows(files: ExportFiles) {
     const visibility = value(row, "visibility") || "Private";
     const publiclyVisible = /^(public|anyone)$/i.test(visibility);
     const postedAt = toIsoDate(value(row, "sharedate", "share date", "date", "posted at"));
+    const mediaCandidate = value(row, "media url", "media_url", "image url", "image_url");
+    const mediaUrl = /^https?:\\/\\//i.test(mediaCandidate) ? mediaCandidate : "";
     if (!url && !content) return [];
     return [{
       content,
       share_url: url || null,
+      media_url: mediaUrl || null,
       posted_at: postedAt,
       visibility,
       show_on_page: publiclyVisible,
