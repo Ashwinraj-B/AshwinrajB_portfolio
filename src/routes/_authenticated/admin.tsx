@@ -15,6 +15,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { UploadField } from "@/components/admin/UploadField";
 import { LinkedInImport } from "@/components/admin/LinkedInImport";
 import { LinkedInSocialImport } from "@/components/admin/LinkedInSocialImport";
+import { SocialSyncCenter } from "@/components/admin/SocialSyncCenter";
 import {
   fetchAdminLinkedInApps, fetchAdminLinkedInInterests, fetchAdminLinkedInPosts,
 } from "@/lib/linkedin-social";
@@ -273,6 +274,7 @@ function SettingsEditor() {
         tagline: String(row.tagline ?? ""), email: String(row.email ?? ""),
         linkedin_url: String(row.linkedin_url ?? ""), github_url: String(row.github_url ?? ""),
         resume_url: String(row.resume_url ?? ""), avatar_path: String(row.avatar_path ?? ""),
+        avatar_external_url: String(row.avatar_external_url ?? ""),
         about_image_path: String(row.about_image_path ?? ""), hero_image_path: String(row.hero_image_path ?? ""),
       };
       const { error } = await supabase.from("site_settings").update(patch).eq("id", true);
@@ -318,7 +320,7 @@ function SettingsEditor() {
         </div>
         <div className="portfolio-admin-upload-stream flex flex-col gap-5">
           {([["avatar_path","Profile photo"],["about_image_path","About portrait"],["hero_image_path","Hero background photo"]] as const).map(([key,label]) => (
-            <div key={key} className="space-y-2"><Label>{label}</Label><UploadField bucket={MEDIA_BUCKET} folder="profile" value={String(current[key] ?? "")} onChange={(path) => setDraft({ ...current,[key]:path })} kind="image" /></div>
+            <div key={key} className="space-y-2"><Label>{label}</Label><UploadField bucket={MEDIA_BUCKET} folder="profile" value={String(current[key] ?? "")} onChange={(path) => setDraft({ ...current,[key]:path, ...(key === "avatar_path" ? { avatar_external_url: "" } : {}) })} kind="image" /></div>
           ))}
         </div>
         <div className="flex justify-end"><Button onClick={() => save.mutate(current)} disabled={save.isPending}><Save className="h-4 w-4" /> {save.isPending ? "Saving…" : "Save settings"}</Button></div>
@@ -451,6 +453,7 @@ function Admin() {
               <TabsTrigger value="certs">Certifications</TabsTrigger>
               <TabsTrigger value="memories">Memories</TabsTrigger>
               <TabsTrigger value="linkedin">LinkedIn sync</TabsTrigger>
+              <TabsTrigger value="integrations">Integrations &amp; Sync</TabsTrigger>
             </TabsList>
             <p className="portfolio-admin-guidance">Skills and certifications display every saved record. Experience, education, projects and memories use the lowest Order values for their five-item homepage highlights.</p>
 
@@ -627,12 +630,16 @@ function Admin() {
               </section>
             </TabsContent>
 
+            <TabsContent value="integrations">
+              <SocialSyncCenter />
+            </TabsContent>
+
             <TabsContent value="projects">
               <CollectionEditor
                 table="projects"
                 queryKey={portfolioKeys.projects}
                 fetcher={fetchProjects}
-                blank={{ title: "New project", summary: "", tech: [], sort_order: 99 }}
+                blank={{ title: "New project", summary: "", tech: [], sort_order: 99, show_on_home: false, sync_locked: false }}
                 fields={[
                   { key: "title", label: "Title" },
                   { key: "sort_order", label: "Order", type: "number" },
@@ -648,6 +655,8 @@ function Admin() {
                     fileKind: "image",
                   },
                   { key: "featured", label: "Featured", type: "switch" },
+                  { key: "show_on_home", label: "Show on homepage", type: "switch" },
+                  { key: "sync_locked", label: "Lock GitHub sync", type: "switch" },
                 ]}
               />
             </TabsContent>
