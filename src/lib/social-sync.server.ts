@@ -146,6 +146,34 @@ async function publishGithubRepo(db: Db, repo: any): Promise<void> {
   if (error) throw new Error(error.message);
 }
 
+function githubApiError(response: Response, resource: string): Error {
+  const remaining = response.headers.get("x-ratelimit-remaining");
+  const resetAt = Number(response.headers.get("x-ratelimit-reset") ?? 0);
+  if (response.status === 429 || (response.status === 403 && remaining === "0")) {
+    const reset = resetAt ? new Date(resetAt * 1000).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" }) : "later";
+    return new Error(`GitHub's public API rate limit was reached while reading ${resource}. Try again after ${reset}.`);
+  }
+  return new Error(`GitHub ${resource} API returned ${response.status}.`);
+}
+
+async function fetchGithubPublicRepositories(username: string, headers: Record<string, string>): Promise<{ repos: any[]; truncated: boolean }> {
+  const repos: any[] = [];
+  const maxPages = 20; // Up to 2,000 public repositories per sync.
+  for (let page = 1; page <= maxPages; page++) {
+    const response = await fetch(
+      `https://api.github.com/users/${encodeURIComponent(username)}/repos?per_page=100&sort=pushed&page=${page}`,
+      { headers },
+    );
+    if (!response.ok) throw githubApiError(response, "repositories");
+    const batch = await response.json() as any[];
+    repos.push(...batch);
+    const hasNext = /<[^>]+>;\\s*rel="?next"?/.test(response.headers.get("link") ?? "");
+    if (!hasNext && batch.length < 100) return { repos, truncated: false };
+    if (!hasNext && batch.length === 100) continue;
+  }
+  return { repos, truncated: true };
+}
+
 export async function runGithubSync(db: Db, runType = "manual"): Promise<any> {
   const pref = await prefs(db);
   if (!pref.sync_github_enabled) return { skipped: true, message: "GitHub sync is disabled." };
@@ -154,38 +182,63 @@ export async function runGithubSync(db: Db, runType = "manual"): Promise<any> {
   try {
     const profileSettings = await settings(db);
     const username = githubUsername(String(profileSettings.github_url ?? ""));
-    const headers = { Accept: "application/vnd.github+json", "User-Agent": "AshwinrajB-Portfolio-Sync" };
+    const headers = {
+      Accept: "application/vnd.github+json",
+      "X-GitHub-Api-Version": "2022-11-28",
+      "User-Agent": "AshwinrajB-Portfolio-Sync",
+    };
     const profileResponse = await fetch(`https://api.github.com/users/${encodeURIComponent(username)}`, { headers });
-    if (!profileResponse.ok) throw new Error(`GitHub profile API returned ${profileResponse.status}.`);
+    if (!profileResponse.ok) throw githubApiError(profileResponse, "profile");
     const profile = await profileResponse.json() as any;
+
     if (pref.sync_github_profile) {
-      const saved = await saveImport(db, { provider: "github", record_type: "profile", external_id: String(profile.id),
-        title: profile.name || profile.login, source_url: profile.html_url, payload: profile });
+      const saved = await saveImport(db, {
+        provider: "github", record_type: "profile", external_id: String(profile.id),
+        title: profile.name || profile.login, source_url: profile.html_url, payload: profile,
+      });
       imported++;
       if (pref.publish_mode === "auto" && pref.auto_publish_github_profile && saved.status !== "ignored") {
-        await publishGithubProfile(db, profile); await markImport(db, saved.id, "published"); published++;
+        await publishGithubProfile(db, profile);
+        await markImport(db, saved.id, "published");
+        published++;
       }
     }
+
+    let repositoryCount = 0;
+    let truncated = false;
     if (pref.sync_github_repositories) {
-      const response = await fetch(`https://api.github.com/users/${encodeURIComponent(username)}/repos?per_page=100&sort=pushed`, { headers });
-      if (!response.ok) throw new Error(`GitHub repositories API returned ${response.status}.`);
-      const repos = await response.json() as any[];
+      const result = await fetchGithubPublicRepositories(username, headers);
+      truncated = result.truncated;
+      // Only original, active repositories are treated as portfolio projects. Forks,
+      // archived repositories and the profile-README repository remain outside Projects.
+      const repos = result.repos.filter((repo) =>
+        !repo.fork && !repo.archived && String(repo.name).toLowerCase() !== username.toLowerCase(),
+      );
+      repositoryCount = repos.length;
       for (const repo of repos) {
-        if (repo.fork || repo.archived || String(repo.name).toLowerCase() === username.toLowerCase()) continue;
-        const saved = await saveImport(db, { provider: "github", record_type: "repository", external_id: String(repo.id),
-          title: repo.name, source_url: repo.html_url, payload: repo });
+        const saved = await saveImport(db, {
+          provider: "github", record_type: "repository", external_id: String(repo.id),
+          title: repo.name, source_url: repo.html_url, payload: repo,
+        });
         imported++;
         if (pref.publish_mode === "auto" && pref.auto_publish_github_repositories && saved.status !== "ignored") {
-          await publishGithubRepo(db, repo); await markImport(db, saved.id, "published"); published++;
+          await publishGithubRepo(db, repo);
+          await markImport(db, saved.id, "published");
+          published++;
         }
       }
     }
+
+    const status = truncated ? "partial" : "completed";
+    const message = truncated
+      ? `Synced GitHub @${profile.login} and ${repositoryCount} eligible public repositories. The 2,000-repository safety limit was reached; run sync again after reviewing the account's repository count.`
+      : `Synced GitHub @${profile.login}, including ${repositoryCount} eligible public repositories with descriptions, links, primary language and topics.`;
     await updateIntegration(db, "github", {
       enabled: true, account_name: profile.login, profile_url: profile.html_url,
-      last_sync_at: new Date().toISOString(), last_sync_status: "completed", last_sync_error: null,
+      last_sync_at: new Date().toISOString(), last_sync_status: status, last_sync_error: null,
     });
-    await finishRun(db, runId, "completed", imported, published, `Synced GitHub @${profile.login} and its public repository list.`);
-    return { provider: "github", imported, published, account: profile.login };
+    await finishRun(db, runId, status, imported, published, message);
+    return { provider: "github", imported, published, repositories: repositoryCount, account: profile.login, partial: truncated, message };
   } catch (error) {
     const message = error instanceof Error ? error.message : "GitHub sync failed.";
     await updateIntegration(db, "github", { enabled: true, last_sync_at: new Date().toISOString(), last_sync_status: "failed", last_sync_error: message });
@@ -210,6 +263,7 @@ function verifyState(state: string, userId: string, origin: string): string {
   if (actual.length !== expected.length || !timingSafeEqual(actual, expected)) throw new Error("LinkedIn OAuth state verification failed.");
   const data = JSON.parse(Buffer.from(payload, "base64url").toString("utf8"));
   if (data.userId !== userId || data.origin !== origin) throw new Error("LinkedIn OAuth state belongs to another session or site.");
+  if (typeof data.nonce !== "string" || data.nonce.length < 16) throw new Error("LinkedIn OAuth state is missing its nonce.");
   if (Date.now() - Number(data.iat) > 600_000 || Number(data.iat) > Date.now() + 30_000) throw new Error("LinkedIn authorization expired. Start again.");
   const target = new URL(data.redirectUri);
   if (target.origin !== origin || target.pathname !== "/admin") throw new Error("LinkedIn redirect URI is invalid.");
@@ -226,11 +280,64 @@ function linkedInStart(userId: string, request: Request): { authorizationUrl: st
   return { authorizationUrl: `https://www.linkedin.com/oauth/v2/authorization?${query.toString()}`, redirectUri };
 }
 async function getLinkedInUserInfo(accessToken: string): Promise<any> {
+  if (!accessToken) throw new Error("LinkedIn did not provide an access token. Reconnect your account.");
   const response = await fetch("https://api.linkedin.com/v2/userinfo", {
     headers: { Authorization: `Bearer ${accessToken}`, Accept: "application/json" },
   });
   if (!response.ok) throw new Error(`LinkedIn userinfo API returned ${response.status}. Reconnect if the token expired.`);
-  return await response.json() as any;
+  const profile = await response.json() as any;
+  if (!profile?.sub) throw new Error("LinkedIn did not return a member identifier. Check the OIDC product and permissions.");
+  return profile;
+}
+
+async function persistLinkedInCredentials(db: Db, tokenPayload: any, profile: any, profileUrl: string): Promise<void> {
+  const expiresIn = Number(tokenPayload.expires_in);
+  const expiresAt = Number.isFinite(expiresIn) && expiresIn > 0
+    ? new Date(Date.now() + expiresIn * 1000).toISOString()
+    : null;
+  const grantedScopes = typeof tokenPayload.scope === "string"
+    ? tokenPayload.scope.split(/[\\s,]+/).filter(Boolean)
+    : ["openid", "profile", "email"];
+  const { error } = await db.rpc("social_sync_store_token", {
+    p_provider: "linkedin",
+    p_token_payload: JSON.stringify(tokenPayload),
+    p_account_id: String(profile.sub),
+    p_account_name: String(profile.name ?? profile.email ?? "LinkedIn member"),
+    p_profile_url: profileUrl || "",
+    p_profile_picture_url: String(profile.picture ?? ""),
+    p_scopes: grantedScopes,
+    p_expires_at: expiresAt,
+  });
+  if (error) throw new Error(error.message);
+}
+
+async function refreshLinkedInToken(tokenPayload: any): Promise<any> {
+  const refreshToken = String(tokenPayload.refresh_token ?? "");
+  if (!refreshToken) {
+    throw new Error("LinkedIn access token expired. This app was not issued a refresh token; reconnect LinkedIn from Admin → Integrations & Sync.");
+  }
+  if (!env("LINKEDIN_CLIENT_ID") || !env("LINKEDIN_CLIENT_SECRET")) {
+    throw new Error("LinkedIn OAuth credentials are not configured on the server.");
+  }
+  const body = new URLSearchParams({
+    grant_type: "refresh_token",
+    refresh_token: refreshToken,
+    client_id: env("LINKEDIN_CLIENT_ID"),
+    client_secret: env("LINKEDIN_CLIENT_SECRET"),
+  });
+  const response = await fetch("https://www.linkedin.com/oauth/v2/accessToken", {
+    method: "POST",
+    headers: { "Content-Type": "application/x-www-form-urlencoded", Accept: "application/json" },
+    body: body.toString(),
+  });
+  let refreshed: any;
+  try { refreshed = await response.json(); } catch { refreshed = {}; }
+  if (!response.ok || !refreshed.access_token) {
+    const reason = String(refreshed.error_description ?? refreshed.error ?? "refresh was rejected");
+    throw new Error(`LinkedIn token refresh failed (${response.status}: ${reason}). Reconnect your account.`);
+  }
+  // Preserve the original refresh token when the provider rotates only the access token.
+  return { ...tokenPayload, ...refreshed, refresh_token: refreshed.refresh_token || refreshToken };
 }
 async function storeLinkedInProfile(db: Db, profile: any, pref: any, profileUrl: string): Promise<{ id: string; published: boolean }> {
   const saved = await saveImport(db, {
@@ -268,9 +375,15 @@ export async function runLinkedInSync(db: Db, runType = "manual"): Promise<any> 
     const tokenRow = Array.isArray(data) ? data[0] : data;
     if (!tokenRow?.token_payload) throw new Error("Connect LinkedIn from Admin → Integrations & Sync first.");
     if (tokenRow.token_expires_at && new Date(tokenRow.token_expires_at).getTime() <= Date.now()) throw new Error("LinkedIn token expired. Reconnect your account.");
-    const tokenPayload = JSON.parse(tokenRow.token_payload);
+    let tokenPayload: any;
+    try { tokenPayload = JSON.parse(tokenRow.token_payload); }
+    catch { throw new Error("The stored LinkedIn credential is invalid. Disconnect and reconnect LinkedIn."); }
+    const expired = tokenRow.token_expires_at && new Date(tokenRow.token_expires_at).getTime() <= Date.now();
+    const refreshed = Boolean(expired);
+    if (expired) tokenPayload = await refreshLinkedInToken(tokenPayload);
     const profile = await getLinkedInUserInfo(String(tokenPayload.access_token ?? ""));
     const site = await settings(db);
+    if (refreshed) await persistLinkedInCredentials(db, tokenPayload, profile, String(site.linkedin_url ?? ""));
     const saved = pref.sync_linkedin_profile ? await storeLinkedInProfile(db, profile, pref, String(site.linkedin_url ?? "")) : null;
     const imported = saved ? 1 : 0, published = saved?.published ? 1 : 0;
     await updateIntegration(db, "linkedin", {
@@ -278,8 +391,11 @@ export async function runLinkedInSync(db: Db, runType = "manual"): Promise<any> 
       profile_picture_url: String(profile.picture ?? ""), scopes: ["openid", "profile", "email"],
       last_sync_at: new Date().toISOString(), last_sync_status: "completed", last_sync_error: null,
     });
-    await finishRun(db, runId, "completed", imported, published, "Synced LinkedIn OIDC identity. Detailed profile sections remain in the ZIP/CSV importer unless LinkedIn separately approves broader API access.");
-    return { provider: "linkedin", imported, published, account: profile.name ?? profile.email };
+    const message = refreshed
+      ? "Synced LinkedIn OIDC identity and refreshed the access token. OIDC provides basic identity fields only; detailed profile sections remain in the ZIP/CSV importer."
+      : "Synced LinkedIn OIDC identity. OIDC provides basic identity fields only; detailed profile sections remain in the ZIP/CSV importer.";
+    await finishRun(db, runId, "completed", imported, published, message);
+    return { provider: "linkedin", imported, published, account: profile.name ?? profile.email, refreshed };
   } catch (error) {
     const message = error instanceof Error ? error.message : "LinkedIn sync failed.";
     await updateIntegration(db, "linkedin", { enabled: true, last_sync_at: new Date().toISOString(), last_sync_status: "failed", last_sync_error: message });
@@ -297,18 +413,14 @@ async function completeLinkedInOAuth(db: Db, userId: string, request: Request, c
   const response = await fetch("https://www.linkedin.com/oauth/v2/accessToken", {
     method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded", Accept: "application/json" }, body: body.toString(),
   });
-  const tokenPayload = await response.json() as any;
-  if (!response.ok || !tokenPayload.access_token) throw new Error(tokenPayload.error_description || tokenPayload.error || "LinkedIn token exchange failed. Check the app product and redirect URL.");
+  let tokenPayload: any;
+  try { tokenPayload = await response.json(); } catch { tokenPayload = {}; }
+  if (!response.ok || !tokenPayload.access_token) {
+    throw new Error(String(tokenPayload.error_description ?? tokenPayload.error ?? "LinkedIn token exchange failed. Check the app product and redirect URL."));
+  }
   const profile = await getLinkedInUserInfo(String(tokenPayload.access_token));
   const site = await settings(db);
-  const expiresAt = tokenPayload.expires_in ? new Date(Date.now() + Number(tokenPayload.expires_in) * 1000).toISOString() : null;
-  const { error } = await db.rpc("social_sync_store_token", {
-    p_provider: "linkedin", p_token_payload: JSON.stringify(tokenPayload),
-    p_account_id: String(profile.sub ?? ""), p_account_name: String(profile.name ?? profile.email ?? "LinkedIn member"),
-    p_profile_url: String(site.linkedin_url ?? ""), p_profile_picture_url: String(profile.picture ?? ""),
-    p_scopes: ["openid", "profile", "email"], p_expires_at: expiresAt,
-  });
-  if (error) throw new Error(error.message);
+  await persistLinkedInCredentials(db, tokenPayload, profile, String(site.linkedin_url ?? ""));
   const pref = await prefs(db);
   const saved = pref.sync_linkedin_profile ? await storeLinkedInProfile(db, profile, pref, String(site.linkedin_url ?? "")) : null;
   return { connected: true, account: profile.name ?? profile.email, picture: profile.picture ?? "", imported: Boolean(saved), published: Boolean(saved?.published) };
