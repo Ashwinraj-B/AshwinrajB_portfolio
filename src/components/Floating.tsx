@@ -1,4 +1,4 @@
-import { forwardRef } from "react";
+import { forwardRef, useEffect, useRef, useState } from "react";
 import type { HTMLAttributes, ReactNode } from "react";
 
 import { DracoButton, DracoFrame, DracoLabel } from "@/components/draco/Draco";
@@ -27,9 +27,28 @@ export function FloatingSection({
   className?: string;
 }) {
   const dragon = useDragon();
+  const sectionRef = useRef<HTMLElement | null>(null);
+  const [revealed, setRevealed] = useState(false);
+
+  useEffect(() => {
+    const node = sectionRef.current;
+    if (!node || typeof IntersectionObserver === "undefined") {
+      setRevealed(true);
+      return;
+    }
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) {
+        setRevealed(true);
+        observer.unobserve(node);
+      }
+    }, { threshold: 0.12, rootMargin: "0px 0px -5% 0px" });
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, []);
+
   const heading = title ? <SectionHeading index={index} title={title} /> : null;
   return (
-    <section id={id} className="scroll-mt-24">
+    <section ref={sectionRef} id={id} data-reveal className={cn("scroll-mt-28 reveal-section", revealed && "is-revealed")}>
       {dragon ? (
         <DracoFrame variant="red-wing-crest" className={cn("draco-section", className)}>
           {heading}
