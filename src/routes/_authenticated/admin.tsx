@@ -13,6 +13,7 @@ import { Switch } from "@/components/ui/switch";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { UploadField } from "@/components/admin/UploadField";
 import { LinkedInImport } from "@/components/admin/LinkedInImport";
+import { LinkedInSocialImport } from "@/components/admin/LinkedInSocialImport";
 import { BundledFilesUploader } from "@/components/admin/BundledFilesUploader";
 import { useIsAdmin, useSession } from "@/hooks/useAuth";
 import { CERTIFICATES_BUCKET, MEDIA_BUCKET } from "@/lib/storage";
@@ -525,6 +526,7 @@ function Admin() {
 
             <TabsContent value="linkedin">
               <LinkedInImport />
+              <LinkedInSocialImport />
             </TabsContent>
 
             <TabsContent value="projects">
