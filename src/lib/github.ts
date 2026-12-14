@@ -39,6 +39,26 @@ export async function fetchGithubRepos(username: string): Promise<GithubRepo[]> 
   return (await res.json()) as GithubRepo[];
 }
 
+/** A GitHub profile as returned by the REST API (only the fields we use). */
+export type GithubProfile = {
+  login: string;
+  name: string | null;
+  bio: string | null;
+  avatar_url: string;
+  html_url: string;
+  public_repos: number;
+  followers: number;
+};
+
+/** Fetches the public profile (bio, follower and repository counts) straight from GitHub. */
+export async function fetchGithubProfile(username: string): Promise<GithubProfile> {
+  const res = await fetch(`https://api.github.com/users/${encodeURIComponent(username)}`, {
+    headers: { Accept: "application/vnd.github+json" },
+  });
+  if (!res.ok) throw new Error(`GitHub API responded ${res.status}`);
+  return (await res.json()) as GithubProfile;
+}
+
 const normUrl = (u: string) => u.trim().toLowerCase().replace(/\/+$/, "");
 
 /** "NHANES-numpy-body-metrics" -> "NHANES numpy body metrics". */

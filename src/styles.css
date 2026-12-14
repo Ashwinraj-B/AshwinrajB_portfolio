@@ -34,6 +34,7 @@
   --color-card-foreground: var(--card-foreground);
   --color-popover: var(--popover);
   --color-popover-foreground: var(--popover-foreground);
+  --color-link: var(--link);
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
   --color-secondary: var(--secondary);
@@ -70,146 +71,192 @@
 }
 
 /* ---------------------------------------------------------------------- */
-/* 1. Dark (default) — original teal / amber workspace theme              */
+/* 1. Dark — violet / purple, over the satin background                   */
 /* ---------------------------------------------------------------------- */
 :root,
 [data-theme="dark"] {
-  --background: oklch(0.17 0.02 250);
-  --foreground: oklch(0.96 0.01 240);
-  --card: oklch(0.21 0.022 252);
-  --card-foreground: oklch(0.96 0.01 240);
-  --popover: oklch(0.21 0.022 252);
-  --popover-foreground: oklch(0.96 0.01 240);
-  --primary: oklch(0.79 0.15 184);
-  --primary-foreground: oklch(0.19 0.03 220);
-  --secondary: oklch(0.27 0.025 252);
-  --secondary-foreground: oklch(0.95 0.01 240);
-  --muted: oklch(0.25 0.02 252);
-  --muted-foreground: oklch(0.72 0.02 250);
-  --accent: oklch(0.82 0.14 78);
-  --accent-foreground: oklch(0.2 0.03 60);
-  --destructive: oklch(0.62 0.2 22);
-  --destructive-foreground: oklch(0.98 0.005 240);
-  --border: oklch(0.31 0.02 252);
-  --input: oklch(0.31 0.02 252);
-  --ring: oklch(0.79 0.15 184);
-  --chart-1: oklch(0.79 0.15 184);
-  --chart-2: oklch(0.82 0.14 78);
-  --chart-3: oklch(0.7 0.12 220);
-  --chart-4: oklch(0.75 0.13 150);
-  --chart-5: oklch(0.68 0.15 20);
-  --sidebar: oklch(0.19 0.02 252);
-  --sidebar-foreground: oklch(0.96 0.01 240);
-  --sidebar-primary: oklch(0.79 0.15 184);
-  --sidebar-primary-foreground: oklch(0.19 0.03 220);
-  --sidebar-accent: oklch(0.27 0.025 252);
-  --sidebar-accent-foreground: oklch(0.95 0.01 240);
-  --sidebar-border: oklch(0.31 0.02 252);
-  --sidebar-ring: oklch(0.79 0.15 184);
+  --background: oklch(0.14 0.06 300);
+  --foreground: oklch(0.96 0.015 300);
+  --card: oklch(0.2 0.07 298);
+  --card-foreground: oklch(0.96 0.015 300);
+  --popover: oklch(0.18 0.07 299);
+  --popover-foreground: oklch(0.96 0.015 300);
+  --primary: oklch(0.74 0.17 303);
+  --primary-foreground: oklch(0.16 0.06 300);
+  --secondary: oklch(0.27 0.08 298);
+  --secondary-foreground: oklch(0.95 0.02 300);
+  --muted: oklch(0.25 0.07 298);
+  --muted-foreground: oklch(0.76 0.05 300);
+  --accent: oklch(0.8 0.13 325);
+  --accent-foreground: oklch(0.17 0.05 310);
+  --destructive: oklch(0.64 0.21 22);
+  --destructive-foreground: oklch(0.98 0.005 300);
+  --border: oklch(0.42 0.1 300 / 0.55);
+  --input: oklch(0.42 0.1 300 / 0.55);
+  --ring: oklch(0.74 0.17 303);
+  --chart-1: oklch(0.74 0.17 303);
+  --chart-2: oklch(0.8 0.13 325);
+  --chart-3: oklch(0.68 0.15 280);
+  --chart-4: oklch(0.78 0.12 200);
+  --chart-5: oklch(0.7 0.16 350);
+  --sidebar: oklch(0.16 0.06 300);
+  --sidebar-foreground: oklch(0.96 0.015 300);
+  --sidebar-primary: oklch(0.74 0.17 303);
+  --sidebar-primary-foreground: oklch(0.16 0.06 300);
+  --sidebar-accent: oklch(0.27 0.08 298);
+  --sidebar-accent-foreground: oklch(0.95 0.02 300);
+  --sidebar-border: oklch(0.42 0.1 300 / 0.55);
+  --sidebar-ring: oklch(0.74 0.17 303);
+
+  /* Floating panels: translucent tint of the theme over the fixed background. */
+  --link: oklch(0.8 0.15 303);
+  --panel: oklch(0.17 0.07 300 / 0.66);
+  --panel-solid: oklch(0.15 0.065 300);
+  --panel-edge: oklch(0.78 0.14 303 / 0.28);
+  --site-bg-image: url("/images/darkmode_background.webp");
+  --site-bg-shade: oklch(0.1 0.05 300 / 0.22);
+  --selection: oklch(0.74 0.17 303 / 0.4);
 
   --gradient-hero: radial-gradient(120% 90% at 15% 0%,
-      oklch(0.79 0.15 184 / 0.18) 0%,
+      oklch(0.74 0.17 303 / 0.2) 0%,
       transparent 55%),
-    radial-gradient(90% 80% at 100% 10%, oklch(0.82 0.14 78 / 0.12) 0%, transparent 60%);
-  --gradient-line: linear-gradient(90deg, transparent, oklch(0.79 0.15 184 / 0.6), transparent);
-  --shadow-card: 0 1px 0 0 oklch(1 0 0 / 0.04) inset, 0 18px 40px -24px oklch(0 0 0 / 0.8);
-  --shadow-glow: 0 0 0 1px oklch(0.79 0.15 184 / 0.25), 0 12px 40px -12px oklch(0.79 0.15 184 / 0.35);
+    radial-gradient(90% 80% at 100% 10%, oklch(0.8 0.13 325 / 0.14) 0%, transparent 60%);
+  --gradient-line: linear-gradient(90deg, transparent, oklch(0.78 0.16 303 / 0.7), transparent);
+  --shadow-card: 0 1px 0 0 oklch(1 0 0 / 0.05) inset, 0 18px 40px -24px oklch(0 0 0 / 0.8);
+  --shadow-float: 0 1px 0 0 oklch(1 0 0 / 0.08) inset, 0 30px 70px -28px oklch(0.05 0.05 300 / 0.95),
+    0 0 0 1px oklch(0.78 0.14 303 / 0.16);
+  --shadow-glow: 0 0 0 1px oklch(0.74 0.17 303 / 0.4), 0 12px 40px -12px oklch(0.74 0.17 303 / 0.5);
 }
 
 /* ---------------------------------------------------------------------- */
-/* 2. Light (default) — bright surfaces + understated navy/teal brand     */
-/*    colors merged in from the former "Professional" theme               */
+/* 2. Light (default) — gold, over the molten-gold background             */
 /* ---------------------------------------------------------------------- */
 [data-theme="light"] {
-  --background: oklch(0.985 0.004 240);
-  --foreground: oklch(0.2 0.02 250);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.2 0.02 250);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.2 0.02 250);
-  --primary: oklch(0.42 0.13 255);
-  --primary-foreground: oklch(0.98 0.005 240);
-  --secondary: oklch(0.95 0.01 240);
-  --secondary-foreground: oklch(0.22 0.02 250);
-  --muted: oklch(0.96 0.008 240);
-  --muted-foreground: oklch(0.47 0.02 250);
-  --accent: oklch(0.55 0.08 200);
-  --accent-foreground: oklch(0.98 0.005 240);
+  --background: oklch(0.96 0.045 92);
+  --foreground: oklch(0.24 0.045 65);
+  --card: oklch(0.985 0.022 92);
+  --card-foreground: oklch(0.24 0.045 65);
+  --popover: oklch(0.985 0.02 92);
+  --popover-foreground: oklch(0.24 0.045 65);
+  /* Rich gold: fills are bright, text-sized uses are deepened for contrast. */
+  --primary: oklch(0.8 0.16 84);
+  --primary-foreground: oklch(0.24 0.05 65);
+  --secondary: oklch(0.93 0.06 90);
+  --secondary-foreground: oklch(0.28 0.05 65);
+  --muted: oklch(0.94 0.04 92);
+  --muted-foreground: oklch(0.44 0.05 70);
+  --accent: oklch(0.5 0.12 70);
+  --accent-foreground: oklch(0.985 0.02 92);
   --destructive: oklch(0.55 0.21 25);
-  --destructive-foreground: oklch(0.98 0.005 240);
-  --border: oklch(0.9 0.008 240);
-  --input: oklch(0.9 0.008 240);
-  --ring: oklch(0.42 0.13 255);
-  --chart-1: oklch(0.42 0.13 255);
-  --chart-2: oklch(0.55 0.08 200);
-  --chart-3: oklch(0.6 0.03 250);
-  --chart-4: oklch(0.5 0.1 150);
-  --chart-5: oklch(0.45 0.09 300);
-  --sidebar: oklch(0.97 0.006 240);
-  --sidebar-foreground: oklch(0.2 0.02 250);
-  --sidebar-primary: oklch(0.42 0.13 255);
-  --sidebar-primary-foreground: oklch(0.98 0.005 240);
-  --sidebar-accent: oklch(0.95 0.01 240);
-  --sidebar-accent-foreground: oklch(0.22 0.02 250);
-  --sidebar-border: oklch(0.9 0.008 240);
-  --sidebar-ring: oklch(0.42 0.13 255);
+  --destructive-foreground: oklch(0.98 0.005 92);
+  --border: oklch(0.72 0.11 85 / 0.45);
+  --input: oklch(0.72 0.11 85 / 0.55);
+  --ring: oklch(0.68 0.14 80);
+  --chart-1: oklch(0.8 0.16 84);
+  --chart-2: oklch(0.6 0.13 70);
+  --chart-3: oklch(0.7 0.14 60);
+  --chart-4: oklch(0.55 0.09 110);
+  --chart-5: oklch(0.45 0.1 50);
+  --sidebar: oklch(0.97 0.03 92);
+  --sidebar-foreground: oklch(0.24 0.045 65);
+  --sidebar-primary: oklch(0.8 0.16 84);
+  --sidebar-primary-foreground: oklch(0.24 0.05 65);
+  --sidebar-accent: oklch(0.93 0.06 90);
+  --sidebar-accent-foreground: oklch(0.28 0.05 65);
+  --sidebar-border: oklch(0.72 0.11 85 / 0.45);
+  --sidebar-ring: oklch(0.68 0.14 80);
+
+  --link: oklch(0.46 0.11 72);
+  --panel: oklch(0.985 0.025 92 / 0.8);
+  --panel-solid: oklch(0.975 0.03 92);
+  --panel-edge: oklch(0.98 0.05 92 / 0.9);
+  --site-bg-image: url("/images/lightmode_background.webp");
+  --site-bg-shade: oklch(0.98 0.04 92 / 0.05);
+  --selection: oklch(0.8 0.16 84 / 0.5);
 
   --gradient-hero: radial-gradient(100% 70% at 10% 0%,
-      oklch(0.42 0.13 255 / 0.06) 0%,
+      oklch(0.8 0.16 84 / 0.22) 0%,
       transparent 55%),
-    radial-gradient(80% 60% at 100% 10%, oklch(0.55 0.08 200 / 0.05) 0%, transparent 60%);
-  --gradient-line: linear-gradient(90deg, transparent, oklch(0.42 0.13 255 / 0.35), transparent);
-  --shadow-card: 0 1px 0 0 oklch(1 0 0 / 0.7) inset, 0 8px 20px -16px oklch(0.2 0.02 250 / 0.15);
-  --shadow-glow: 0 0 0 1px oklch(0.42 0.13 255 / 0.15), 0 6px 20px -10px oklch(0.42 0.13 255 / 0.18);
+    radial-gradient(80% 60% at 100% 10%, oklch(0.7 0.14 60 / 0.12) 0%, transparent 60%);
+  --gradient-line: linear-gradient(90deg, transparent, oklch(0.62 0.14 78 / 0.7), transparent);
+  --shadow-card: 0 1px 0 0 oklch(1 0 0 / 0.7) inset, 0 8px 20px -16px oklch(0.3 0.06 70 / 0.35);
+  --shadow-float: 0 1px 0 0 oklch(1 0 0 / 0.75) inset, 0 28px 60px -28px oklch(0.25 0.07 60 / 0.6),
+    0 0 0 1px oklch(0.98 0.05 92 / 0.7);
+  --shadow-glow: 0 0 0 1px oklch(0.68 0.14 80 / 0.5), 0 8px 26px -10px oklch(0.68 0.14 80 / 0.5);
 }
 
 /* ---------------------------------------------------------------------- */
-/* 3. Dragon — ember / fire theme with animated dragon backdrop           */
+/* 3. Dragon — crimson / ember, built from the Draco UI components        */
 /* ---------------------------------------------------------------------- */
 [data-theme="dragon"] {
-  --background: oklch(0.14 0.03 25);
-  --foreground: oklch(0.95 0.02 60);
-  --card: oklch(0.19 0.035 20);
-  --card-foreground: oklch(0.95 0.02 60);
-  --popover: oklch(0.19 0.035 20);
-  --popover-foreground: oklch(0.95 0.02 60);
-  --primary: oklch(0.68 0.19 40);
-  --primary-foreground: oklch(0.12 0.02 40);
-  --secondary: oklch(0.24 0.03 20);
-  --secondary-foreground: oklch(0.92 0.02 60);
-  --muted: oklch(0.22 0.03 20);
-  --muted-foreground: oklch(0.68 0.03 40);
-  --accent: oklch(0.78 0.15 85);
+  --background: oklch(0.14 0.03 20);
+  --foreground: oklch(0.95 0.02 70);
+  --card: oklch(0.18 0.03 20);
+  --card-foreground: oklch(0.95 0.02 70);
+  --popover: oklch(0.17 0.03 20);
+  --popover-foreground: oklch(0.95 0.02 70);
+  --primary: oklch(0.7 0.19 38);
+  --primary-foreground: oklch(0.14 0.02 30);
+  --secondary: oklch(0.25 0.04 20);
+  --secondary-foreground: oklch(0.93 0.02 70);
+  --muted: oklch(0.23 0.035 20);
+  --muted-foreground: oklch(0.74 0.04 50);
+  --accent: oklch(0.8 0.14 85);
   --accent-foreground: oklch(0.16 0.03 60);
-  --destructive: oklch(0.6 0.22 25);
+  --destructive: oklch(0.62 0.22 25);
   --destructive-foreground: oklch(0.98 0.01 60);
-  --border: oklch(0.3 0.045 25);
-  --input: oklch(0.3 0.045 25);
-  --ring: oklch(0.68 0.19 40);
-  --chart-1: oklch(0.68 0.19 40);
-  --chart-2: oklch(0.78 0.15 85);
+  --border: oklch(0.55 0.1 40 / 0.45);
+  --input: oklch(0.55 0.1 40 / 0.45);
+  --ring: oklch(0.7 0.19 38);
+  --chart-1: oklch(0.7 0.19 38);
+  --chart-2: oklch(0.8 0.14 85);
   --chart-3: oklch(0.55 0.2 20);
   --chart-4: oklch(0.6 0.18 10);
   --chart-5: oklch(0.72 0.14 60);
-  --sidebar: oklch(0.12 0.03 25);
-  --sidebar-foreground: oklch(0.95 0.02 60);
-  --sidebar-primary: oklch(0.68 0.19 40);
-  --sidebar-primary-foreground: oklch(0.12 0.02 40);
-  --sidebar-accent: oklch(0.24 0.03 20);
-  --sidebar-accent-foreground: oklch(0.92 0.02 60);
-  --sidebar-border: oklch(0.3 0.045 25);
-  --sidebar-ring: oklch(0.68 0.19 40);
+  --sidebar: oklch(0.12 0.03 20);
+  --sidebar-foreground: oklch(0.95 0.02 70);
+  --sidebar-primary: oklch(0.7 0.19 38);
+  --sidebar-primary-foreground: oklch(0.14 0.02 30);
+  --sidebar-accent: oklch(0.25 0.04 20);
+  --sidebar-accent-foreground: oklch(0.93 0.02 70);
+  --sidebar-border: oklch(0.55 0.1 40 / 0.45);
+  --sidebar-ring: oklch(0.7 0.19 38);
 
-  --dragon-ember-1: oklch(0.68 0.19 40);
-  --dragon-ember-2: oklch(0.78 0.15 85);
+  --link: oklch(0.78 0.16 50);
+  --panel: oklch(0.13 0.03 20 / 0.78);
+  --panel-solid: oklch(0.12 0.03 20);
+  --panel-edge: oklch(0.7 0.15 40 / 0.35);
+  --site-bg-image: url("/images/dragontheme_background.webp");
+  --site-bg-shade: oklch(0.08 0.03 20 / 0.25);
+  --selection: oklch(0.7 0.19 38 / 0.4);
 
   --gradient-hero: radial-gradient(130% 100% at 20% 0%,
-      oklch(0.68 0.19 40 / 0.28) 0%,
+      oklch(0.7 0.19 38 / 0.25) 0%,
       transparent 55%),
-    radial-gradient(90% 80% at 100% 15%, oklch(0.78 0.15 85 / 0.16) 0%, transparent 60%);
-  --gradient-line: linear-gradient(90deg, transparent, oklch(0.78 0.15 85 / 0.7), transparent);
+    radial-gradient(90% 80% at 100% 15%, oklch(0.8 0.14 85 / 0.14) 0%, transparent 60%);
+  --gradient-line: linear-gradient(90deg, transparent, oklch(0.8 0.14 85 / 0.75), transparent);
   --shadow-card: 0 1px 0 0 oklch(1 0 0 / 0.04) inset, 0 18px 40px -22px oklch(0 0 0 / 0.85);
-  --shadow-glow: 0 0 0 1px oklch(0.68 0.19 40 / 0.35), 0 14px 44px -12px oklch(0.68 0.19 40 / 0.45);
+  --shadow-float: 0 30px 70px -28px oklch(0 0 0 / 0.9);
+  --shadow-glow: 0 0 0 1px oklch(0.7 0.19 38 / 0.4), 0 14px 44px -12px oklch(0.7 0.19 38 / 0.5);
+}
+
+/* The hero photo is shot on black, so in the gold theme the hero card keeps a
+   black "studio" look with gold accents instead of inheriting the light panel. */
+.studio {
+  --foreground: oklch(0.97 0.02 90);
+  --card: oklch(0.2 0.02 70);
+  --card-foreground: oklch(0.97 0.02 90);
+  --primary: oklch(0.82 0.16 86);
+  --primary-foreground: oklch(0.18 0.04 65);
+  --secondary: oklch(0.28 0.03 70);
+  --secondary-foreground: oklch(0.95 0.03 90);
+  --muted-foreground: oklch(0.78 0.05 88);
+  --accent: oklch(0.82 0.16 86);
+  --border: oklch(0.8 0.14 86 / 0.35);
+  --link: oklch(0.84 0.15 86);
+  --panel: oklch(0.1 0.01 70);
+  --panel-solid: oklch(0.09 0.01 70);
+  color: var(--foreground);
 }
 
 @theme inline {
@@ -239,7 +286,33 @@
   }
 
   ::selection {
-    background: oklch(0.79 0.15 184 / 0.3);
+    background: var(--selection, oklch(0.8 0.16 84 / 0.4));
+  }
+
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 6rem;
+  }
+
+  /* Fixed, non-scrolling backdrop: the page scrolls over it, never with it. */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    background-color: var(--background);
+    background-image: linear-gradient(var(--site-bg-shade), var(--site-bg-shade)),
+      var(--site-bg-image);
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    pointer-events: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
   }
 }
 
@@ -251,33 +324,40 @@
   background-image: var(--gradient-line);
 }
 
-@utility card-surface {
-  background-color: var(--color-card);
-  border: 1px solid var(--color-border);
-  box-shadow: var(--shadow-card);
-  transition: background-color 0.25s ease, border-color 0.25s ease;
-}
-
 @utility glow-ring {
   box-shadow: var(--shadow-glow);
 }
 
 /* ---------------------------------------------------------------------- */
-/* Dragon theme animation                                                 */
+/* Floating sections                                                      */
 /* ---------------------------------------------------------------------- */
 
-.dragon-fx {
-  position: absolute;
-  inset: 0;
-  overflow: hidden;
-  pointer-events: none;
-  z-index: 0;
+/* A glass panel hovering above the fixed background. */
+@utility float-panel {
+  background-color: var(--panel);
+  border: 1px solid var(--panel-edge);
+  box-shadow: var(--shadow-float);
+  -webkit-backdrop-filter: blur(18px) saturate(1.25);
+  backdrop-filter: blur(18px) saturate(1.25);
 }
 
-.dragon-fx__canvas {
-  position: absolute;
-  inset: 0;
-  display: block;
+/* Cards that sit inside a floating panel. */
+@utility card-surface {
+  background-color: color-mix(in oklab, var(--color-card) 78%, transparent);
+  border: 1px solid var(--color-border);
+  box-shadow: var(--shadow-card);
+  transition: background-color 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+/* Dragon theme: Draco frames replace the glass panels. */
+.draco-section.dxf {
+  --dx-cs: 56px;
   width: 100%;
-  height: 100%;
+  background-color: transparent;
+  padding-bottom: 2.5rem;
+}
+.draco-card.dxf {
+  --dx-cs: 36px;
+  width: 100%;
+  background-color: transparent;
 }

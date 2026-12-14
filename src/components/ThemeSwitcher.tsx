@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import { Check, Flame, Moon, Palette, Sun } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
@@ -10,7 +11,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { useTheme } from "@/hooks/useTheme";
-import { THEMES, type ThemeId } from "@/lib/theme";
+import { DEFAULT_THEME, THEMES, type ThemeId } from "@/lib/theme";
 
 const THEME_ICONS: Record<ThemeId, typeof Sun> = {
   dark: Moon,
@@ -19,7 +20,11 @@ const THEME_ICONS: Record<ThemeId, typeof Sun> = {
 };
 
 export function ThemeSwitcher() {
-  const { theme, setTheme } = useTheme();
+  const { theme: activeTheme, setTheme } = useTheme();
+  // The server always renders the default theme; show the real one only after mount.
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
+  const theme = mounted ? activeTheme : DEFAULT_THEME;
   const ActiveIcon = THEME_ICONS[theme];
 
   return (

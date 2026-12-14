@@ -66,6 +66,15 @@ export type Certification = {
   file_size: number;
 };
 
+export type MemorableImage = {
+  id: string;
+  title: string;
+  caption: string;
+  taken_on: string;
+  image_path: string;
+  sort_order: number;
+};
+
 export const portfolioKeys = {
   settings: ["site_settings"] as const,
   experiences: ["experiences"] as const,
@@ -73,6 +82,7 @@ export const portfolioKeys = {
   projects: ["projects"] as const,
   skills: ["skills"] as const,
   certifications: ["certifications"] as const,
+  memories: ["memorable_images"] as const,
 };
 
 export async function fetchSettings(): Promise<SiteSettings | null> {
@@ -124,4 +134,14 @@ export async function fetchEducation(): Promise<Education[]> {
     .order("sort_order", { ascending: true });
   if (error) throw error;
   return (data ?? []) as Education[];
+}
+
+/** Memorable photos for the "Memories" gallery (files live in the portfolio-media bucket). */
+export async function fetchMemorableImages(): Promise<MemorableImage[]> {
+  const { data, error } = await supabase
+    .from("memorable_images")
+    .select("*")
+    .order("sort_order", { ascending: true });
+  if (error) throw error;
+  return (data ?? []) as MemorableImage[];
 }

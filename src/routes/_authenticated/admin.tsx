@@ -20,6 +20,7 @@ import {
   fetchCertifications,
   fetchEducation,
   fetchExperiences,
+  fetchMemorableImages,
   fetchProjects,
   fetchSettings,
   fetchSkills,
@@ -441,6 +442,7 @@ function Admin() {
               <TabsTrigger value="projects">Projects</TabsTrigger>
               <TabsTrigger value="skills">Skills</TabsTrigger>
               <TabsTrigger value="certs">Certifications</TabsTrigger>
+              <TabsTrigger value="memories">Memories</TabsTrigger>
               <TabsTrigger value="linkedin">LinkedIn import</TabsTrigger>
             </TabsList>
 
@@ -489,6 +491,28 @@ function Admin() {
                   { key: "period", label: "Period" },
                   { key: "sort_order", label: "Order", type: "number" },
                   { key: "description", label: "Notes", type: "textarea" },
+                ]}
+              />
+            </TabsContent>
+
+            <TabsContent value="memories">
+              <CollectionEditor
+                table="memorable_images"
+                queryKey={portfolioKeys.memories}
+                fetcher={fetchMemorableImages}
+                blank={{ title: "New memory", caption: "", taken_on: "", sort_order: 99 }}
+                fields={[
+                  { key: "title", label: "Title" },
+                  { key: "taken_on", label: "When (e.g. Aug 2026)" },
+                  { key: "sort_order", label: "Order", type: "number" },
+                  { key: "caption", label: "Caption", type: "textarea" },
+                  {
+                    key: "image_path",
+                    label: "Photo",
+                    type: "file",
+                    fileBucket: MEDIA_BUCKET,
+                    fileKind: "image",
+                  },
                 ]}
               />
             </TabsContent>

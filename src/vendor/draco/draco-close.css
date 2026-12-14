@@ -1,0 +1,42 @@
+/* Draco close button: the original 3D component, unchanged. <div class="dragon-close"><div class="tilt">...layers...</div><button class="hit" aria-label="Close"></button></div>
+   Size: set --w, or use dragon-close-xs / -sm / -md / -lg / -xl (default 320px). */
+
+  /* ---- drop-in 3D component: set --w to resize ----
+     Static by design: it never tilts or sways. The only motion is the
+     hover lift, the press-in, and keyboard focus -- all confined to the button itself. */
+  .dragon-close {
+    --w: 320px; --u: calc(var(--w) / 100);
+    position: relative; width: var(--w); aspect-ratio: 1180 / 1060;
+    perspective: calc(var(--w) * 5); perspective-origin: 48.87% 49.93%;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .tilt, .body, .xg { position:absolute; inset:0; transform-style:preserve-3d; pointer-events:none; }
+  .tilt { transform-origin: 48.87% 49.93%; transition: transform .16s cubic-bezier(.2,.8,.3,1); }
+  .xg { transition: transform .18s ease; }
+  .dragon-close.hot .xg { transform: translateZ(calc(var(--u) * 4)); }
+  .dragon-close.pressed .tilt { transform: scale(.945); transition-duration: .07s; }
+  .dragon-close.pressed .xg { transform: translateZ(calc(var(--u) * -6)); transition-duration: .08s; }
+  .layer { position:absolute; inset:0; transform: translateZ(calc(var(--u) * var(--z))); }
+  .layer svg { width:100%; height:100%; display:block; overflow:visible; }
+  .glow { opacity:.16; transition: opacity .3s; }
+  .hot .glow { opacity:.42; }
+  .pressed .glow { opacity:.6; }
+  .face, .xface { transition: filter .2s; }
+  .hot .face, .hot .xface { filter: brightness(1.12) saturate(1.08); }
+  .pressed .face, .pressed .xface { filter: brightness(.85); }
+
+  /* hit area = the round medallion only (not the empty corners of the box) */
+  .hit {
+    position:absolute; padding:0; border:0; background:none; border-radius:50%; cursor:pointer;
+    width: calc(var(--w) * 0.6159); height: calc(var(--w) * 0.6159);
+    left: calc(var(--w) * 0.1807); top: calc(var(--w) * 0.1406);
+    touch-action: manipulation; -webkit-user-select:none; user-select:none;
+  }
+  .hit:focus { outline:none; }
+  .hit:focus-visible { outline:2px solid #ffd27a; outline-offset:4px; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .tilt, .xg, .glow, .face, .xface { transition:none; }
+  }
+.dragon-close-xs{--w:56px}.dragon-close-sm{--w:88px}.dragon-close-md{--w:140px}.dragon-close-lg{--w:220px}.dragon-close-xl{--w:320px}
+draco-close{display:inline-block}

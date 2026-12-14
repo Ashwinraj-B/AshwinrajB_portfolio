@@ -14,17 +14,17 @@ export const THEMES: ThemeMeta[] = [
   {
     id: "dark",
     label: "Dark",
-    description: "Low-light workspace look.",
+    description: "Violet satin, low-light look.",
   },
   {
     id: "light",
     label: "Light",
-    description: "The default. Bright, understated, recruiter-friendly.",
+    description: "The default. Molten gold, bright and warm.",
   },
   {
     id: "dragon",
     label: "Dragon",
-    description: "Animated ember glow & dragon silhouette.",
+    description: "Crimson ember with Draco dragon frames & buttons.",
   },
 ];
 
