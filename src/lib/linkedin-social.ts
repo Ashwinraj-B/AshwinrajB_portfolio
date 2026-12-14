@@ -3,7 +3,7 @@ import { supabase } from "@/integrations/supabase/client";
 export type LinkedInPost = {
   id: string;
   content: string;
-  share_url: string;
+  share_url: string | null;
   posted_at: string | null;
   visibility: string;
   show_on_page: boolean;
@@ -13,7 +13,7 @@ export type LinkedInConnection = {
   id: string;
   first_name: string;
   last_name: string;
-  profile_url: string;
+  profile_url: string | null;
   company: string;
   position: string;
   connected_on: string | null;
