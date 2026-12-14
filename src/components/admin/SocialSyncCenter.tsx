@@ -254,27 +254,28 @@ export function SocialSyncCenter() {
             {linkedin?.last_sync_at ? <p className="mt-1 text-xs text-muted-foreground">Last sync: {dateLabel(linkedin.last_sync_at)}</p> : null}
             {linkedin?.last_sync_error ? <p className="mt-2 text-xs text-destructive">{linkedin.last_sync_error}</p> : null}
             <div className="mt-4 flex flex-wrap gap-2">
-              {!linkedin?.enabled ? (
-                <Button size="sm" className="flex-1" disabled={!data.linkedinConfigured || busy === "linkedin-connect"}
-                  onClick={() => void connectLinkedIn()}>
-                  {busy === "linkedin-connect" ? <LoaderCircle className="mr-2 h-4 w-4 animate-spin" /> : <Linkedin className="mr-2 h-4 w-4" />} Connect LinkedIn
+              {!linkedin?.enabled ? null : (
+                <Button size="sm" className="flex-1" variant="secondary" disabled={busy === "linkedin-sync" || !p.sync_linkedin_enabled}
+                  onClick={() => void act("linkedin-sync", { action: "sync", provider: "linkedin" }, "LinkedIn sync finished")}>
+                  {busy === "linkedin-sync" ? <LoaderCircle className="mr-2 h-4 w-4 animate-spin" /> : <RefreshCw className="mr-2 h-4 w-4" />} Sync now
                 </Button>
-              ) : (
-                <>
-                  <Button size="sm" className="flex-1" variant="secondary" disabled={busy === "linkedin-sync" || !p.sync_linkedin_enabled}
-                    onClick={() => void act("linkedin-sync", { action: "sync", provider: "linkedin" }, "LinkedIn sync finished")}>
-                    {busy === "linkedin-sync" ? <LoaderCircle className="mr-2 h-4 w-4 animate-spin" /> : <RefreshCw className="mr-2 h-4 w-4" />} Sync now
-                  </Button>
-                  <Button size="sm" variant="outline" disabled={busy === "linkedin-disconnect"}
-                    onClick={() => {
-                      if (window.confirm("Disconnect LinkedIn? Imported records will be kept.")) {
-                        void act("linkedin-disconnect", { action: "disconnect_linkedin" }, "LinkedIn disconnected");
-                      }
-                    }}>
-                    <Unplug className="mr-1.5 h-4 w-4" /> Disconnect
-                  </Button>
-                </>
               )}
+              <Button size="sm" className="flex-1" variant={linkedin?.enabled ? "outline" : "default"}
+                disabled={!data.linkedinConfigured || busy === "linkedin-connect"}
+                onClick={() => void connectLinkedIn()}>
+                {busy === "linkedin-connect" ? <LoaderCircle className="mr-2 h-4 w-4 animate-spin" /> : <Linkedin className="mr-2 h-4 w-4" />}
+                {linkedin?.enabled ? "Reconnect LinkedIn" : "Connect LinkedIn"}
+              </Button>
+              {linkedin?.enabled ? (
+                <Button size="sm" variant="outline" disabled={busy === "linkedin-disconnect"}
+                  onClick={() => {
+                    if (window.confirm("Disconnect LinkedIn? Imported records will be kept.")) {
+                      void act("linkedin-disconnect", { action: "disconnect_linkedin" }, "LinkedIn disconnected");
+                    }
+                  }}>
+                  <Unplug className="mr-1.5 h-4 w-4" /> Disconnect
+                </Button>
+              ) : null}
             </div>
           </div>
         </div>
@@ -314,17 +315,17 @@ export function SocialSyncCenter() {
         </div>
         <div className="space-y-3">
           <h4 className="text-sm font-semibold">GitHub data</h4>
-          {toggle("sync_github_enabled", "Enable GitHub sync")}
-          {toggle("sync_github_profile", "Import GitHub profile")}
-          {toggle("sync_github_repositories", "Import public repositories")}
+          {toggle("sync_github_enabled", "Enable GitHub sync", "Reads public GitHub data only; private repositories are not accessed.")}
+          {toggle("sync_github_profile", "Import GitHub profile", "Imports public display name, bio and avatar. Existing manually maintained profile fields are preserved.")}
+          {toggle("sync_github_repositories", "Import public repositories", "Imports public, non-fork and non-archived repositories, including descriptions, repository/homepage links, primary programming language and topics.")}
           {toggle("auto_publish_github_profile", "Auto-publish GitHub profile", "Only fills empty profile fields; existing manual content is preserved.")}
-          {toggle("auto_publish_github_repositories", "Auto-import repositories into Projects", "New repositories are added to Admin but hidden from the homepage until selected.")}
+          {toggle("auto_publish_github_repositories", "Auto-import repositories into Projects", "New repository records are added to Admin but remain hidden from the homepage until you enable Show on homepage.")}
         </div>
         <div className="space-y-3">
           <h4 className="text-sm font-semibold">LinkedIn data</h4>
-          {toggle("sync_linkedin_enabled", "Enable LinkedIn sync")}
-          {toggle("sync_linkedin_profile", "Import basic LinkedIn profile")}
-          {toggle("auto_publish_linkedin_profile", "Auto-publish basic LinkedIn profile", "Only fills empty name, email and external avatar fields. Work history and other detailed profile data remain in the CSV importer.")}
+          {toggle("sync_linkedin_enabled", "Enable LinkedIn sync", "Syncs the connected member's basic OpenID Connect profile.")}
+          {toggle("sync_linkedin_profile", "Import basic LinkedIn profile", "Imports the LinkedIn member ID, name and profile picture, plus email when LinkedIn grants it.")}
+          {toggle("auto_publish_linkedin_profile", "Auto-publish basic LinkedIn profile", "Only fills empty name, email and external avatar fields. Experience, education, skills, certifications and posts are not available through this OIDC product.")}
         </div>
         <p className="text-xs text-muted-foreground">When Review mode is selected, imported items wait in the queue below. Ignored items are not automatically published.</p>
       </section>
