@@ -149,6 +149,78 @@ export type Database = {
         };
         Relationships: [];
       };
+      linkedin_connections: {
+        Row: {
+          company: string;
+          connected_on: string | null;
+          created_at: string;
+          first_name: string;
+          id: string;
+          last_name: string;
+          position: string;
+          profile_url: string;
+          show_on_portfolio: boolean;
+          updated_at: string;
+        };
+        Insert: {
+          company?: string;
+          connected_on?: string | null;
+          created_at?: string;
+          first_name?: string;
+          id?: string;
+          last_name?: string;
+          position?: string;
+          profile_url: string;
+          show_on_portfolio?: boolean;
+          updated_at?: string;
+        };
+        Update: {
+          company?: string;
+          connected_on?: string | null;
+          created_at?: string;
+          first_name?: string;
+          id?: string;
+          last_name?: string;
+          position?: string;
+          profile_url?: string;
+          show_on_portfolio?: boolean;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
+      linkedin_posts: {
+        Row: {
+          commentary: string;
+          created_at: string;
+          id: string;
+          post_url: string;
+          posted_at: string | null;
+          show_on_portfolio: boolean;
+          updated_at: string;
+          visibility: string;
+        };
+        Insert: {
+          commentary?: string;
+          created_at?: string;
+          id?: string;
+          post_url: string;
+          posted_at?: string | null;
+          show_on_portfolio?: boolean;
+          updated_at?: string;
+          visibility?: string;
+        };
+        Update: {
+          commentary?: string;
+          created_at?: string;
+          id?: string;
+          post_url?: string;
+          posted_at?: string | null;
+          show_on_portfolio?: boolean;
+          updated_at?: string;
+          visibility?: string;
+        };
+        Relationships: [];
+      };
       projects: {
         Row: {
           created_at: string;

@@ -95,6 +95,8 @@ const NAV_LINKS = [
   { href: "#skills", label: "Skills" },
   { href: "#certifications", label: "Certificates" },
   { href: "#memories", label: "Memories" },
+  { href: "/linkedin/", label: "LinkedIn" },
+  { href: "/github/", label: "GitHub" },
 ];
 
 function Home() {
