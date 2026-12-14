@@ -238,7 +238,10 @@ function Home() {
   const homeSkills = skills.data ?? [];
   const homeCertifications = certs.data ?? [];
   const homeMemories = (memories.data ?? []).slice(0, 5);
-  const allProjects = mergeProjects(projects.data ?? [], ghRepos.data, ghUser).slice(0, 5);
+  const selectedProjectIds = new Set((projects.data ?? []).filter((project) => project.show_on_home).map((project) => project.id));
+  const allProjects = mergeProjects(projects.data ?? [], ghRepos.data, ghUser)
+    .filter((project) => selectedProjectIds.has(project.id))
+    .slice(0, 5);
   const categories = Array.from(new Set(homeSkills.map((k) => k.category)));
   // Prefer the LinkedIn-sourced About text; fall back to the GitHub bio until it is imported.
   const aboutText = s?.about?.trim() || ghProfile.data?.bio?.trim() || "";
@@ -366,9 +369,9 @@ function Home() {
         ) : (
           <>
             <div className="flex flex-col items-start gap-4 sm:flex-row sm:items-center sm:gap-6">
-              {s?.avatar_path ? (
+              {s?.avatar_path || s?.avatar_external_url ? (
                 <img
-                  src={getPublicUrl(MEDIA_BUCKET, s.avatar_path)}
+                  src={s.avatar_path ? getPublicUrl(MEDIA_BUCKET, s.avatar_path) : s.avatar_external_url}
                   alt={s.full_name}
                   className="h-24 w-24 shrink-0 rounded-full object-cover ring-2 ring-primary/70 ring-offset-2 ring-offset-transparent sm:h-28 sm:w-28 lg:h-32 lg:w-32"
                 />
