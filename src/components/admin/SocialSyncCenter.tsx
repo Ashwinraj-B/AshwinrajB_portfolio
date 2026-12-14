@@ -134,6 +134,13 @@ export function SocialSyncCenter() {
     const params = new URLSearchParams(window.location.search);
     const code = params.get("code");
     const state = params.get("state");
+    const providerError = params.get("error");
+    if (providerError && !callbackHandled.current) {
+      callbackHandled.current = true;
+      toast.error(params.get("error_description") || "LinkedIn authorization was cancelled.");
+      window.history.replaceState({}, "", window.location.pathname);
+      return;
+    }
     if (!code || !state || !session?.access_token || callbackHandled.current) return;
     callbackHandled.current = true;
     setBusy("linkedin-callback");
