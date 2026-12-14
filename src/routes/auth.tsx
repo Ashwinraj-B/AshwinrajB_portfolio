@@ -23,38 +23,57 @@ export const Route = createFileRoute("/auth")({
   component: AuthPage,
 });
 
+type Mode = "signin" | "forgot" | "recovery";
+
 function AuthPage() {
   const navigate = useNavigate();
   const { session } = useSession();
-  const [mode, setMode] = useState<"signin" | "signup">("signin");
+  // Opened from the reset-password email? (the link comes back to /auth?reset=1)
+  const [mode, setMode] = useState<Mode>(() =>
+    typeof window !== "undefined" && new URLSearchParams(window.location.search).has("reset")
+      ? "recovery"
+      : "signin",
+  );
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
 
+  // Supabase also announces recovery sessions; never auto-redirect while choosing a new password.
   useEffect(() => {
-    if (session) navigate({ to: "/admin", replace: true });
-  }, [session, navigate]);
+    const { data } = supabase.auth.onAuthStateChange((event) => {
+      if (event === "PASSWORD_RECOVERY") setMode("recovery");
+    });
+    return () => data.subscription.unsubscribe();
+  }, []);
+
+  useEffect(() => {
+    if (session && mode === "signin") navigate({ to: "/admin", replace: true });
+  }, [session, mode, navigate]);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setBusy(true);
     try {
-      if (mode === "signup") {
-        const { data, error } = await supabase.auth.signUp({
-          email,
-          password,
-          options: { emailRedirectTo: window.location.origin },
-        });
-        if (error) throw error;
-        if (!data.session) {
-          toast.success("Check your email to confirm your account.");
-          return;
-        }
-      } else {
+      if (mode === "signin") {
         const { error } = await supabase.auth.signInWithPassword({ email, password });
         if (error) throw error;
+        navigate({ to: "/admin", replace: true });
+      } else if (mode === "forgot") {
+        const { error } = await supabase.auth.resetPasswordForEmail(email, {
+          redirectTo: `${window.location.origin}/auth?reset=1`,
+        });
+        if (error) throw error;
+        // Same message whether or not the email has an account.
+        toast.success("If that email has an account, a reset link is on its way.");
+        setMode("signin");
+      } else {
+        const { error } = await supabase.auth.updateUser({ password });
+        if (error) throw error;
+        toast.success("Password updated. You're signed in.");
+        setPassword("");
+        window.history.replaceState(null, "", "/auth");
+        navigate({ to: "/admin", replace: true });
       }
-      navigate({ to: "/admin", replace: true });
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Something went wrong");
     } finally {
@@ -62,73 +81,77 @@ function AuthPage() {
     }
   }
 
-  async function handleGoogle() {
-    const { error } = await supabase.auth.signInWithOAuth({
-      provider: "google",
-      options: { redirectTo: `${window.location.origin}/admin` },
-    });
-    if (error) {
-      toast.error("Google sign-in failed. Try again.");
-    }
-    // On success Supabase redirects the browser to Google, so there's
-    // nothing further to do here — the /admin route picks up the session
-    // once the OAuth redirect lands back on the site.
-  }
+  const title =
+    mode === "signin" ? "Sign in" : mode === "forgot" ? "Reset password" : "Choose a new password";
+  const blurb =
+    mode === "signin"
+      ? "Only the owner account can edit this site. Everyone else has view-only access."
+      : mode === "forgot"
+        ? "Enter your email and we'll send you a link to set a new password."
+        : "Enter a new password for your account.";
 
   return (
     <div className="hero-surface flex min-h-screen items-center justify-center px-6">
       <div className="card-surface w-full max-w-sm rounded-2xl p-8">
-        <h1 className="text-2xl font-semibold">
-          {mode === "signin" ? "Sign in" : "Create account"}
-        </h1>
-        <p className="mt-2 text-sm text-muted-foreground">
-          Only the owner account can edit this site. Everyone else has view-only access.
-        </p>
+        <h1 className="text-2xl font-semibold">{title}</h1>
+        <p className="mt-2 text-sm text-muted-foreground">{blurb}</p>
 
         <form onSubmit={handleSubmit} className="mt-6 space-y-4">
-          <div className="space-y-2">
-            <Label htmlFor="email">Email</Label>
-            <Input
-              id="email"
-              type="email"
-              value={email}
-              autoComplete="email"
-              onChange={(e) => setEmail(e.target.value)}
-              required
-            />
-          </div>
-          <div className="space-y-2">
-            <Label htmlFor="password">Password</Label>
-            <Input
-              id="password"
-              type="password"
-              value={password}
-              autoComplete={mode === "signin" ? "current-password" : "new-password"}
-              onChange={(e) => setPassword(e.target.value)}
-              required
-              minLength={6}
-            />
-          </div>
+          {mode !== "recovery" ? (
+            <div className="space-y-2">
+              <Label htmlFor="email">Email</Label>
+              <Input
+                id="email"
+                type="email"
+                value={email}
+                autoComplete="email"
+                onChange={(e) => setEmail(e.target.value)}
+                required
+              />
+            </div>
+          ) : null}
+          {mode !== "forgot" ? (
+            <div className="space-y-2">
+              <Label htmlFor="password">{mode === "recovery" ? "New password" : "Password"}</Label>
+              <Input
+                id="password"
+                type="password"
+                value={password}
+                autoComplete={mode === "recovery" ? "new-password" : "current-password"}
+                onChange={(e) => setPassword(e.target.value)}
+                required
+                minLength={mode === "recovery" ? 8 : undefined}
+              />
+            </div>
+          ) : null}
           <Button type="submit" className="w-full" disabled={busy}>
-            {busy ? "Please wait…" : mode === "signin" ? "Sign in" : "Sign up"}
+            {busy
+              ? "Please wait…"
+              : mode === "signin"
+                ? "Sign in"
+                : mode === "forgot"
+                  ? "Send reset link"
+                  : "Update password"}
           </Button>
         </form>
 
-        <div className="my-5 flex items-center gap-3 text-xs text-muted-foreground">
-          <span className="h-px flex-1 bg-border" /> or <span className="h-px flex-1 bg-border" />
-        </div>
-
-        <Button variant="secondary" className="w-full" onClick={handleGoogle}>
-          Continue with Google
-        </Button>
-
-        <button
-          type="button"
-          className="mt-6 w-full text-sm text-muted-foreground hover:text-foreground"
-          onClick={() => setMode(mode === "signin" ? "signup" : "signin")}
-        >
-          {mode === "signin" ? "Need an account? Sign up" : "Already have an account? Sign in"}
-        </button>
+        {mode === "signin" ? (
+          <button
+            type="button"
+            className="mt-5 w-full text-sm text-muted-foreground hover:text-foreground"
+            onClick={() => setMode("forgot")}
+          >
+            Forgot password?
+          </button>
+        ) : mode === "forgot" ? (
+          <button
+            type="button"
+            className="mt-5 w-full text-sm text-muted-foreground hover:text-foreground"
+            onClick={() => setMode("signin")}
+          >
+            Back to sign in
+          </button>
+        ) : null}
 
         <Link to="/" className="mt-4 block text-center text-sm text-primary hover:underline">
           Back to portfolio
