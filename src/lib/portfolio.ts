@@ -12,6 +12,7 @@ export type SiteSettings = {
   github_url: string;
   resume_url: string;
   avatar_path: string;
+  avatar_external_url: string;
   about_image_path: string;
   hero_image_path: string;
   linkedin_imported_at: string | null;
@@ -45,6 +46,11 @@ export type Project = {
   featured: boolean;
   sort_order: number;
   image_path: string;
+  show_on_home?: boolean;
+  source_provider?: string | null;
+  source_external_id?: string | null;
+  source_synced_at?: string | null;
+  sync_locked?: boolean;
 };
 
 export type Skill = {
