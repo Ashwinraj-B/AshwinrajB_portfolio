@@ -209,11 +209,9 @@ export async function runGithubSync(db: Db, runType = "manual"): Promise<any> {
     if (pref.sync_github_repositories) {
       const result = await fetchGithubPublicRepositories(username, headers);
       truncated = result.truncated;
-      // Only original, active repositories are treated as portfolio projects. Forks,
-      // archived repositories and the profile-README repository remain outside Projects.
-      const repos = result.repos.filter((repo) =>
-        !repo.fork && !repo.archived && String(repo.name).toLowerCase() !== username.toLowerCase(),
-      );
+      // Import every public repository. Homepage visibility is a separate admin decision,
+      // so forks, archived repositories and the profile-README repository remain hidden by default.
+      const repos = result.repos;
       repositoryCount = repos.length;
       for (const repo of repos) {
         const saved = await saveImport(db, {
@@ -231,8 +229,8 @@ export async function runGithubSync(db: Db, runType = "manual"): Promise<any> {
 
     const status = truncated ? "partial" : "completed";
     const message = truncated
-      ? `Synced GitHub @${profile.login} and ${repositoryCount} eligible public repositories. The 2,000-repository safety limit was reached; run sync again after reviewing the account's repository count.`
-      : `Synced GitHub @${profile.login}, including ${repositoryCount} eligible public repositories with descriptions, links, primary language and topics.`;
+      ? `Synced GitHub @${profile.login} and ${repositoryCount} public repositories. The 2,000-repository safety limit was reached; run sync again after reviewing the account's repository count.`
+      : `Synced GitHub @${profile.login}, including ${repositoryCount} public repositories with descriptions, links, primary language and topics.`;
     await updateIntegration(db, "github", {
       enabled: true, account_name: profile.login, profile_url: profile.html_url,
       last_sync_at: new Date().toISOString(), last_sync_status: status, last_sync_error: null,
