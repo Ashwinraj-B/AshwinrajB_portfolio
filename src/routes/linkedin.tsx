@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import {
-  ArrowUpRight, Award, BookOpen, BriefcaseBusiness, GraduationCap,
+  ArrowUpRight, Award, BriefcaseBusiness, GraduationCap,
   Linkedin, MapPin, Sparkles, Users, Wrench,
 } from "lucide-react";
 
@@ -53,7 +53,7 @@ function LinkedInPage() {
   const latestCertifications = [...(certifications.data ?? [])]
     .sort((a, b) => Number.parseInt(b.year || "0", 10) - Number.parseInt(a.year || "0", 10))
     .slice(0, 5);
-  const featuredProjects = (projects.data ?? []).filter((item) => item.show_on_home).slice(0, 5);
+  const featuredProjects = (projects.data ?? []).slice(0, 5);
   const featuredSkills = (skills.data ?? []).slice(0, 5);
   const latestPosts = (posts.data ?? []).slice(0, 5);
   const sharedConnections = (connections.data ?? []).slice(0, 5);
@@ -75,9 +75,11 @@ function LinkedInPage() {
 
       <main className="mx-auto max-w-6xl space-y-6 px-3 py-5 pb-14 sm:space-y-8 sm:px-6 sm:py-8 lg:py-10">
         <section className="float-panel overflow-hidden rounded-3xl">
-          <div className="relative h-28 overflow-hidden bg-[var(--panel-solid)] sm:h-40 lg:h-48">
-            <div className="hero-surface absolute inset-0" aria-hidden="true" />
-            <div className="absolute inset-0 bg-gradient-to-r from-black/35 via-transparent to-black/15" aria-hidden="true" />
+          <div
+            className="relative h-28 overflow-hidden bg-[var(--panel-solid)] bg-cover bg-center sm:h-40 lg:h-48"
+            style={profile?.hero_image_path ? { backgroundImage: `linear-gradient(90deg, rgb(0 0 0 / .45), rgb(0 0 0 / .08)), url("${getPublicUrl(MEDIA_BUCKET, profile.hero_image_path)}")` } : undefined}
+          >
+            {!profile?.hero_image_path ? <div className="hero-surface absolute inset-0" aria-hidden="true" /> : null}
           </div>
           <div className="relative px-5 pb-6 sm:px-8 sm:pb-8">
             <div className="-mt-14 flex flex-col gap-4 sm:-mt-16 sm:flex-row sm:items-end sm:justify-between">
