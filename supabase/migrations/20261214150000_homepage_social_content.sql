@@ -2,6 +2,8 @@
 -- Existing content is preserved. All existing rows default to hidden on the curated homepage;
 -- the owner can explicitly select which items appear in Admin.
 
+ALTER TABLE public.site_settings ADD COLUMN IF NOT EXISTS show_about_on_home boolean NOT NULL DEFAULT false;
+
 ALTER TABLE public.projects ADD COLUMN IF NOT EXISTS show_on_home boolean NOT NULL DEFAULT false;
 ALTER TABLE public.experiences ADD COLUMN IF NOT EXISTS show_on_home boolean NOT NULL DEFAULT false;
 ALTER TABLE public.education ADD COLUMN IF NOT EXISTS show_on_home boolean NOT NULL DEFAULT false;
