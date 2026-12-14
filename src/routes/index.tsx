@@ -144,17 +144,19 @@ function Home() {
 
   const s = settings.data;
   const heroImage = s?.hero_image_path ? getPublicUrl(MEDIA_BUCKET, s.hero_image_path) : "";
-  // Home is an intentionally curated view: items only appear when explicitly selected in Admin.
-  const homeExperiences = (experiences.data ?? []).filter((item) => item.show_on_home).slice(0, 5);
-  const homeEducation = (education.data ?? []).filter((item) => item.show_on_home).slice(0, 5);
-  const homeSkills = (skills.data ?? []).filter((item) => item.show_on_home).slice(0, 5);
-  const homeCertifications = (certs.data ?? []).filter((item) => item.show_on_home).slice(0, 5);
-  const homeMemories = (memories.data ?? []).filter((item) => item.show_on_home).slice(0, 5);
+  // Curate up to five rows per section in Admin. While an older database is awaiting
+  // the preview migration, an undefined flag falls back to the first five saved rows.
+  // Once the migration is applied, only explicitly selected rows (true) are shown.
+  const homeExperiences = (experiences.data ?? []).filter((item) => item.show_on_home !== false).slice(0, 5);
+  const homeEducation = (education.data ?? []).filter((item) => item.show_on_home !== false).slice(0, 5);
+  const homeSkills = (skills.data ?? []).filter((item) => item.show_on_home !== false).slice(0, 5);
+  const homeCertifications = (certs.data ?? []).filter((item) => item.show_on_home !== false).slice(0, 5);
+  const homeMemories = (memories.data ?? []).filter((item) => item.show_on_home !== false).slice(0, 5);
   const allProjects = mergeProjects(
-    (projects.data ?? []).filter((item) => item.show_on_home),
+    (projects.data ?? []).filter((item) => item.show_on_home !== false),
     ghRepos.data,
     ghUser,
-  ).filter((item) => item.show_on_home).slice(0, 5);
+  ).filter((item) => item.show_on_home !== false).slice(0, 5);
   const categories = Array.from(new Set(homeSkills.map((k) => k.category)));
   // Prefer the LinkedIn-sourced About text; fall back to the GitHub bio until it is imported.
   const aboutText = s?.about?.trim() || ghProfile.data?.bio?.trim() || "";
@@ -177,7 +179,7 @@ function Home() {
   // Inner padding: the Dragon frames already supply their own.
   const pad = dragon ? "p-2 sm:p-3" : "p-5 sm:p-6 lg:p-7";
   const activeNavLinks = NAV_LINKS.filter((item) => {
-    if (item.href === "#about") return Boolean(aboutText && s?.show_about_on_home);
+    if (item.href === "#about") return Boolean(aboutText && s?.show_about_on_home !== false);
     if (item.href === "#work") return homeExperiences.length > 0;
     if (item.href === "#education") return homeEducation.length > 0;
     if (item.href === "#projects") return allProjects.length > 0;
@@ -323,7 +325,7 @@ function Home() {
         ) : null}
 
         {/* About */}
-        {aboutText && s?.show_about_on_home ? (
+        {aboutText && s?.show_about_on_home !== false ? (
           <FloatingSection id="about" index="01" title="About">
             <div
               className={
