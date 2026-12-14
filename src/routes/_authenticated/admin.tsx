@@ -269,6 +269,7 @@ function SettingsEditor() {
     { key: "headline", label: "Headline", type: "textarea" },
     { key: "tagline", label: "Tagline", type: "textarea" },
     { key: "about", label: "About (blank line between paragraphs)", type: "textarea" },
+    { key: "show_about_on_home", label: "Show About section on home page", type: "switch" },
     { key: "email", label: "Email" },
     { key: "linkedin_url", label: "LinkedIn URL" },
     { key: "github_url", label: "GitHub URL" },
