@@ -290,7 +290,7 @@ async function getLinkedInUserInfo(accessToken: string): Promise<any> {
   return profile;
 }
 
-async function persistLinkedInCredentials(db: Db, tokenPayload: any, profile: any, profileUrl: string): Promise<void> {
+async function persistLinkedInCredentials(tokenPayload: any, profile: any, profileUrl: string): Promise<void> {
   const expiresIn = Number(tokenPayload.expires_in);
   const expiresAt = Number.isFinite(expiresIn) && expiresIn > 0
     ? new Date(Date.now() + expiresIn * 1000).toISOString()
@@ -298,7 +298,7 @@ async function persistLinkedInCredentials(db: Db, tokenPayload: any, profile: an
   const grantedScopes = typeof tokenPayload.scope === "string"
     ? tokenPayload.scope.split(/[\\s,]+/).filter(Boolean)
     : ["openid", "profile", "email"];
-  const { error } = await db.rpc("social_sync_store_token", {
+  const { error } = await serviceDb().rpc("social_sync_store_token", {
     p_provider: "linkedin",
     p_token_payload: JSON.stringify(tokenPayload),
     p_account_id: String(profile.sub),
@@ -370,7 +370,7 @@ export async function runLinkedInSync(db: Db, runType = "manual"): Promise<any> 
   if (!pref.sync_linkedin_enabled) return { skipped: true, message: "LinkedIn sync is disabled." };
   const runId = await startRun(db, "linkedin", runType);
   try {
-    const { data, error } = await db.rpc("social_sync_get_token", { p_provider: "linkedin" });
+    const { data, error } = await serviceDb().rpc("social_sync_get_token", { p_provider: "linkedin" });
     if (error) throw new Error(error.message);
     const tokenRow = Array.isArray(data) ? data[0] : data;
     if (!tokenRow?.token_payload) throw new Error("Connect LinkedIn from Admin → Integrations & Sync first.");
@@ -382,7 +382,7 @@ export async function runLinkedInSync(db: Db, runType = "manual"): Promise<any> 
     if (expired) tokenPayload = await refreshLinkedInToken(tokenPayload);
     const profile = await getLinkedInUserInfo(String(tokenPayload.access_token ?? ""));
     const site = await settings(db);
-    if (refreshed) await persistLinkedInCredentials(db, tokenPayload, profile, String(site.linkedin_url ?? ""));
+    if (refreshed) await persistLinkedInCredentials(tokenPayload, profile, String(site.linkedin_url ?? ""));
     const saved = pref.sync_linkedin_profile ? await storeLinkedInProfile(db, profile, pref, String(site.linkedin_url ?? "")) : null;
     const imported = saved ? 1 : 0, published = saved?.published ? 1 : 0;
     await updateIntegration(db, "linkedin", {
@@ -419,7 +419,7 @@ async function completeLinkedInOAuth(db: Db, userId: string, request: Request, c
   }
   const profile = await getLinkedInUserInfo(String(tokenPayload.access_token));
   const site = await settings(db);
-  await persistLinkedInCredentials(db, tokenPayload, profile, String(site.linkedin_url ?? ""));
+  await persistLinkedInCredentials(tokenPayload, profile, String(site.linkedin_url ?? ""));
   const pref = await prefs(db);
   const saved = pref.sync_linkedin_profile ? await storeLinkedInProfile(db, profile, pref, String(site.linkedin_url ?? "")) : null;
   return { connected: true, account: profile.name ?? profile.email, picture: profile.picture ?? "", imported: Boolean(saved), published: Boolean(saved?.published) };
@@ -491,7 +491,7 @@ export async function handleSocialSyncApi(request: Request): Promise<Response> {
     if (body.action === "publish_import") { await publishImport(db, String(body.id ?? "")); return json({ ok: true }); }
     if (body.action === "ignore_import") { await markImport(db, String(body.id ?? ""), "ignored"); return json({ ok: true }); }
     if (body.action === "disconnect_linkedin") {
-      const { error } = await db.rpc("social_sync_disconnect", { p_provider: "linkedin" });
+      const { error } = await serviceDb().rpc("social_sync_disconnect", { p_provider: "linkedin" });
       if (error) throw new Error(error.message);
       return json({ ok: true });
     }
