@@ -460,6 +460,7 @@ export async function handleSocialSyncApi(request: Request): Promise<Response> {
       for (const result of [integrations, runs, imports]) if (result.error) throw new Error(result.error.message);
       return json({ preferences, integrations: integrations.data ?? [], runs: runs.data ?? [], imports: imports.data ?? [],
         linkedinConfigured: Boolean(env("LINKEDIN_CLIENT_ID") && env("LINKEDIN_CLIENT_SECRET")),
+        linkedinVaultReady: Boolean(env("SUPABASE_SERVICE_ROLE_KEY")),
         redirectUri: new URL("/admin", new URL(request.url).origin).toString() });
     } catch (error) { return json({ error: error instanceof Error ? error.message : "Unable to load sync data." }, 500); }
   }
