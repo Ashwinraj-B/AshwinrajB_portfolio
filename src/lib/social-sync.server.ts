@@ -394,18 +394,22 @@ export async function handleSocialSyncCron(request: Request): Promise<Response> 
   try {
     const db = serviceDb(), pref = await prefs(db);
     if (!pref.auto_sync_enabled || pref.sync_interval === "manual") return json({ ok: true, skipped: true });
-    const { data: lastRuns } = await db.from("social_sync_runs").select("started_at").eq("status", "completed")
-      .order("started_at", { ascending: false }).limit(1);
-    const last = lastRuns?.[0]?.started_at ? new Date(lastRuns[0].started_at).getTime() : 0;
-    if (last && Date.now() - last < 22 * 60 * 60 * 1000) return json({ ok: true, skipped: true, message: "Daily sync has already run." });
     const results: any[] = [];
-    if (pref.sync_github_enabled) {
+    const due = async (provider: string) => {
+      const { data, error } = await db.from("social_sync_runs").select("started_at")
+        .eq("provider", provider).eq("status", "completed")
+        .order("started_at", { ascending: false }).limit(1);
+      if (error) throw new Error(error.message);
+      const last = data?.[0]?.started_at ? new Date(data[0].started_at).getTime() : 0;
+      return !last || Date.now() - last >= 22 * 60 * 60 * 1000;
+    };
+    if (pref.sync_github_enabled && await due("github")) {
       try { results.push(await runGithubSync(db, "scheduled")); }
       catch (e) { results.push({ provider: "github", error: e instanceof Error ? e.message : "failed" }); }
     }
     if (pref.sync_linkedin_enabled) {
       const { data: li } = await db.from("social_integrations").select("enabled").eq("provider", "linkedin").maybeSingle();
-      if (li?.enabled) {
+      if (li?.enabled && await due("linkedin")) {
         try { results.push(await runLinkedInSync(db, "scheduled")); }
         catch (e) { results.push({ provider: "linkedin", error: e instanceof Error ? e.message : "failed" }); }
       }
