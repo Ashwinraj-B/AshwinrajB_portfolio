@@ -48,6 +48,7 @@ type SyncState = {
   runs: { id: string; provider: string; run_type: string; status: string; started_at: string; imported_count: number; published_count: number; message: string | null }[];
   imports: ImportRow[];
   linkedinConfigured: boolean;
+  linkedinVaultReady: boolean;
   redirectUri: string;
 };
 
@@ -115,6 +116,7 @@ export function SocialSyncCenter() {
         runs: next.runs ?? [],
         imports: next.imports ?? [],
         linkedinConfigured: Boolean(next.linkedinConfigured),
+        linkedinVaultReady: Boolean(next.linkedinVaultReady),
         redirectUri: String(next.redirectUri ?? ""),
       });
     } catch (error) {
@@ -249,7 +251,13 @@ export function SocialSyncCenter() {
               <StatusPill status={linkedin?.enabled ? (linkedin.last_sync_status || "Connected") : "Not connected"} />
             </div>
             <p className="mt-2 text-sm text-muted-foreground">
-              {linkedin?.account_name ? `Connected as ${linkedin.account_name}` : data.linkedinConfigured ? "API is configured. Connect your LinkedIn account to authorize the sync." : "Add the LinkedIn Client ID and Client Secret in Vercel to enable OAuth."}
+              {linkedin?.account_name
+                ? `Connected as ${linkedin.account_name}`
+                : !data.linkedinConfigured
+                  ? "Add the LinkedIn Client ID and Client Secret in Vercel to enable OAuth."
+                  : !data.linkedinVaultReady
+                    ? "OAuth credentials are configured, but the server-side Supabase service-role key is missing for this environment. Add SUPABASE_SERVICE_ROLE_KEY to Vercel Preview before connecting."
+                    : "LinkedIn OAuth is configured. Connect your account to authorize the basic profile sync."}
             </p>
             {linkedin?.last_sync_at ? <p className="mt-1 text-xs text-muted-foreground">Last sync: {dateLabel(linkedin.last_sync_at)}</p> : null}
             {linkedin?.last_sync_error ? <p className="mt-2 text-xs text-destructive">{linkedin.last_sync_error}</p> : null}
@@ -261,7 +269,7 @@ export function SocialSyncCenter() {
                 </Button>
               )}
               <Button size="sm" className="flex-1" variant={linkedin?.enabled ? "outline" : "default"}
-                disabled={!data.linkedinConfigured || busy === "linkedin-connect"}
+                disabled={!data.linkedinConfigured || !data.linkedinVaultReady || busy === "linkedin-connect"}
                 onClick={() => void connectLinkedIn()}>
                 {busy === "linkedin-connect" ? <LoaderCircle className="mr-2 h-4 w-4 animate-spin" /> : <Linkedin className="mr-2 h-4 w-4" />}
                 {linkedin?.enabled ? "Reconnect LinkedIn" : "Connect LinkedIn"}
