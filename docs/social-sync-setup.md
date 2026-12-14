@@ -1,12 +1,28 @@
 # Social Sync Center setup
 
-## What is imported
+## Supported data sources
 
-- **GitHub:** your public profile and public, non-fork repositories. Matching curated projects keep their manual copy and are locked against automatic text changes. New repository records are stored in Admin but are hidden from the homepage until you select them.
-- **LinkedIn:** the official OpenID Connect connection imports basic identity details: member ID, name, profile picture, and email when granted. It does not expose full work history, education, certifications, skills, or member posts.
-- **LinkedIn export:** continue using the existing LinkedIn ZIP/CSV importer in Admin → LinkedIn sync for detailed work history, education, skills, certifications, posts, and connections. Review the preview before applying it.
+### GitHub — public profile and repositories
 
-OAuth tokens are stored in Supabase Vault. They are never returned to the browser or saved in plain-text portfolio content.
+The GitHub connector uses the public GitHub REST API and imports only the following supported categories:
+
+- **Public profile:** display name, bio and avatar.
+- **Public repositories:** original, non-fork, non-archived repositories. Private repositories are never requested.
+- **Repository details:** description, repository URL and homepage/demo URL.
+- **Technology metadata:** the primary programming language and repository topics.
+- **Homepage selection:** imported projects are stored in Supabase. New projects remain hidden from the homepage until **Show on homepage** is enabled in Admin → Projects.
+
+Matching curated projects retain their manually written content and are locked against automatic text replacement. Profile fields are only filled when the corresponding site field is empty. Use **Lock GitHub sync** in the project editor to keep a repository's title, summary, technologies and links under manual control.
+
+The sync paginates public repositories (100 per page) and has a safety ceiling of 2,000 results per run. Forks and archived repositories are intentionally not promoted into portfolio projects.
+
+### LinkedIn — OpenID Connect basic profile
+
+The supported **Sign In with LinkedIn using OpenID Connect** product grants the scopes `openid`, `profile` and `email`. The userinfo response can include the LinkedIn member identifier, name, given/family name, profile picture, locale and email. Email and email-verification fields are optional and may be omitted by LinkedIn.
+
+OIDC does **not** grant automatic access to full work history, education, skills, certifications, recommendations or posts. Continue using the existing LinkedIn ZIP/CSV importer in Admin for detailed sections and review its preview before applying the export.
+
+OAuth access and refresh tokens are stored in Supabase Vault. They are never returned to browser code or saved in public portfolio content. The app refreshes an access token only when LinkedIn actually issued a refresh token to this application; otherwise Admin offers a reconnect action when the token expires.
 
 ## Create your LinkedIn developer app
 
@@ -18,6 +34,8 @@ OAuth tokens are stored in Supabase Vault. They are never returned to the browse
 5. Save the app and copy the **Client ID** and **Client Secret** from its Auth page.
 
 The redirect URL must match exactly, including scheme, hostname and path. For preview testing, add the exact preview URL shown in Admin → Integrations & Sync as a second redirect URL. Preview URLs can change between deployments.
+
+Official references: [LinkedIn OpenID Connect](https://learn.microsoft.com/en-us/linkedin/consumer/integrations/self-serve/sign-in-with-linkedin-v2) and [LinkedIn authorization code flow](https://learn.microsoft.com/en-us/linkedin/shared/authentication/authorization-code-flow).
 
 ## Add credentials to Vercel
 
@@ -42,8 +60,8 @@ If LinkedIn rejects the redirect, compare the exact redirect URI in both places.
 
 The OIDC product is a basic sign-in/profile product, not full profile access. This implementation does not request legacy `r_liteprofile` or `r_emailaddress` scopes. Full experience, education, skill, certificate and post access requires separate LinkedIn API products and permissions; the ZIP/CSV importer remains the supported path otherwise.
 
-LinkedIn tokens expire. Reconnect from Admin when LinkedIn access expires or cannot be refreshed under the app's granted entitlements. Disconnecting clears the Vault-held credential and stops future syncs; it does not delete imported records.
+LinkedIn access tokens expire according to the `expires_in` value returned during authorization. Programmatic refresh tokens are available only to eligible/approved LinkedIn partners. If the token response includes a refresh token, the server will attempt a secure refresh; otherwise use **Reconnect LinkedIn** in Admin. Disconnecting clears the Vault-held credential and stops future syncs; it does not delete imported records.
 
 Default preferences are daily sync, GitHub enabled, LinkedIn enabled, and auto-publish enabled. The daily Vercel schedule runs in production; Preview supports manual sync. LinkedIn schedules run only after the account is connected.
 
-In Auto-publish mode, GitHub repositories are added to Admin → Projects but stay hidden until **Show on homepage** is enabled. Basic profile values only fill empty site fields. In Review mode, imports wait in the Admin queue for Publish or Ignore. Use **Lock GitHub sync** on any project whose title, summary, tech or links should remain manually controlled.
+In Auto-publish mode, eligible GitHub repositories are added to Admin → Projects but stay hidden until **Show on homepage** is enabled. Repository descriptions, repository/homepage links, primary language and topics are imported together. Basic profile values only fill empty site fields. In Review mode, imports wait in the Admin queue for Publish or Ignore. Use **Lock GitHub sync** on any project whose title, summary, tech or links should remain manually controlled.
