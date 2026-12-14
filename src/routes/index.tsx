@@ -1,5 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
+import { useEffect, useRef, useState } from "react";
 import {
   ArrowUpRight,
   FileText,
@@ -90,7 +91,8 @@ function ProfileLink({
 
 const NAV_LINKS = [
   { href: "#about", label: "About" },
-  { href: "#work", label: "Work" },
+  { href: "#work", label: "Experience" },
+  { href: "#education", label: "Education" },
   { href: "#projects", label: "Projects" },
   { href: "#skills", label: "Skills" },
   { href: "#certifications", label: "Certificates" },
@@ -102,6 +104,18 @@ function Home() {
   const isAdmin = useIsAdmin(user?.id);
   const dragon = useDragon();
   const { theme } = useTheme();
+  const heroRef = useRef<HTMLElement | null>(null);
+  const [navVisible, setNavVisible] = useState(false);
+
+  useEffect(() => {
+    const hero = heroRef.current;
+    if (!hero || typeof IntersectionObserver === "undefined") return;
+    const observer = new IntersectionObserver(([entry]) => {
+      setNavVisible(!entry.isIntersecting);
+    }, { threshold: 0.01 });
+    observer.observe(hero);
+    return () => observer.disconnect();
+  }, []);
 
   const settings = useQuery({ queryKey: portfolioKeys.settings, queryFn: fetchSettings });
   const experiences = useQuery({ queryKey: portfolioKeys.experiences, queryFn: fetchExperiences });
@@ -130,8 +144,18 @@ function Home() {
 
   const s = settings.data;
   const heroImage = s?.hero_image_path ? getPublicUrl(MEDIA_BUCKET, s.hero_image_path) : "";
-  const allProjects = mergeProjects(projects.data ?? [], ghRepos.data, ghUser);
-  const categories = Array.from(new Set((skills.data ?? []).map((k) => k.category)));
+  // Home is an intentionally curated view: items only appear when explicitly selected in Admin.
+  const homeExperiences = (experiences.data ?? []).filter((item) => item.show_on_home);
+  const homeEducation = (education.data ?? []).filter((item) => item.show_on_home);
+  const homeSkills = (skills.data ?? []).filter((item) => item.show_on_home);
+  const homeCertifications = (certs.data ?? []).filter((item) => item.show_on_home);
+  const homeMemories = (memories.data ?? []).filter((item) => item.show_on_home);
+  const allProjects = mergeProjects(
+    (projects.data ?? []).filter((item) => item.show_on_home),
+    ghRepos.data,
+    ghUser,
+  ).filter((item) => item.show_on_home);
+  const categories = Array.from(new Set(homeSkills.map((k) => k.category)));
   // Prefer the LinkedIn-sourced About text; fall back to the GitHub bio until it is imported.
   const aboutText = s?.about?.trim() || ghProfile.data?.bio?.trim() || "";
   const totalStars = (ghRepos.data ?? []).reduce(
@@ -142,7 +166,7 @@ function Home() {
   // Group certificates by category, keeping the order of first appearance (data is sorted by sort_order).
   const certGroups = (() => {
     const map = new Map<string, NonNullable<typeof certs.data>>();
-    for (const c of certs.data ?? []) {
+    for (const c of homeCertifications) {
       const key = c.category?.trim() || "Other";
       if (!map.has(key)) map.set(key, []);
       map.get(key)!.push(c);
@@ -151,7 +175,7 @@ function Home() {
   })();
 
   // Inner padding: the Dragon frames already supply their own.
-  const pad = dragon ? "p-2 sm:p-3" : "p-6";
+  const pad = dragon ? "p-2 sm:p-3" : "p-5 sm:p-6 lg:p-7";
 
   /* ------------------------------ hero body ------------------------------ */
   const heroBody = (
@@ -248,35 +272,9 @@ function Home() {
 
   return (
     <div className="min-h-screen text-foreground">
-      {/* Floating navigation */}
-      <header className="sticky top-3 z-40 px-4 sm:px-6">
-        <nav className="float-panel mx-auto flex max-w-5xl items-center justify-between rounded-full px-5 py-2.5">
-          <a href="#top" className="font-display text-sm font-semibold tracking-tight">
-            {s?.full_name || "Portfolio"}
-          </a>
-          <div className="flex items-center gap-1 text-sm">
-            {NAV_LINKS.map((l) => (
-              <a
-                key={l.href}
-                className="hidden rounded-full px-3 py-1.5 text-muted-foreground transition-colors hover:text-foreground lg:block"
-                href={l.href}
-              >
-                {l.label}
-              </a>
-            ))}
-            {isAdmin ? (
-              <Button asChild size="sm" variant="secondary">
-                <Link to="/admin">Admin</Link>
-              </Button>
-            ) : null}
-            <ThemeSwitcher />
-          </div>
-        </nav>
-      </header>
-
       <main className="mx-auto max-w-5xl space-y-6 px-4 pb-10 pt-6 sm:space-y-8 sm:px-6">
         {/* Hero */}
-        <section id="top" className="scroll-mt-24">
+        <section id="top" ref={heroRef} className="scroll-mt-24">
           {dragon ? (
             <DracoFrame variant="red-wing-crest" className="draco-section">
               {heroBody}
@@ -285,6 +283,34 @@ function Home() {
             <div className="float-panel overflow-hidden rounded-3xl">{heroBody}</div>
           )}
         </section>
+
+        {/* Navigation appears only after the hero leaves the viewport. */}
+        {navVisible ? (
+          <header className="fixed inset-x-0 top-3 z-50 px-3 sm:px-6 animate-nav-drop">
+            <nav aria-label="Main navigation" className="float-panel mx-auto flex max-w-7xl items-center gap-2 rounded-full px-3 py-2 sm:px-5">
+              <a href="#top" className="hidden shrink-0 font-display text-sm font-semibold tracking-tight sm:block">
+                {s?.full_name || "Portfolio"}
+              </a>
+              <div className="flex min-w-0 flex-1 items-center gap-1 overflow-x-auto text-xs sm:text-sm">
+                {NAV_LINKS.map((l) => (
+                  <a key={l.href} className="shrink-0 rounded-full px-2.5 py-1.5 text-muted-foreground transition-colors hover:bg-secondary/70 hover:text-foreground sm:px-3" href={l.href}>
+                    {l.label}
+                  </a>
+                ))}
+                <Link to="/linkedin" className="shrink-0 rounded-full px-2.5 py-1.5 text-muted-foreground transition-colors hover:bg-secondary/70 hover:text-foreground sm:px-3">LinkedIn</Link>
+                <Link to="/github" className="shrink-0 rounded-full px-2.5 py-1.5 text-muted-foreground transition-colors hover:bg-secondary/70 hover:text-foreground sm:px-3">GitHub</Link>
+              </div>
+              <div className="flex shrink-0 items-center gap-1">
+                {isAdmin ? (
+                  <Button asChild size="sm" variant="secondary" className="hidden sm:inline-flex">
+                    <Link to="/admin">Admin</Link>
+                  </Button>
+                ) : null}
+                <ThemeSwitcher />
+              </div>
+            </nav>
+          </header>
+        ) : null}
 
         {/* About */}
         {aboutText ? (
@@ -344,11 +370,11 @@ function Home() {
         ) : null}
 
         {/* Experience */}
-        {experiences.isLoading || experiences.data?.length ? (
+        {experiences.isLoading || homeExperiences.length ? (
           <FloatingSection id="work" index="02" title="Experience">
             <div className="space-y-4">
               {experiences.isLoading ? <Skeleton className="h-28 w-full rounded-2xl" /> : null}
-              {experiences.data?.map((exp) => (
+              {homeExperiences.map((exp) => (
                 <FloatingCard key={exp.id} className={pad}>
                   <div className="flex flex-wrap items-baseline justify-between gap-2">
                     <h3 className="text-lg font-semibold">{exp.role}</h3>
@@ -375,10 +401,10 @@ function Home() {
         ) : null}
 
         {/* Education */}
-        {education.data?.length ? (
+        {homeEducation.length ? (
           <FloatingSection id="education" index="03" title="Education">
             <div className="space-y-4">
-              {education.data.map((ed) => (
+              {homeEducation.map((ed) => (
                 <FloatingCard key={ed.id} className={pad}>
                   <div className="flex flex-wrap items-baseline justify-between gap-2">
                     <h3 className="text-lg font-semibold">{ed.school}</h3>
@@ -510,7 +536,7 @@ function Home() {
         </FloatingSection>
 
         {/* Skills */}
-        {skills.isLoading || categories.length ? (
+        {skills.isLoading || homeSkills.length ? (
           <FloatingSection id="skills" index="05" title="Skills">
             <div className="grid gap-5 sm:grid-cols-2">
               {skills.isLoading ? <Skeleton className="h-32 w-full rounded-2xl" /> : null}
@@ -520,7 +546,7 @@ function Home() {
                     {cat}
                   </h3>
                   <ul className="flex flex-wrap gap-2">
-                    {(skills.data ?? [])
+                    {homeSkills
                       .filter((k) => k.category === cat)
                       .map((k) => (
                         <li
@@ -538,7 +564,7 @@ function Home() {
         ) : null}
 
         {/* Certifications — documents live in Supabase Storage (certificates bucket) */}
-        {certs.data?.length ? (
+        {homeCertifications.length ? (
           <FloatingSection id="certifications" index="06" title="Certifications">
             <div className="space-y-10">
               {certGroups.map((group) => (
@@ -640,9 +666,9 @@ function Home() {
         ) : null}
 
         {/* Memories — memorable photos from Supabase Storage (portfolio-media bucket) */}
-        {memories.data?.length ? (
+        {homeMemories.length ? (
           <FloatingSection id="memories" index="07" title="Memories">
-            <MemoryGallery images={memories.data} />
+            <MemoryGallery images={homeMemories} />
           </FloatingSection>
         ) : null}
       </main>
