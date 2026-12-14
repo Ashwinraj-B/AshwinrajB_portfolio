@@ -1,12 +1,12 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { ArrowUpRight, Award, GitCommitHorizontal, Github, GitFork, Star } from "lucide-react";
+import { ArrowUpRight, Github, GitFork, Star } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { FloatingCard, FloatingSection } from "@/components/Floating";
 import { ThemeSwitcher } from "@/components/ThemeSwitcher";
-import { fetchCertifications, fetchSettings, portfolioKeys } from "@/lib/portfolio";
-import { fetchGithubEvents, fetchGithubProfile, fetchGithubRepos, githubUsername, type GithubEvent } from "@/lib/github";
+import { fetchSettings, portfolioKeys } from "@/lib/portfolio";
+import { fetchGithubProfile, fetchGithubRepos, githubUsername } from "@/lib/github";
 
 export const Route = createFileRoute("/github")({
   head: () => ({
@@ -20,39 +20,8 @@ export const Route = createFileRoute("/github")({
   component: GithubPage,
 });
 
-function dateLabel(value: string): string {
-  const parsed = new Date(value);
-  return Number.isNaN(parsed.getTime())
-    ? value
-    : parsed.toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
-}
-
-function eventText(event: GithubEvent): string {
-  const repo = event.repo?.name || "a repository";
-  switch (event.type) {
-    case "PushEvent": {
-      const count = event.payload?.commits?.length ?? 0;
-      const first = event.payload?.commits?.[0]?.message?.split("\n")[0];
-      return first ? "Pushed to " + repo + ": " + first : "Pushed " + count + " commit(s) to " + repo;
-    }
-    case "CreateEvent":
-      return "Created " + (event.payload?.ref_type || "a ref") + " in " + repo;
-    case "PullRequestEvent":
-      return (event.payload?.action || "Updated") + " a pull request in " + repo;
-    case "IssuesEvent":
-      return (event.payload?.action || "Updated") + " an issue in " + repo;
-    case "WatchEvent":
-      return "Starred " + repo;
-    case "ForkEvent":
-      return "Forked " + repo;
-    default:
-      return event.type.replace(/Event$/, "").replace(/([a-z])([A-Z])/g, "$1 $2") + " in " + repo;
-  }
-}
-
 function GithubPage() {
   const settings = useQuery({ queryKey: portfolioKeys.settings, queryFn: fetchSettings });
-  const certifications = useQuery({ queryKey: portfolioKeys.certifications, queryFn: fetchCertifications });
   const profileUrl = settings.data?.github_url ?? "";
   const username = githubUsername(profileUrl);
   const profile = useQuery({
@@ -69,21 +38,9 @@ function GithubPage() {
     staleTime: 30 * 60 * 1000,
     retry: false,
   });
-  const activity = useQuery({
-    queryKey: ["github-public-activity", username],
-    queryFn: () => fetchGithubEvents(username),
-    enabled: Boolean(username),
-    staleTime: 10 * 60 * 1000,
-    retry: false,
-  });
-
   const latestRepos = [...(repositories.data ?? [])]
     .filter((repo) => !repo.fork && !repo.archived)
     .sort((a, b) => b.pushed_at.localeCompare(a.pushed_at))
-    .slice(0, 5);
-  const latestActivity = (activity.data ?? []).slice(0, 5);
-  const latestCertifications = [...(certifications.data ?? [])]
-    .sort((a, b) => Number.parseInt(b.year || "0", 10) - Number.parseInt(a.year || "0", 10))
     .slice(0, 5);
 
   return (
@@ -113,7 +70,7 @@ function GithubPage() {
             <div className="relative z-10 min-w-0 text-center sm:text-left">
               <p className="text-xs font-semibold uppercase tracking-[0.2em] text-link">Code and open-source profile</p>
               <h1 className="mt-2 text-3xl font-bold sm:text-4xl lg:text-5xl">{profile.data?.name || username || "GitHub profile"}</h1>
-              <p className="mt-3 text-base text-muted-foreground sm:text-lg">{profile.data?.bio || "Repositories, public activity and project updates."}</p>
+              <p className="mt-3 text-base text-muted-foreground sm:text-lg">{profile.data?.bio || "Public repositories and selected code projects."}</p>
               <div className="mt-6 flex flex-wrap justify-center gap-2 sm:justify-start">
                 {profileUrl ? (
                   <Button asChild><a href={profileUrl} target="_blank" rel="noreferrer"><Github className="mr-2 h-4 w-4" />Open GitHub profile <ArrowUpRight className="ml-2 h-3.5 w-3.5" /></a></Button>
@@ -155,41 +112,6 @@ function GithubPage() {
             </div>
           ) : !repositories.isLoading ? <p className="text-sm text-muted-foreground">No public repositories were found, or the GitHub public API is temporarily unavailable.</p> : null}
           {profileUrl ? <a href={profileUrl + "?tab=repositories"} target="_blank" rel="noreferrer" className="mt-5 inline-flex items-center gap-1 text-sm font-medium text-link hover:underline">All repositories on GitHub <ArrowUpRight className="h-3 w-3" /></a> : null}
-        </FloatingSection>
-
-        <FloatingSection id="github-activity" index="02" title="Latest five public updates">
-          {activity.isLoading ? <p className="text-sm text-muted-foreground">Loading recent GitHub activity…</p> : null}
-          {latestActivity.length ? (
-            <div className="space-y-3">
-              {latestActivity.map((event) => (
-                <FloatingCard key={event.id} className="flex min-w-0 items-start gap-3 p-4 sm:p-5">
-                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-secondary"><GitCommitHorizontal className="h-4 w-4 text-link" /></div>
-                  <div className="min-w-0 flex-1">
-                    <p className="break-words text-sm font-medium">{eventText(event)}</p>
-                    <p className="mt-1 text-xs text-muted-foreground">{event.repo.name} · {dateLabel(event.created_at)}</p>
-                    <a href={"https://github.com/" + event.repo.name} target="_blank" rel="noreferrer" className="mt-2 inline-flex items-center gap-1 text-xs text-link hover:underline">Open repository <ArrowUpRight className="h-3 w-3" /></a>
-                    {event.payload?.pull_request?.html_url ? <a href={event.payload.pull_request.html_url} target="_blank" rel="noreferrer" className="mt-2 inline-flex items-center gap-1 text-xs text-link hover:underline">Open pull request <ArrowUpRight className="h-3 w-3" /></a> : null}
-                    {event.payload?.issue?.html_url ? <a href={event.payload.issue.html_url} target="_blank" rel="noreferrer" className="mt-2 inline-flex items-center gap-1 text-xs text-link hover:underline">Open issue <ArrowUpRight className="h-3 w-3" /></a> : null}
-                  </div>
-                </FloatingCard>
-              ))}
-            </div>
-          ) : !activity.isLoading ? <p className="text-sm text-muted-foreground">No recent public activity is available.</p> : null}
-        </FloatingSection>
-
-        <FloatingSection id="github-certifications" index="03" title="Latest five certifications">
-          {latestCertifications.length ? (
-            <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-              {latestCertifications.map((item) => (
-                <FloatingCard key={item.id} className="p-5">
-                  <Award className="h-5 w-5 text-link" />
-                  <h3 className="mt-3 font-semibold">{item.name}</h3>
-                  <p className="mt-1 text-sm text-muted-foreground">{item.issuer}</p>
-                  <p className="mt-3 text-xs font-mono text-muted-foreground">{item.year}</p>
-                </FloatingCard>
-              ))}
-            </div>
-          ) : <p className="text-sm text-muted-foreground">No certifications have been added yet.</p>}
         </FloatingSection>
 
         <div className="flex flex-wrap items-center justify-between gap-3">
