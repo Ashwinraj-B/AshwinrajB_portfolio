@@ -366,15 +366,24 @@
 /* Portfolio motion system: subtle depth, scroll reveals and reduced-motion support. */
 .reveal-section {
   opacity: 0;
-  transform: translate3d(0, 22px, 0) scale(0.992);
+  visibility: hidden;
+  pointer-events: none;
+  transform: translate3d(0, 24px, 0) scale(.988);
   transition:
-    opacity 650ms cubic-bezier(0.2, 0.7, 0.2, 1),
-    transform 700ms cubic-bezier(0.2, 0.7, 0.2, 1);
+    opacity 620ms cubic-bezier(.2,.7,.2,1),
+    transform 700ms cubic-bezier(.2,.7,.2,1),
+    visibility 0s linear 700ms;
   will-change: opacity, transform;
 }
 .reveal-section.is-revealed {
   opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
   transform: translate3d(0, 0, 0) scale(1);
+  transition:
+    opacity 620ms cubic-bezier(.2,.7,.2,1),
+    transform 700ms cubic-bezier(.2,.7,.2,1),
+    visibility 0s linear 0s;
 }
 .reveal-section .card-surface {
   transition:
@@ -434,3 +443,64 @@
 .portfolio-skip-link { position:fixed; top:.75rem; left:.75rem; z-index:100; transform:translateY(-160%); padding:.7rem 1rem; border:1px solid var(--panel-edge); border-radius:.75rem; background:var(--panel-solid); color:var(--foreground); font-size:.875rem; font-weight:600; box-shadow:var(--shadow-float); }
 .portfolio-skip-link:focus { transform:translateY(0); outline:2px solid var(--color-primary); outline-offset:3px; }
 @media (max-width:639px) { .portfolio-nav-link { padding:.55rem .7rem; } }
+
+
+/* Curved, interlocking section surfaces; shared semantic tokens keep the
+   same treatment in Light/gold, Dark, and Dragon themes. */
+.floating-flow-section {
+  position: relative;
+  z-index: 1;
+  overflow: visible;
+  isolation: isolate;
+}
+.floating-flow-section + .floating-flow-section {
+  margin-top: -1.25rem;
+}
+.portfolio-section-surface {
+  position: relative;
+  overflow: visible;
+  border-radius: clamp(2.1rem, 4.2vw, 3.4rem) clamp(1.2rem, 2vw, 1.65rem)
+    clamp(3rem, 5vw, 4.1rem) clamp(1.2rem, 2vw, 1.65rem);
+  transition:
+    border-radius 420ms cubic-bezier(.2,.7,.2,1),
+    background-color 300ms ease,
+    border-color 300ms ease,
+    box-shadow 300ms ease;
+}
+.floating-flow-section:nth-of-type(even) > .portfolio-section-surface {
+  border-radius: clamp(1.2rem, 2vw, 1.65rem) clamp(3rem, 5vw, 4.1rem)
+    clamp(1.2rem, 2vw, 1.65rem) clamp(2.1rem, 4.2vw, 3.4rem);
+}
+.portfolio-section-surface.draco-section.dxf {
+  border: 1px solid var(--panel-edge);
+  border-radius: clamp(2.1rem, 4.2vw, 3.4rem) clamp(1.2rem, 2vw, 1.65rem)
+    clamp(3rem, 5vw, 4.1rem) clamp(1.2rem, 2vw, 1.65rem);
+  background: color-mix(in oklab, var(--panel-solid) 58%, transparent);
+  box-shadow: var(--shadow-float);
+}
+.floating-flow-section:nth-of-type(even) > .portfolio-section-surface.draco-section.dxf {
+  border-radius: clamp(1.2rem, 2vw, 1.65rem) clamp(3rem, 5vw, 4.1rem)
+    clamp(1.2rem, 2vw, 1.65rem) clamp(2.1rem, 4.2vw, 3.4rem);
+}
+@media (max-width: 639px) {
+  .floating-flow-section + .floating-flow-section {
+    margin-top: -0.8rem;
+  }
+  .portfolio-section-surface,
+  .floating-flow-section:nth-of-type(even) > .portfolio-section-surface,
+  .portfolio-section-surface.draco-section.dxf,
+  .floating-flow-section:nth-of-type(even) > .portfolio-section-surface.draco-section.dxf {
+    border-radius: 2rem 1.15rem 2.6rem 1.15rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .reveal-section,
+  .reveal-section.is-revealed {
+    opacity: 1 !important;
+    visibility: visible !important;
+    pointer-events: auto !important;
+    transform: none !important;
+    transition: none !important;
+    will-change: auto !important;
+  }
+}
