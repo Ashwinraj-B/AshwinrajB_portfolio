@@ -466,7 +466,6 @@ function Admin() {
                   description: "",
                   sort_order: 99,
                   show_on_home: false,
-                  show_on_home: false,
                 }}
                 fields={[
                   { key: "role", label: "Role" },
@@ -490,6 +489,7 @@ function Admin() {
                   period: "",
                   description: "",
                   sort_order: 99,
+                  show_on_home: false,
                 }}
                 fields={[
                   { key: "school", label: "School / institution" },
