@@ -27,6 +27,7 @@ import {
   fetchSettings,
   fetchSkills,
   portfolioKeys,
+  type Certification,
 } from "@/lib/portfolio";
 import { CERTIFICATES_BUCKET, MEDIA_BUCKET, getPublicUrl } from "@/lib/storage";
 import { fetchGithubProfile, fetchGithubRepos, githubUsername, mergeProjects } from "@/lib/github";
@@ -90,6 +91,76 @@ function ProfileLink({
       <ArrowUpRight className="h-3 w-3" />
     </a>
   );
+}
+
+type CourseFeatureProps = {
+  course?: Certification;
+};
+
+/** Decorative vector artwork used when a credential is being earned or has no file. */
+function CredentialArtwork() {
+  return (
+    <span className="credential-artwork" aria-hidden="true">
+      <svg viewBox="0 0 112 88" fill="none">
+        <path d="M13 67C26 54 34 59 44 42C54 24 70 19 98 24" stroke="var(--credential-art)" strokeWidth="1.5" strokeDasharray="3 4" />
+        <path d="M18 23C34 11 57 11 75 22C92 32 99 49 91 66" stroke="var(--credential-art-soft)" strokeWidth="1.25" />
+        <path d="M34 31L57 17L81 31L81 57L57 71L34 57V31Z" fill="var(--credential-art-fill)" stroke="var(--credential-art)" strokeWidth="1.4" />
+        <path d="M46 42H68M46 49H63" stroke="var(--credential-art)" strokeWidth="2" strokeLinecap="round" />
+        <circle cx="57" cy="17" r="4" fill="var(--credential-art)" />
+        <circle cx="81" cy="57" r="3.5" fill="var(--credential-art-soft)" />
+        <circle cx="34" cy="57" r="3.5" fill="var(--credential-art-soft)" />
+        <path d="M14 14L17 19L22 22L17 25L14 30L11 25L6 22L11 19L14 14Z" fill="var(--credential-art)" opacity=".75" />
+        <circle cx="98" cy="73" r="5" fill="var(--credential-art)" opacity=".4" />
+      </svg>
+    </span>
+  );
+}
+
+/** The IIT Patna course remains visible until its issued certificate is uploaded. */
+function IITPatnaCourseFeature({ course }: CourseFeatureProps) {
+  const name = course?.name || "AI & Data Science Certification";
+  const issuer = course?.issuer || "IIT Patna / Vishlesan I-Hub Foundation";
+  return (
+    <article className="iit-course-feature">
+      <div className="iit-course-art" aria-hidden="true">
+        <svg viewBox="0 0 300 230" fill="none">
+          <circle cx="148" cy="112" r="72" stroke="var(--course-art-line)" strokeWidth="1.2" strokeDasharray="4 7" />
+          <ellipse cx="148" cy="112" rx="111" ry="43" transform="rotate(-27 148 112)" stroke="var(--course-art-line)" strokeWidth="1.5" />
+          <ellipse cx="148" cy="112" rx="111" ry="43" transform="rotate(47 148 112)" stroke="var(--course-art-line)" strokeWidth="1.2" />
+          <path d="M91 146L148 63L205 146H91Z" fill="var(--course-art-fill)" stroke="var(--course-art-accent)" strokeWidth="1.6" />
+          <path d="M118 129L148 85L178 129H118Z" fill="var(--course-art-accent)" fillOpacity=".22" stroke="var(--course-art-accent)" />
+          <circle cx="148" cy="111" r="15" fill="var(--panel-solid)" stroke="var(--course-art-accent)" strokeWidth="1.5" />
+          <path d="M141 111H155M148 104V118" stroke="var(--course-art-accent)" strokeWidth="2" strokeLinecap="round" />
+          <circle cx="46" cy="65" r="6" fill="var(--course-art-accent)" />
+          <circle cx="249" cy="60" r="4" fill="var(--course-art-accent)" opacity=".8" />
+          <circle cx="229" cy="175" r="7" fill="var(--course-art-accent)" opacity=".55" />
+          <path d="M31 169C59 147 73 180 99 161M198 34C219 17 235 25 258 16" stroke="var(--course-art-line)" strokeWidth="2" strokeLinecap="round" />
+          <path d="M40 36L43 43L50 46L43 49L40 56L37 49L30 46L37 43L40 36Z" fill="var(--course-art-accent)" />
+          <path d="M260 123L263 130L270 133L263 136L260 143L257 136L250 133L257 130L260 123Z" fill="var(--course-art-accent)" opacity=".7" />
+        </svg>
+        <span className="iit-course-art-label">AI <i>/</i> DS</span>
+      </div>
+      <div className="iit-course-copy">
+        <div className="iit-course-meta">
+          <span className="iit-course-kicker">Current learning journey</span>
+          <span className="iit-course-status"><span aria-hidden="true" /> Ongoing</span>
+        </div>
+        <h3>{name}</h3>
+        <p className="iit-course-issuer">{issuer}</p>
+        <p className="iit-course-description">
+          This programme is currently in progress. The illustrated course record stays here until the issued credential is added.
+        </p>
+        <div className="iit-course-progress" role="img" aria-label="Course status: ongoing">
+          <span />
+        </div>
+        <p className="iit-course-footnote">In progress · Certificate pending</p>
+      </div>
+    </article>
+  );
+}
+
+function isIITPatnaAICourse(course: Certification): boolean {
+  return /iit\s*patna/i.test(course.issuer || "") && /ai.*data science/i.test(course.name || "");
 }
 
 const NAV_LINKS = [
@@ -176,7 +247,11 @@ function Home() {
     0,
   );
 
-  // Group certificates by category, keeping the order of first appearance (data is sorted by sort_order).
+  // Keep the IIT Patna course as a dedicated ongoing feature until a file is uploaded.
+  const iitPatnaCourse = homeCertifications.find(isIITPatnaAICourse);
+  const showIITPatnaOngoing = !iitPatnaCourse?.file_path;
+
+  // Group completed credentials by category; the ongoing course is rendered separately.
   const certGroups = (() => {
     const map = new Map<string, NonNullable<typeof certs.data>>();
     for (const c of homeCertifications) {
@@ -184,7 +259,10 @@ function Home() {
       if (!map.has(key)) map.set(key, []);
       map.get(key)!.push(c);
     }
-    return Array.from(map, ([category, items]) => ({ category, items }));
+    return Array.from(map, ([category, items]) => ({
+      category,
+      items: showIITPatnaOngoing ? items.filter((item) => !isIITPatnaAICourse(item)) : items,
+    })).filter((group) => group.items.length > 0);
   })();
 
   // Inner padding: the Dragon frames already supply their own.
@@ -197,7 +275,7 @@ function Home() {
     if (href === "#education") return education.isLoading || homeEducation.length > 0;
     if (href === "#projects") return projects.isLoading || ghRepos.isLoading || allProjects.length > 0;
     if (href === "#skills") return skills.isLoading || homeSkills.length > 0;
-    if (href === "#certifications") return certs.isLoading || homeCertifications.length > 0;
+    if (href === "#certifications") return true;
     if (href === "#memories") return memories.isLoading || homeMemories.length > 0;
     return false;
   });
@@ -679,54 +757,78 @@ function Home() {
           </div>
         </FloatingSection>
 
-        {/* Skills — display every skill from Supabase, grouped by category. */}
-        {skills.isLoading || categories.length ? (
-          <FloatingSection id="skills" index="05" title="Skills">
-            <div className="grid items-stretch gap-3 sm:grid-cols-2 xl:grid-cols-3">
-              {skills.isLoading ? <Skeleton className="h-32 w-full rounded-2xl" /> : null}
-              {categories.map((cat) => {
+        {/* Skills — an open skill stream with category bands, not a tiled grid. */}
+        <FloatingSection id="skills" index="05" title="Skills">
+          {skills.isLoading ? <Skeleton className="h-28 w-full rounded-2xl" /> : null}
+          {skills.isError ? (
+            <div className="portfolio-data-state" role="alert">
+              <p>Skills could not be loaded right now.</p>
+              <Button size="sm" variant="secondary" onClick={() => void skills.refetch()}>Try again</Button>
+            </div>
+          ) : null}
+          {!skills.isLoading && !skills.isError && !homeSkills.length ? (
+            <p className="text-sm text-muted-foreground">Skills will appear here when they are added in Admin.</p>
+          ) : null}
+          {categories.length ? (
+            <div className="skill-weave">
+              {categories.map((cat, categoryIndex) => {
                 const items = homeSkills.filter((skill) => skill.category === cat);
                 return (
-                  <FloatingCard key={cat} as="div" className="portfolio-skill-card flex h-full min-w-0 flex-col p-4 sm:p-5">
-                    <div className="mb-4 flex items-center justify-between gap-3">
-                      <h3 className="min-w-0 break-words text-xs font-semibold uppercase tracking-wider text-muted-foreground">{cat}</h3>
-                      <span className="shrink-0 rounded-full border border-border/70 bg-secondary/70 px-2 py-0.5 font-mono text-[11px] text-muted-foreground">{items.length}</span>
+                  <section key={cat} className="skill-weave-band" data-pattern={categoryIndex % 4}>
+                    <div className="skill-weave-heading">
+                      <span className="skill-weave-index">{String(categoryIndex + 1).padStart(2, "0")}</span>
+                      <h3>{cat}</h3>
+                      <span className="skill-weave-count">{items.length}</span>
                     </div>
-                    <ul className="flex flex-wrap content-start gap-2">
-                      {items.map((skill) => (
-                        <li key={skill.id} className="inline-flex min-h-9 max-w-full items-center rounded-lg border border-border/70 bg-secondary px-3 py-1.5 text-sm leading-snug text-secondary-foreground [overflow-wrap:anywhere]">
-                          {skill.name}
-                        </li>
+                    <ul className="skill-weave-tags">
+                      {items.map((skill, skillIndex) => (
+                        <li key={skill.id} data-pattern={skillIndex % 5}>{skill.name}</li>
                       ))}
                     </ul>
-                  </FloatingCard>
+                  </section>
                 );
               })}
             </div>
-          </FloatingSection>
-        ) : null}
+          ) : null}
+        </FloatingSection>
 
-        {/* Certifications — every certificate stays visible in a consistently aligned grid. */}
-        {certs.isLoading || homeCertifications.length ? (
-          <FloatingSection id="certifications" index="06" title="Certifications">
-            <div className="space-y-7">
-              {certGroups.map((group) => (
-                <div key={group.category}>
-                  <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-                    <h3 className="break-words text-xs font-semibold uppercase tracking-wider text-muted-foreground">{group.category}</h3>
-                    <span className="rounded-full border border-border/70 bg-secondary/70 px-2.5 py-1 font-mono text-[11px] text-muted-foreground">
-                      {group.items.length} {group.items.length === 1 ? "certificate" : "certificates"}
-                    </span>
-                  </div>
-                  <ul className="grid list-none gap-3 p-0 sm:grid-cols-2">
-                    {group.items.map((c) => {
-                      const fileUrl = c.file_path ? getPublicUrl(CERTIFICATES_BUCKET, c.file_path) : "";
-                      const isPdf = c.file_type === "application/pdf";
-                      const previewUrl = c.preview_path ? getPublicUrl(CERTIFICATES_BUCKET, c.preview_path) : "";
-                      const thumb = previewUrl || (!isPdf ? fileUrl : "");
-                      return (
+        {/* Certifications — all records follow an editorial credential timeline, never a grid. */}
+        <FloatingSection id="certifications" index="06" title="Certifications">
+          <div className="certification-intro">
+            <p>Credentials, programmes and professional learning</p>
+            <span>{homeCertifications.length} records</span>
+          </div>
+
+          {showIITPatnaOngoing ? <IITPatnaCourseFeature course={iitPatnaCourse} /> : null}
+
+          {certs.isLoading ? <Skeleton className="mt-5 h-24 w-full rounded-2xl" /> : null}
+          {certs.isError ? (
+            <div className="portfolio-data-state mt-5" role="alert">
+              <p>Certificate records could not be loaded. The IIT Patna course illustration remains visible.</p>
+              <Button size="sm" variant="secondary" onClick={() => void certs.refetch()}>Retry certificates</Button>
+            </div>
+          ) : null}
+          {!certs.isLoading && !certs.isError && !homeCertifications.length ? (
+            <p className="mt-5 text-sm text-muted-foreground">No completed certificates have been added yet. The current IIT Patna programme remains visible above.</p>
+          ) : null}
+
+          <div className="credential-groups">
+            {certGroups.map((group, groupIndex) => (
+              <section key={group.category} className="credential-group" data-pattern={groupIndex % 4}>
+                <div className="credential-group-heading">
+                  <span className="credential-group-kicker">Collection {String(groupIndex + 1).padStart(2, "0")}</span>
+                  <h3>{group.category}</h3>
+                  <span>{group.items.length} {group.items.length === 1 ? "record" : "records"}</span>
+                </div>
+                <ol className="credential-timeline">
+                  {group.items.map((c, itemIndex) => {
+                    const fileUrl = c.file_path ? getPublicUrl(CERTIFICATES_BUCKET, c.file_path) : "";
+                    const isPdf = c.file_type === "application/pdf";
+                    const previewUrl = c.preview_path ? getPublicUrl(CERTIFICATES_BUCKET, c.preview_path) : "";
+                    const thumb = previewUrl || (!isPdf ? fileUrl : "");
+                    return (
+                      <li key={c.id} className="credential-entry" data-pattern={itemIndex % 4}>
                         <CertificateHover
-                          key={c.id}
                           previewUrl={previewUrl}
                           fileUrl={fileUrl}
                           isPdf={isPdf}
@@ -734,47 +836,44 @@ function Home() {
                           issuer={c.issuer}
                           year={c.year}
                         >
-                          <li className="portfolio-cert-card card-surface flex h-full flex-col rounded-2xl p-4 transition-colors hover:bg-secondary/30 sm:p-5">
-                            <div className="flex min-w-0 flex-1 items-start gap-3 sm:gap-4">
-                              {thumb ? (
-                                <img src={thumb} alt="" loading="lazy" decoding="async" className="h-16 w-16 shrink-0 rounded-xl border border-border bg-background object-contain p-1" />
-                              ) : (
-                                <span className="flex h-16 w-16 shrink-0 items-center justify-center rounded-xl border border-border bg-secondary text-muted-foreground">
-                                  <FileText className="h-6 w-6" />
-                                </span>
-                              )}
-                              <div className="min-w-0 flex-1">
-                                <div className="flex min-w-0 flex-wrap items-start justify-between gap-2">
-                                  <p className="min-w-0 flex-1 break-words text-sm font-semibold leading-snug sm:text-base [overflow-wrap:anywhere]">{c.name}</p>
-                                  {c.year ? <span className="shrink-0 rounded-full bg-secondary px-2 py-1 font-mono text-[10px] text-muted-foreground">{c.year}</span> : null}
-                                </div>
-                                {c.issuer ? <p className="mt-2 break-words text-sm leading-relaxed text-muted-foreground [overflow-wrap:anywhere]">{c.issuer}</p> : null}
+                          <article className="credential-card">
+                            {thumb ? (
+                              <img src={thumb} alt="" loading="lazy" decoding="async" className="credential-thumbnail" />
+                            ) : (
+                              <CredentialArtwork />
+                            )}
+                            <div className="credential-details">
+                              <div className="credential-title-row">
+                                <h4>{c.name}</h4>
+                                {c.year ? <span className="credential-year">{c.year}</span> : null}
+                              </div>
+                              {c.issuer ? <p className="credential-issuer">{c.issuer}</p> : null}
+                              <div className="credential-card-footer">
+                                <span>{isPdf ? "PDF credential" : fileUrl ? "Image credential" : "Credential record"}</span>
+                                {fileUrl ? (
+                                  <a href={fileUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-xs font-semibold text-link hover:underline">
+                                    View certificate <ArrowUpRight className="h-3 w-3" />
+                                  </a>
+                                ) : <span className="credential-no-file">Record saved</span>}
                               </div>
                             </div>
-                            <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-border/70 pt-3">
-                              <span className="text-[11px] text-muted-foreground">{isPdf ? "PDF certificate" : fileUrl ? "Certificate file" : "Certificate record"}</span>
-                              {fileUrl ? (
-                                <a href={fileUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-xs font-semibold text-link hover:underline">
-                                  View certificate <ArrowUpRight className="h-3 w-3" />
-                                </a>
-                              ) : <span className="text-xs text-muted-foreground">No file attached</span>}
-                            </div>
-                          </li>
+                          </article>
                         </CertificateHover>
-                      );
-                    })}
-                  </ul>
-                </div>
-              ))}
-            </div>
-            <div className="mt-7">
-              <ProfileLink href={profileUrl(s?.linkedin_url, "/details/certifications/")} icon={Linkedin}>
-                Licenses &amp; certifications on LinkedIn
-              </ProfileLink>
-              <p className="mt-1 text-xs text-muted-foreground">Rest the pointer on a certificate for a second to preview it.</p>
-            </div>
-          </FloatingSection>
-        ) : null}
+                      </li>
+                    );
+                  })}
+                </ol>
+              </section>
+            ))}
+          </div>
+
+          <div className="mt-7">
+            <ProfileLink href={profileUrl(s?.linkedin_url, "/details/certifications/")} icon={Linkedin}>
+              Licenses &amp; certifications on LinkedIn
+            </ProfileLink>
+            <p className="mt-1 text-xs text-muted-foreground">Rest the pointer on a certificate for a larger preview.</p>
+          </div>
+        </FloatingSection>
 
         {/* Memories — memorable photos from Supabase Storage (portfolio-media bucket) */}
         {memories.isLoading || homeMemories.length ? (
