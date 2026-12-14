@@ -145,16 +145,16 @@ function Home() {
   const s = settings.data;
   const heroImage = s?.hero_image_path ? getPublicUrl(MEDIA_BUCKET, s.hero_image_path) : "";
   // Home is an intentionally curated view: items only appear when explicitly selected in Admin.
-  const homeExperiences = (experiences.data ?? []).filter((item) => item.show_on_home);
-  const homeEducation = (education.data ?? []).filter((item) => item.show_on_home);
-  const homeSkills = (skills.data ?? []).filter((item) => item.show_on_home);
-  const homeCertifications = (certs.data ?? []).filter((item) => item.show_on_home);
-  const homeMemories = (memories.data ?? []).filter((item) => item.show_on_home);
+  const homeExperiences = (experiences.data ?? []).filter((item) => item.show_on_home).slice(0, 5);
+  const homeEducation = (education.data ?? []).filter((item) => item.show_on_home).slice(0, 5);
+  const homeSkills = (skills.data ?? []).filter((item) => item.show_on_home).slice(0, 5);
+  const homeCertifications = (certs.data ?? []).filter((item) => item.show_on_home).slice(0, 5);
+  const homeMemories = (memories.data ?? []).filter((item) => item.show_on_home).slice(0, 5);
   const allProjects = mergeProjects(
     (projects.data ?? []).filter((item) => item.show_on_home),
     ghRepos.data,
     ghUser,
-  ).filter((item) => item.show_on_home);
+  ).filter((item) => item.show_on_home).slice(0, 5);
   const categories = Array.from(new Set(homeSkills.map((k) => k.category)));
   // Prefer the LinkedIn-sourced About text; fall back to the GitHub bio until it is imported.
   const aboutText = s?.about?.trim() || ghProfile.data?.bio?.trim() || "";
