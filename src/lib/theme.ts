@@ -19,12 +19,12 @@ export const THEMES: ThemeMeta[] = [
   {
     id: "light",
     label: "Light",
-    description: "The default. Molten gold, bright and warm.",
+    description: "Molten gold, bright and warm.",
   },
   {
     id: "dragon",
     label: "Dragon",
-    description: "Crimson ember with Draco dragon frames & buttons.",
+    description: "Default crimson ember with Draco dragon frames & buttons.",
   },
 ];
 
