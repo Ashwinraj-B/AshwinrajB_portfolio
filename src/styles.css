@@ -472,11 +472,14 @@
     clamp(1.2rem, 2vw, 1.65rem) clamp(2.1rem, 4.2vw, 3.4rem);
 }
 .portfolio-section-surface.draco-section.dxf {
-  border: 1px solid var(--panel-edge);
+  /* Preserve Draco's border-image + panel.webp background. Never use the
+     border/background shorthands here: they reset the frame artwork. */
+  border-color: transparent;
   border-radius: clamp(2.1rem, 4.2vw, 3.4rem) clamp(1.2rem, 2vw, 1.65rem)
     clamp(3rem, 5vw, 4.1rem) clamp(1.2rem, 2vw, 1.65rem);
-  background: color-mix(in oklab, var(--panel-solid) 58%, transparent);
-  box-shadow: var(--shadow-float);
+  background-color: var(--dx-panel, #1a1e21);
+  box-shadow: 0 26px 58px -26px rgb(0 0 0 / .82),
+    0 0 0 1px color-mix(in oklab, var(--primary) 18%, transparent);
 }
 .floating-flow-section:nth-of-type(even) > .portfolio-section-surface.draco-section.dxf {
   border-radius: clamp(1.2rem, 2vw, 1.65rem) clamp(3rem, 5vw, 4.1rem)
