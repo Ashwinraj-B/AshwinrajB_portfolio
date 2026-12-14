@@ -1,8 +1,9 @@
+import { useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import {
-  ArrowUpRight, Award, BriefcaseBusiness, GraduationCap,
-  Linkedin, MapPin, Sparkles, Users, Wrench,
+  ArrowUpRight, AppWindow, Award, BriefcaseBusiness, ExternalLink, GraduationCap,
+  Linkedin, MapPin, Sparkles, Wrench,
 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
@@ -13,8 +14,10 @@ import {
   fetchCertifications, fetchEducation, fetchExperiences, fetchProjects,
   fetchSettings, fetchSkills, portfolioKeys,
 } from "@/lib/portfolio";
-import { fetchLinkedInConnections, fetchLinkedInPosts } from "@/lib/linkedin-social";
-import { MEDIA_BUCKET, getPublicUrl } from "@/lib/storage";
+import {
+  fetchLinkedInApps, fetchLinkedInInterests, fetchLinkedInPosts,
+} from "@/lib/linkedin-social";
+import { CERTIFICATES_BUCKET, MEDIA_BUCKET, getPublicUrl } from "@/lib/storage";
 
 export const Route = createFileRoute("/linkedin")({
   head: () => ({
@@ -44,7 +47,13 @@ function LinkedInPage() {
   const skills = useQuery({ queryKey: portfolioKeys.skills, queryFn: fetchSkills });
   const projects = useQuery({ queryKey: portfolioKeys.projects, queryFn: fetchProjects });
   const posts = useQuery({ queryKey: ["linkedin-posts"], queryFn: fetchLinkedInPosts, staleTime: 5 * 60 * 1000 });
-  const connections = useQuery({ queryKey: ["linkedin-connections"], queryFn: fetchLinkedInConnections, staleTime: 5 * 60 * 1000 });
+  const apps = useQuery({ queryKey: ["linkedin-connected-apps"], queryFn: fetchLinkedInApps, staleTime: 5 * 60 * 1000 });
+  const interests = useQuery({ queryKey: ["linkedin-interests"], queryFn: fetchLinkedInInterests, staleTime: 5 * 60 * 1000 });
+  const [activeInterestCategory, setActiveInterestCategory] = useState("Companies");
+  const interestCategories = ["Companies", "Groups", "Newsletters", "Schools"];
+  const visibleInterests = (interests.data ?? []).filter(
+    (item) => item.category.toLowerCase() === activeInterestCategory.toLowerCase(),
+  );
 
   const profile = settings.data;
   const about = profile?.about?.trim() || "";
@@ -54,9 +63,8 @@ function LinkedInPage() {
     .sort((a, b) => Number.parseInt(b.year || "0", 10) - Number.parseInt(a.year || "0", 10))
     .slice(0, 5);
   const featuredProjects = (projects.data ?? []).slice(0, 5);
-  const featuredSkills = (skills.data ?? []).slice(0, 5);
+  const allSkills = skills.data ?? [];
   const latestPosts = (posts.data ?? []).slice(0, 5);
-  const sharedConnections = (connections.data ?? []).slice(0, 5);
 
   return (
     <div className="min-h-screen text-foreground">
@@ -154,6 +162,9 @@ function LinkedInPage() {
               {latestPosts.map((post) => (
                 <FloatingCard key={post.id} className="h-full p-5 sm:p-6">
                   <p className="whitespace-pre-wrap break-words text-sm leading-relaxed text-muted-foreground">{post.content || "LinkedIn update"}</p>
+                  {post.media_url ? (
+                    <img src={post.media_url} alt="LinkedIn post attachment" loading="lazy" className="mt-4 max-h-80 w-full rounded-xl border border-border/70 object-contain" />
+                  ) : null}
                   <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
                     <span className="text-xs text-muted-foreground">{formatDate(post.posted_at)}</span>
                     {post.share_url ? (
@@ -170,17 +181,24 @@ function LinkedInPage() {
           ) : null}
         </FloatingSection>
 
-        <FloatingSection id="linkedin-featured" index="03" title="Featured projects">
+        <FloatingSection id="linkedin-featured" index="03" title="Projects">
           {featuredProjects.length ? (
             <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
               {featuredProjects.map((project) => (
-                <FloatingCard key={project.id} className="flex h-full flex-col p-5 sm:p-6">
-                  <h3 className="break-words font-semibold">{project.title}</h3>
-                  <p className="mt-2 flex-1 text-sm leading-relaxed text-muted-foreground">{project.summary}</p>
-                  {project.tech?.length ? <div className="mt-3 flex flex-wrap gap-1.5">{project.tech.slice(0, 5).map((tech) => <Badge key={tech} variant="secondary">{tech}</Badge>)}</div> : null}
-                  <div className="mt-5 flex flex-wrap gap-3 text-xs font-medium">
-                    {project.repo_url ? <a href={project.repo_url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-link hover:underline">Source code <ArrowUpRight className="h-3 w-3" /></a> : null}
-                    {project.demo_url ? <a href={project.demo_url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-link hover:underline">Live project <ArrowUpRight className="h-3 w-3" /></a> : null}
+                <FloatingCard key={project.id} className="flex h-full flex-col p-4 sm:p-5">
+                  <div className="flex min-w-0 flex-col gap-4 sm:flex-row">
+                    {project.image_path ? (
+                      <img src={getPublicUrl(MEDIA_BUCKET, project.image_path)} alt={project.title} loading="lazy" className="h-40 w-full shrink-0 rounded-xl border border-border/70 object-cover sm:h-32 sm:w-44" />
+                    ) : null}
+                    <div className="min-w-0 flex-1">
+                      <h3 className="break-words font-semibold">{project.title}</h3>
+                      <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{project.summary}</p>
+                      {project.tech?.length ? <div className="mt-3 flex flex-wrap gap-1.5">{project.tech.map((tech) => <Badge key={tech} variant="secondary">{tech}</Badge>)}</div> : null}
+                      <div className="mt-4 flex flex-wrap gap-3 text-xs font-medium">
+                        {project.repo_url ? <a href={project.repo_url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-link hover:underline">Source code <ArrowUpRight className="h-3 w-3" /></a> : null}
+                        {project.demo_url ? <a href={project.demo_url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-link hover:underline">Live project <ArrowUpRight className="h-3 w-3" /></a> : null}
+                      </div>
+                    </div>
                   </div>
                 </FloatingCard>
               ))}
@@ -226,15 +244,57 @@ function LinkedInPage() {
           {profile?.linkedin_url ? <a className="mt-5 inline-flex items-center gap-1 text-sm font-medium text-link hover:underline" href={profile.linkedin_url + "/details/education/"} target="_blank" rel="noreferrer">View full education on LinkedIn <ArrowUpRight className="h-3.5 w-3.5" /></a> : null}
         </FloatingSection>
 
-        <FloatingSection id="linkedin-certifications" index="06" title="Licenses & certifications">
+        <FloatingSection id="linkedin-connected-apps" index="06" title="Connected apps">
+          {apps.isLoading ? <p className="text-sm text-muted-foreground">Loading connected apps…</p> : null}
+          {apps.data?.length ? (
+            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+              {apps.data.map((app) => (
+                <FloatingCard key={app.id} className="flex min-w-0 items-center gap-3 p-4">
+                  {app.logo_url ? (
+                    <img src={app.logo_url} alt="" loading="lazy" className="h-11 w-11 shrink-0 rounded-xl border border-border/70 object-contain p-1" />
+                  ) : (
+                    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-secondary"><AppWindow className="h-5 w-5 text-link" /></div>
+                  )}
+                  <div className="min-w-0">
+                    <h3 className="truncate text-sm font-semibold">{app.app_name}</h3>
+                    {app.description ? <p className="mt-1 line-clamp-2 text-xs text-muted-foreground">{app.description}</p> : null}
+                    {app.app_url ? <a href={app.app_url} target="_blank" rel="noreferrer" className="mt-2 inline-flex items-center gap-1 text-xs font-medium text-link hover:underline">Open app <ExternalLink className="h-3 w-3" /></a> : null}
+                  </div>
+                </FloatingCard>
+              ))}
+            </div>
+          ) : !apps.isLoading ? (
+            <p className="text-sm text-muted-foreground">No connected apps have been selected for display yet.</p>
+          ) : null}
+        </FloatingSection>
+
+        <FloatingSection id="linkedin-certifications" index="07" title="Licenses & certifications">
           {latestCertifications.length ? (
             <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
               {latestCertifications.map((item) => (
                 <FloatingCard key={item.id} className="p-5">
-                  <Award className="h-5 w-5 text-link" />
-                  <h3 className="mt-3 font-semibold">{item.name}</h3>
-                  <p className="mt-1 text-sm text-muted-foreground">{item.issuer}</p>
-                  <p className="mt-3 text-xs font-mono text-muted-foreground">{item.year}</p>
+                  <div className="flex min-w-0 gap-4">
+                    {(item.preview_path || (item.file_type?.startsWith("image/") ? item.file_path : "")) ? (
+                      <img
+                        src={getPublicUrl(CERTIFICATES_BUCKET, item.preview_path || item.file_path)}
+                        alt={item.name + " certificate preview"}
+                        loading="lazy"
+                        className="h-16 w-24 shrink-0 rounded-lg border border-border/70 bg-background object-contain p-1"
+                      />
+                    ) : (
+                      <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-secondary"><Award className="h-5 w-5 text-link" /></div>
+                    )}
+                    <div className="min-w-0">
+                      <h3 className="font-semibold">{item.name}</h3>
+                      <p className="mt-1 text-sm text-muted-foreground">{item.issuer}</p>
+                      <p className="mt-2 text-xs font-mono text-muted-foreground">{item.year}</p>
+                      {item.file_path ? (
+                        <a href={getPublicUrl(CERTIFICATES_BUCKET, item.file_path)} target="_blank" rel="noreferrer" className="mt-2 inline-flex items-center gap-1 text-xs font-medium text-link hover:underline">
+                          View certificate <ArrowUpRight className="h-3 w-3" />
+                        </a>
+                      ) : null}
+                    </div>
+                  </div>
                 </FloatingCard>
               ))}
             </div>
@@ -242,30 +302,62 @@ function LinkedInPage() {
           {profile?.linkedin_url ? <a className="mt-5 inline-flex items-center gap-1 text-sm font-medium text-link hover:underline" href={profile.linkedin_url + "/details/certifications/"} target="_blank" rel="noreferrer">View licenses & certifications on LinkedIn <ArrowUpRight className="h-3.5 w-3.5" /></a> : null}
         </FloatingSection>
 
-        <FloatingSection id="linkedin-skills" index="07" title="Skills">
-          {featuredSkills.length ? (
-            <div className="flex flex-wrap gap-2">
-              {featuredSkills.map((skill) => <Badge key={skill.id} variant="secondary" className="px-3 py-1.5 text-sm">{skill.name}</Badge>)}
+        <FloatingSection id="linkedin-skills" index="08" title={`Skills (${allSkills.length})`}>
+          {allSkills.length ? (
+            <div className="grid gap-2 sm:grid-cols-2">
+              {allSkills.map((skill) => (
+                <div key={skill.id} className="flex min-w-0 items-center gap-3 rounded-xl border border-border/70 px-4 py-3">
+                  <Wrench className="h-4 w-4 shrink-0 text-link" />
+                  <div className="min-w-0">
+                    <p className="break-words text-sm font-medium">{skill.name}</p>
+                    {skill.category ? <p className="mt-0.5 text-xs text-muted-foreground">{skill.category}</p> : null}
+                  </div>
+                </div>
+              ))}
             </div>
           ) : <p className="text-sm text-muted-foreground">No skills have been added yet.</p>}
           {profile?.linkedin_url ? <a className="mt-5 inline-flex items-center gap-1 text-sm font-medium text-link hover:underline" href={profile.linkedin_url + "/details/skills/"} target="_blank" rel="noreferrer"><Wrench className="h-4 w-4" />View skills on LinkedIn <ArrowUpRight className="h-3.5 w-3.5" /></a> : null}
         </FloatingSection>
 
-        <FloatingSection id="linkedin-connections" index="08" title="Shared connections">
-          {sharedConnections.length ? (
-            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-              {sharedConnections.map((person) => (
-                <FloatingCard key={person.id} className="flex min-w-0 items-start gap-3 p-4">
-                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-secondary"><Users className="h-4 w-4 text-link" /></div>
+        <FloatingSection id="linkedin-interests" index="09" title="Interests">
+          <div className="mb-5 flex flex-wrap gap-2" aria-label="Interest categories">
+            {interestCategories.map((category) => (
+              <button
+                key={category}
+                type="button"
+                aria-pressed={activeInterestCategory === category}
+                onClick={() => setActiveInterestCategory(category)}
+                className={`rounded-full border px-3 py-1.5 text-xs font-medium transition-colors ${
+                  activeInterestCategory === category
+                    ? "border-primary bg-primary text-primary-foreground"
+                    : "border-border text-muted-foreground hover:bg-secondary"
+                }`}
+              >
+                {category}
+              </button>
+            ))}
+          </div>
+          {interests.isLoading ? <p className="text-sm text-muted-foreground">Loading interests…</p> : null}
+          {visibleInterests.length ? (
+            <div className="grid gap-3 sm:grid-cols-2">
+              {visibleInterests.map((interest) => (
+                <FloatingCard key={interest.id} className="flex min-w-0 items-start justify-between gap-3 p-4">
                   <div className="min-w-0">
-                    <p className="truncate font-medium">{[person.first_name, person.last_name].filter(Boolean).join(" ")}</p>
-                    <p className="mt-1 line-clamp-2 text-xs text-muted-foreground">{[person.position, person.company].filter(Boolean).join(" · ")}</p>
-                    {person.profile_url ? <a href={person.profile_url} target="_blank" rel="noreferrer" className="mt-2 inline-flex items-center gap-1 text-xs text-link hover:underline">LinkedIn profile <ArrowUpRight className="h-3 w-3" /></a> : null}
+                    <h3 className="break-words font-semibold">{interest.name}</h3>
+                    {interest.followers ? <p className="mt-1 text-xs text-muted-foreground">{interest.followers}</p> : null}
+                    {interest.description ? <p className="mt-2 text-sm text-muted-foreground">{interest.description}</p> : null}
+                  </div>
+                  <div className="shrink-0">
+                    <Badge variant="secondary">{interest.is_following ? "Following" : "Listed"}</Badge>
+                    {interest.profile_url ? <a href={interest.profile_url} target="_blank" rel="noreferrer" className="mt-2 flex items-center gap-1 text-xs font-medium text-link hover:underline">View <ExternalLink className="h-3 w-3" /></a> : null}
                   </div>
                 </FloatingCard>
               ))}
             </div>
-          ) : <p className="text-sm text-muted-foreground">No connections have been published. Choose individual connections to display from Admin → LinkedIn import.</p>}
+          ) : !interests.isLoading ? (
+            <p className="text-sm text-muted-foreground">No {activeInterestCategory.toLowerCase()} have been selected for display yet.</p>
+          ) : null}
+          {profile?.linkedin_url ? <a className="mt-5 inline-flex items-center gap-1 text-sm font-medium text-link hover:underline" href={profile.linkedin_url + "/details/interests/"} target="_blank" rel="noreferrer">View interests on LinkedIn <ArrowUpRight className="h-3.5 w-3.5" /></a> : null}
         </FloatingSection>
 
         <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border/60 pt-5">
