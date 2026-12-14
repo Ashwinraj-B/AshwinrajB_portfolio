@@ -94,10 +94,10 @@ export function SocialSyncCenter() {
     if (!session?.access_token) throw new Error("Your admin session has expired. Sign in again.");
     const response = await fetch("/api/social-sync", payload ? {
       method: "POST",
-      headers: { "Content-Type": "application/json", Authorization: \`Bearer \${session.access_token}\` },
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${session.access_token}` },
       body: JSON.stringify(payload),
     } : {
-      headers: { Authorization: \`Bearer \${session.access_token}\` },
+      headers: { Authorization: `Bearer ${session.access_token}` },
       cache: "no-store",
     });
     const result = await response.json();
@@ -139,7 +139,7 @@ export function SocialSyncCenter() {
     setBusy("linkedin-callback");
     void request({ action: "linkedin_callback", code, state })
       .then((result) => {
-        toast.success(\`LinkedIn connected: \${result.result?.account || "account linked"}\`);
+        toast.success(`LinkedIn connected: ${result.result?.account || "account linked"}`);
         window.history.replaceState({}, "", window.location.pathname);
         return refresh();
       })
@@ -218,7 +218,7 @@ export function SocialSyncCenter() {
             <p className="mt-1 text-sm text-muted-foreground">External accounts are data sources. Supabase holds the imported records and Admin controls what becomes public.</p>
           </div>
           <Button size="sm" variant="outline" onClick={() => void refresh()} disabled={loading}>
-            <RefreshCw className={\`mr-2 h-4 w-4 \${loading ? "animate-spin" : ""}\`} /> Refresh
+            <RefreshCw className={`mr-2 h-4 w-4 ${loading ? "animate-spin" : ""}`} /> Refresh
           </Button>
         </div>
         <div className="grid gap-4 lg:grid-cols-2">
@@ -227,7 +227,7 @@ export function SocialSyncCenter() {
               <span className="flex items-center gap-2 font-semibold"><Github className="h-5 w-5" /> GitHub</span>
               <StatusPill status={github?.last_sync_status || (github?.enabled ? "Ready to sync" : "Disabled")} />
             </div>
-            <p className="mt-2 text-sm text-muted-foreground">{github?.account_name ? \`Connected public profile @\${github.account_name}\` : "Public profile sync uses the GitHub URL in your Profile settings."}</p>
+            <p className="mt-2 text-sm text-muted-foreground">{github?.account_name ? `Connected public profile @${github.account_name}` : "Public profile sync uses the GitHub URL in your Profile settings."}</p>
             {github?.last_sync_at ? <p className="mt-1 text-xs text-muted-foreground">Last sync: {dateLabel(github.last_sync_at)}</p> : null}
             {github?.last_sync_error ? <p className="mt-2 text-xs text-destructive">{github.last_sync_error}</p> : null}
             <Button className="mt-4 w-full" size="sm" variant="secondary" disabled={busy === "github-sync" || !p.sync_github_enabled}
@@ -242,7 +242,7 @@ export function SocialSyncCenter() {
               <StatusPill status={linkedin?.enabled ? (linkedin.last_sync_status || "Connected") : "Not connected"} />
             </div>
             <p className="mt-2 text-sm text-muted-foreground">
-              {linkedin?.account_name ? \`Connected as \${linkedin.account_name}\` : data.linkedinConfigured ? "API is configured. Connect your LinkedIn account to authorize the sync." : "Add the LinkedIn Client ID and Client Secret in Vercel to enable OAuth."}
+              {linkedin?.account_name ? `Connected as ${linkedin.account_name}` : data.linkedinConfigured ? "API is configured. Connect your LinkedIn account to authorize the sync." : "Add the LinkedIn Client ID and Client Secret in Vercel to enable OAuth."}
             </p>
             {linkedin?.last_sync_at ? <p className="mt-1 text-xs text-muted-foreground">Last sync: {dateLabel(linkedin.last_sync_at)}</p> : null}
             {linkedin?.last_sync_error ? <p className="mt-2 text-xs text-destructive">{linkedin.last_sync_error}</p> : null}
@@ -337,8 +337,8 @@ export function SocialSyncCenter() {
                 {row.record_type === "repository" && typeof row.payload.description === "string" && row.payload.description ? <p className="mt-2 text-xs text-muted-foreground">{row.payload.description}</p> : null}
               </div>
               <div className="flex shrink-0 gap-2">
-                <Button size="sm" disabled={busy === \`publish-\${row.id}\`} onClick={() => void act(\`publish-\${row.id}\`, { action: "publish_import", id: row.id }, "Imported record published")}>Publish</Button>
-                <Button size="sm" variant="outline" disabled={busy === \`ignore-\${row.id}\`} onClick={() => void act(\`ignore-\${row.id}\`, { action: "ignore_import", id: row.id }, "Import ignored")}>Ignore</Button>
+                <Button size="sm" disabled={busy === `publish-${row.id}`} onClick={() => void act(`publish-${row.id}`, { action: "publish_import", id: row.id }, "Imported record published")}>Publish</Button>
+                <Button size="sm" variant="outline" disabled={busy === `ignore-${row.id}`} onClick={() => void act(`ignore-${row.id}`, { action: "ignore_import", id: row.id }, "Import ignored")}>Ignore</Button>
               </div>
             </div>
           </div>
