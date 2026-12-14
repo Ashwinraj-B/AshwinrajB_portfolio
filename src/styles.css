@@ -504,3 +504,16 @@
     will-change: auto !important;
   }
 }
+
+/* Theme-aware illustration palette. Values derive from each active theme. */
+.portfolio-home {
+  --credential-art: var(--primary);
+  --credential-art-soft: var(--accent);
+  --credential-art-fill: color-mix(in oklab,var(--primary) 11%,var(--panel-solid));
+  --course-art-line: color-mix(in oklab,var(--primary) 60%,var(--panel-edge));
+  --course-art-fill: color-mix(in oklab,var(--primary) 14%,var(--panel-solid));
+  --course-art-accent: var(--primary);
+}
+
+/* Admin cards, course art, and the editorial skill/certificate streams all
+   consume the same semantic tokens, so the pattern follows Light/Dark/Dragon. */
