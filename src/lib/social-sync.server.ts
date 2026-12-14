@@ -167,7 +167,7 @@ async function fetchGithubPublicRepositories(username: string, headers: Record<s
     if (!response.ok) throw githubApiError(response, "repositories");
     const batch = await response.json() as any[];
     repos.push(...batch);
-    const hasNext = /<[^>]+>;\\s*rel="?next"?/.test(response.headers.get("link") ?? "");
+    const hasNext = /<[^>]+>;\s*rel="?next"?/.test(response.headers.get("link") ?? "");
     if (!hasNext && batch.length < 100) return { repos, truncated: false };
     if (!hasNext && batch.length === 100) continue;
   }
@@ -374,7 +374,6 @@ export async function runLinkedInSync(db: Db, runType = "manual"): Promise<any> 
     if (error) throw new Error(error.message);
     const tokenRow = Array.isArray(data) ? data[0] : data;
     if (!tokenRow?.token_payload) throw new Error("Connect LinkedIn from Admin → Integrations & Sync first.");
-    if (tokenRow.token_expires_at && new Date(tokenRow.token_expires_at).getTime() <= Date.now()) throw new Error("LinkedIn token expired. Reconnect your account.");
     let tokenPayload: any;
     try { tokenPayload = JSON.parse(tokenRow.token_payload); }
     catch { throw new Error("The stored LinkedIn credential is invalid. Disconnect and reconnect LinkedIn."); }
