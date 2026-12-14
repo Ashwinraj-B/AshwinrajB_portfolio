@@ -179,8 +179,9 @@ export function LinkedInImport() {
           <Linkedin className="h-4 w-4" /> Update the portfolio from LinkedIn
         </p>
         <p>
-          LinkedIn does not allow websites to read a profile automatically, so this uses
-          LinkedIn&apos;s own data export. Whenever your LinkedIn changes:
+          LinkedIn's OpenID Connect API can provide basic identity details once you connect it in
+          Integrations &amp; Sync. Detailed experience, education, skills and certification records
+          still come from LinkedIn's own data export. Whenever those sections change:
         </p>
         <ol className="list-decimal space-y-1 pl-5">
           <li>
