@@ -57,7 +57,7 @@ async function importRows(files: ExportFiles) {
     if (!url && !content) return [];
     return [{
       content,
-      share_url: url,
+      share_url: url || null,
       posted_at: postedAt,
       visibility,
       show_on_page: publiclyVisible,
@@ -75,7 +75,7 @@ async function importRows(files: ExportFiles) {
     return [{
       first_name: firstName,
       last_name: lastName,
-      profile_url: profileUrl,
+      profile_url: profileUrl || null,
       company,
       position,
       connected_on: connectedOn,
