@@ -325,8 +325,15 @@ function Home() {
         ) : null}
 
         {/* About */}
-        {aboutText && s?.show_about_on_home !== false ? (
+        {settings.isLoading || (aboutText && s?.show_about_on_home !== false) ? (
           <FloatingSection id="about" index="01" title="About">
+            {settings.isLoading ? (
+              <div>
+                <p className="sr-only">Loading About section</p>
+                <Skeleton className="mb-3 h-5 w-36" />
+                <Skeleton className="h-24 w-full" />
+              </div>
+            ) : null}
             <div
               className={
                 s?.about_image_path
@@ -413,9 +420,15 @@ function Home() {
         ) : null}
 
         {/* Education */}
-        {homeEducation.length ? (
+        {education.isLoading || homeEducation.length ? (
           <FloatingSection id="education" index="03" title="Education">
             <div className="space-y-4">
+              {education.isLoading ? (
+                <div>
+                  <p className="sr-only">Loading education records</p>
+                  <Skeleton className="h-24 w-full rounded-2xl" />
+                </div>
+              ) : null}
               {homeEducation.map((ed) => (
                 <FloatingCard key={ed.id} className={pad}>
                   <div className="flex flex-wrap items-baseline justify-between gap-2">
@@ -447,7 +460,7 @@ function Home() {
         ) : null}
 
         {/* Projects — only rows explicitly selected in Admin appear here. */}
-        {allProjects.length ? (
+        {projects.isLoading || ghRepos.isLoading || allProjects.length ? (
         <FloatingSection id="projects" index="04" title="Projects">
           <div className="grid gap-5 sm:grid-cols-2">
             {allProjects.length === 0 && (projects.isLoading || ghRepos.isLoading) ? (
@@ -578,9 +591,15 @@ function Home() {
         ) : null}
 
         {/* Certifications — documents live in Supabase Storage (certificates bucket) */}
-        {homeCertifications.length ? (
+        {certs.isLoading || homeCertifications.length ? (
           <FloatingSection id="certifications" index="06" title="Certifications">
             <div className="space-y-10">
+              {certs.isLoading ? (
+                <div>
+                  <p className="sr-only">Loading certifications</p>
+                  <Skeleton className="h-20 w-full rounded-2xl" />
+                </div>
+              ) : null}
               {certGroups.map((group) => (
                 <div key={group.category}>
                   <h3 className="mb-3 flex items-baseline gap-2 text-sm font-semibold uppercase tracking-wider text-muted-foreground">
@@ -680,9 +699,15 @@ function Home() {
         ) : null}
 
         {/* Memories — memorable photos from Supabase Storage (portfolio-media bucket) */}
-        {homeMemories.length ? (
+        {memories.isLoading || homeMemories.length ? (
           <FloatingSection id="memories" index="07" title="Memories">
-            <MemoryGallery images={homeMemories} />
+            {memories.isLoading ? (
+              <div>
+                <p className="sr-only">Loading memories</p>
+                <Skeleton className="h-40 w-full rounded-2xl" />
+              </div>
+            ) : null}
+            {homeMemories.length ? <MemoryGallery images={homeMemories} /> : null}
           </FloatingSection>
         ) : null}
       </main>
