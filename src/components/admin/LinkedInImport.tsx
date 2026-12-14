@@ -42,7 +42,7 @@ export function LinkedInImport() {
   const [busy, setBusy] = useState(false);
   // Profile text is opt-in: it replaces your About/headline wholesale.
   const [on, setOn] = useState<Record<Section, boolean>>({
-    profile: false,
+    profile: true,
     experiences: true,
     education: true,
     certifications: true,
@@ -118,6 +118,9 @@ export function LinkedInImport() {
         const { error } = await supabase.from("skills").insert(plan.skills);
         fail(error);
       }
+      const db = supabase as unknown as { from: (table: string) => { update: (row: Record<string, string>) => { eq: (column: string, value: boolean) => Promise<{ error: { message: string } | null }> } } };
+      const { error: syncError } = await db.from("site_settings").update({ linkedin_imported_at: new Date().toISOString() }).eq("id", true);
+      fail(syncError);
       await qc.invalidateQueries();
       toast.success("Portfolio updated from LinkedIn");
       setPlan(null);
@@ -132,7 +135,7 @@ export function LinkedInImport() {
     ? [
         {
           key: "profile",
-          label: "Headline, About & location (replaces current text)",
+          label: "Profile details (name, headline, About & location from LinkedIn)",
           add: 0,
           upd: plan.profile ? Object.keys(plan.profile).length : 0,
           names: plan.profile ? Object.keys(plan.profile) : [],

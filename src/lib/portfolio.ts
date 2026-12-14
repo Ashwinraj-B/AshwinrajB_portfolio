@@ -14,7 +14,7 @@ export type SiteSettings = {
   avatar_path: string;
   about_image_path: string;
   hero_image_path: string;
-  show_about_on_home: boolean;
+  linkedin_imported_at: string | null;
 };
 
 export type Experience = {
@@ -24,7 +24,6 @@ export type Experience = {
   period: string;
   description: string;
   sort_order: number;
-  show_on_home: boolean;
 };
 
 export type Education = {
@@ -34,7 +33,6 @@ export type Education = {
   period: string;
   description: string;
   sort_order: number;
-  show_on_home: boolean;
 };
 
 export type Project = {
@@ -47,7 +45,6 @@ export type Project = {
   featured: boolean;
   sort_order: number;
   image_path: string;
-  show_on_home: boolean;
 };
 
 export type Skill = {
@@ -55,7 +52,6 @@ export type Skill = {
   name: string;
   category: string;
   sort_order: number;
-  show_on_home: boolean;
 };
 
 export type Certification = {
@@ -69,7 +65,6 @@ export type Certification = {
   file_path: string;
   file_type: string;
   file_size: number;
-  show_on_home: boolean;
 };
 
 export type MemorableImage = {
@@ -79,7 +74,6 @@ export type MemorableImage = {
   taken_on: string;
   image_path: string;
   sort_order: number;
-  show_on_home: boolean;
 };
 
 export const portfolioKeys = {

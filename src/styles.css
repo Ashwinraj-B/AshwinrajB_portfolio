@@ -291,7 +291,7 @@
 
   html {
     scroll-behavior: smooth;
-    scroll-padding-top: 6rem;
+    scroll-padding-top: 8rem;
   }
 
   /* Fixed, non-scrolling backdrop: the page scrolls over it, never with it. */
@@ -421,3 +421,16 @@
     will-change: auto;
   }
 }
+
+
+/* Accessible, responsive portfolio navigation */
+.admin-tabs-list { scrollbar-width:none; }
+.admin-tabs-list::-webkit-scrollbar { display:none; }
+.portfolio-nav-scroll { scrollbar-width:none; overscroll-behavior-x:contain; scroll-snap-type:x proximity; -webkit-overflow-scrolling:touch; }
+.portfolio-nav-scroll::-webkit-scrollbar { display:none; }
+.portfolio-nav-link { color:var(--muted-foreground); border:1px solid transparent; line-height:1.25; scroll-snap-align:start; transition:color 180ms ease,background-color 180ms ease,border-color 180ms ease; }
+.portfolio-nav-link:hover { color:var(--foreground); background:color-mix(in oklab,var(--color-secondary) 72%,transparent); }
+.portfolio-nav-link[aria-current="location"] { color:var(--foreground); background:color-mix(in oklab,var(--color-primary) 15%,transparent); border-color:color-mix(in oklab,var(--color-primary) 38%,transparent); }
+.portfolio-skip-link { position:fixed; top:.75rem; left:.75rem; z-index:100; transform:translateY(-160%); padding:.7rem 1rem; border:1px solid var(--panel-edge); border-radius:.75rem; background:var(--panel-solid); color:var(--foreground); font-size:.875rem; font-weight:600; box-shadow:var(--shadow-float); }
+.portfolio-skip-link:focus { transform:translateY(0); outline:2px solid var(--color-primary); outline-offset:3px; }
+@media (max-width:639px) { .portfolio-nav-link { padding:.55rem .7rem; } }

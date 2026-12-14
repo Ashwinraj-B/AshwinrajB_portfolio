@@ -122,7 +122,6 @@ export function mergeProjects(
       featured: false,
       sort_order: maxOrder + 1 + i,
       image_path: "",
-      show_on_home: false,
       stars: r.stargazers_count,
       language: r.language ?? undefined,
       pushedAt: r.pushed_at,

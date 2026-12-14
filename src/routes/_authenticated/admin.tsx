@@ -251,82 +251,62 @@ function SettingsEditor() {
   const { data } = useQuery({ queryKey: portfolioKeys.settings, queryFn: fetchSettings });
   const [draft, setDraft] = useState<Record<string, unknown> | null>(null);
   const current = draft ?? (data as unknown as Record<string, unknown> | null);
-
   const save = useMutation({
     mutationFn: async (row: Record<string, unknown>) => {
-      const { error } = await supabase.from("site_settings").upsert(row as never);
+      const patch = {
+        tagline: String(row.tagline ?? ""), email: String(row.email ?? ""),
+        linkedin_url: String(row.linkedin_url ?? ""), github_url: String(row.github_url ?? ""),
+        resume_url: String(row.resume_url ?? ""), avatar_path: String(row.avatar_path ?? ""),
+        about_image_path: String(row.about_image_path ?? ""), hero_image_path: String(row.hero_image_path ?? ""),
+      };
+      const { error } = await supabase.from("site_settings").update(patch).eq("id", true);
       if (error) throw error;
     },
-    onSuccess: () => {
-      toast.success("Profile saved");
-      qc.invalidateQueries({ queryKey: portfolioKeys.settings });
-    },
+    onSuccess: () => { toast.success("Contact and portfolio settings saved"); qc.invalidateQueries({ queryKey: portfolioKeys.settings }); },
     onError: (e: Error) => toast.error(e.message),
   });
-
-  if (!current) return <p className="text-sm text-muted-foreground">Loading…</p>;
-
-  const fields: FieldDef[] = [
-    { key: "full_name", label: "Full name" },
-    { key: "location", label: "Location" },
-    { key: "headline", label: "Headline", type: "textarea" },
-    { key: "tagline", label: "Tagline", type: "textarea" },
-    { key: "about", label: "About (blank line between paragraphs)", type: "textarea" },
-    { key: "show_about_on_home", label: "Show About section on home page", type: "switch" },
-    { key: "email", label: "Email" },
-    { key: "linkedin_url", label: "LinkedIn URL" },
-    { key: "github_url", label: "GitHub URL" },
+  if (!current) return <p className="text-sm text-muted-foreground">Loading profile settings…</p>;
+  const fields: { key: "tagline" | "email" | "linkedin_url" | "github_url" | "resume_url"; label: string; type?: "textarea" }[] = [
+    { key: "tagline", label: "Portfolio tagline", type: "textarea" },
+    { key: "email", label: "Contact email" },
+    { key: "linkedin_url", label: "LinkedIn profile URL" },
+    { key: "github_url", label: "GitHub profile URL" },
     { key: "resume_url", label: "Résumé URL" },
   ];
-
+  const synced = typeof current.linkedin_imported_at === "string" ? new Date(current.linkedin_imported_at) : null;
   return (
-    <div className="card-surface space-y-4 rounded-xl p-5">
-      <div className="grid gap-4 sm:grid-cols-2">
-        {fields.map((f) => (
-          <div key={f.key} className={`space-y-2 ${f.type === "textarea" ? "sm:col-span-2" : ""}`}>
-            <Label htmlFor={f.key}>{f.label}</Label>
-            {f.type === "textarea" ? (
-              <Textarea
-                id={f.key}
-                rows={f.key === "about" ? 10 : 3}
-                value={String(current[f.key] ?? "")}
-                onChange={(e) => setDraft({ ...current, [f.key]: e.target.value })}
-              />
-            ) : (
-              <Input
-                id={f.key}
-                value={String(current[f.key] ?? "")}
-                onChange={(e) => setDraft({ ...current, [f.key]: e.target.value })}
-              />
-            )}
-          </div>
-        ))}
-      </div>
-      <div className="grid gap-6 sm:grid-cols-2">
-        {(
-          [
-            ["avatar_path", "Profile photo (round, top of the page)"],
-            ["about_image_path", "About photo (portrait beside the About text)"],
-            ["hero_image_path", "Hero background photo (top banner)"],
-          ] as const
-        ).map(([key, label]) => (
-          <div key={key} className="space-y-2">
-            <Label>{label}</Label>
-            <UploadField
-              bucket={MEDIA_BUCKET}
-              folder="profile"
-              value={String(current[key] ?? "")}
-              onChange={(path) => setDraft({ ...current, [key]: path })}
-              kind="image"
-            />
-          </div>
-        ))}
-      </div>
-      <div className="flex justify-end">
-        <Button onClick={() => save.mutate(current)}>
-          <Save className="h-4 w-4" /> Save profile
-        </Button>
-      </div>
+    <div className="space-y-5">
+      <section className="card-surface space-y-4 rounded-xl p-5" aria-labelledby="linkedin-source-profile">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div><h3 id="linkedin-source-profile" className="font-semibold">Profile details from LinkedIn</h3><p className="mt-1 text-sm text-muted-foreground">Name, headline, location and About are read-only here. Update them on LinkedIn, then import your latest LinkedIn data export.</p></div>
+          <span className="rounded-full border border-border bg-secondary/60 px-3 py-1 text-xs font-medium">Read-only</span>
+        </div>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <div><p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Full name</p><p className="mt-1 break-words font-medium">{String(current.full_name || "Not imported yet")}</p></div>
+          <div><p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Location</p><p className="mt-1 break-words font-medium">{String(current.location || "Not provided")}</p></div>
+          <div className="sm:col-span-2"><p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Headline</p><p className="mt-1 whitespace-pre-wrap text-sm leading-relaxed">{String(current.headline || "Not imported yet")}</p></div>
+          <div className="sm:col-span-2"><p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">About</p><p className="mt-1 whitespace-pre-wrap text-sm leading-relaxed text-muted-foreground">{String(current.about || "Not imported yet")}</p></div>
+        </div>
+        <div className="border-t border-border/70 pt-3 text-xs text-muted-foreground">Last LinkedIn import: {synced && !Number.isNaN(synced.getTime()) ? synced.toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" }) : "Never"}</div>
+      </section>
+      <section className="card-surface space-y-4 rounded-xl p-5">
+        <div><h3 className="font-semibold">Contact and portfolio settings</h3><p className="mt-1 text-sm text-muted-foreground">Manage only contact links, tagline, résumé and profile imagery here.</p></div>
+        <div className="grid gap-4 sm:grid-cols-2">
+          {fields.map((field) => (
+            <div key={field.key} className={`space-y-2 ${field.type === "textarea" ? "sm:col-span-2" : ""}`}>
+              <Label htmlFor={field.key}>{field.label}</Label>
+              {field.type === "textarea" ? <Textarea id={field.key} rows={3} value={String(current[field.key] ?? "")} onChange={(event) => setDraft({ ...current, [field.key]: event.target.value })} />
+                : <Input id={field.key} value={String(current[field.key] ?? "")} onChange={(event) => setDraft({ ...current, [field.key]: event.target.value })} />}
+            </div>
+          ))}
+        </div>
+        <div className="grid gap-6 sm:grid-cols-2">
+          {([["avatar_path","Profile photo"],["about_image_path","About portrait"],["hero_image_path","Hero background photo"]] as const).map(([key,label]) => (
+            <div key={key} className="space-y-2"><Label>{label}</Label><UploadField bucket={MEDIA_BUCKET} folder="profile" value={String(current[key] ?? "")} onChange={(path) => setDraft({ ...current,[key]:path })} kind="image" /></div>
+          ))}
+        </div>
+        <div className="flex justify-end"><Button onClick={() => save.mutate(current)} disabled={save.isPending}><Save className="h-4 w-4" /> {save.isPending ? "Saving…" : "Save settings"}</Button></div>
+      </section>
     </div>
   );
 }
@@ -408,7 +388,7 @@ function Admin() {
   return (
     <div className="min-h-screen bg-background">
       <header className="border-b border-border">
-        <div className="mx-auto flex max-w-5xl items-center justify-between px-6 py-4">
+        <div className="mx-auto flex max-w-5xl items-center justify-between gap-3 px-4 py-4 sm:px-6">
           <div>
             <h1 className="text-lg font-semibold">Content admin</h1>
             <p className="text-xs text-muted-foreground">{user?.email}</p>
@@ -424,7 +404,7 @@ function Admin() {
         </div>
       </header>
 
-      <main className="mx-auto max-w-5xl px-6 py-10">
+      <main className="mx-auto max-w-5xl px-4 py-6 sm:px-6 sm:py-10>
         {isAdmin === null ? (
           <p className="text-sm text-muted-foreground">Checking access…</p>
         ) : !isAdmin ? (
@@ -440,7 +420,7 @@ function Admin() {
           </div>
         ) : (
           <Tabs defaultValue="profile">
-            <TabsList className="mb-6 flex-wrap">
+            <TabsList className="admin-tabs-list mb-6 flex w-full flex-nowrap justify-start gap-1 overflow-x-auto">
               <TabsTrigger value="profile">Profile</TabsTrigger>
               <TabsTrigger value="experience">Experience</TabsTrigger>
               <TabsTrigger value="education">Education</TabsTrigger>
@@ -448,9 +428,9 @@ function Admin() {
               <TabsTrigger value="skills">Skills</TabsTrigger>
               <TabsTrigger value="certs">Certifications</TabsTrigger>
               <TabsTrigger value="memories">Memories</TabsTrigger>
-              <TabsTrigger value="linkedin">LinkedIn import</TabsTrigger>
+              <TabsTrigger value="linkedin">LinkedIn sync</TabsTrigger>
             </TabsList>
-            <p className="mb-5 text-sm text-muted-foreground">Choose “Show on home page” for each item that should appear on the public landing page. Unselected items remain saved and are available on their dedicated profile pages.</p>
+            <p className="mb-5 text-sm text-muted-foreground">The home page shows up to five records per section, in the Order set below. Give preferred entries the lowest Order values.</p>
 
             <TabsContent value="profile">
               <SettingsEditor />
@@ -468,14 +448,12 @@ function Admin() {
                   period: "",
                   description: "",
                   sort_order: 99,
-                  show_on_home: false,
                 }}
                 fields={[
                   { key: "role", label: "Role" },
                   { key: "company", label: "Company" },
                   { key: "period", label: "Period" },
                   { key: "sort_order", label: "Order", type: "number" },
-                  { key: "show_on_home", label: "Show on home page", type: "switch" },
                   { key: "description", label: "Description", type: "textarea" },
                 ]}
               />
@@ -492,14 +470,12 @@ function Admin() {
                   period: "",
                   description: "",
                   sort_order: 99,
-                  show_on_home: false,
                 }}
                 fields={[
                   { key: "school", label: "School / institution" },
                   { key: "degree", label: "Degree / programme" },
                   { key: "period", label: "Period" },
                   { key: "sort_order", label: "Order", type: "number" },
-                  { key: "show_on_home", label: "Show on home page", type: "switch" },
                   { key: "description", label: "Notes", type: "textarea" },
                 ]}
               />
@@ -510,12 +486,11 @@ function Admin() {
                 table="memorable_images"
                 queryKey={portfolioKeys.memories}
                 fetcher={fetchMemorableImages}
-                blank={{ title: "New memory", caption: "", taken_on: "", sort_order: 99, show_on_home: false }}
+                blank={{ title: "New memory", caption: "", taken_on: "", sort_order: 99 }}
                 fields={[
                   { key: "title", label: "Title" },
                   { key: "taken_on", label: "When (e.g. Aug 2026)" },
                   { key: "sort_order", label: "Order", type: "number" },
-                  { key: "show_on_home", label: "Show on home page", type: "switch" },
                   { key: "caption", label: "Caption", type: "textarea" },
                   {
                     key: "image_path",
@@ -635,11 +610,10 @@ function Admin() {
                 table="projects"
                 queryKey={portfolioKeys.projects}
                 fetcher={fetchProjects}
-                blank={{ title: "New project", summary: "", tech: [], sort_order: 99, show_on_home: false }}
+                blank={{ title: "New project", summary: "", tech: [], sort_order: 99 }}
                 fields={[
                   { key: "title", label: "Title" },
                   { key: "sort_order", label: "Order", type: "number" },
-                  { key: "show_on_home", label: "Show on home page", type: "switch" },
                   { key: "summary", label: "Summary", type: "textarea" },
                   { key: "tech", label: "Tech (comma separated)", type: "list" },
                   { key: "repo_url", label: "Repo URL" },
@@ -661,12 +635,11 @@ function Admin() {
                 table="skills"
                 queryKey={portfolioKeys.skills}
                 fetcher={fetchSkills}
-                blank={{ name: "New skill", category: "General", sort_order: 99, show_on_home: false }}
+                blank={{ name: "New skill", category: "General", sort_order: 99 }}
                 fields={[
                   { key: "name", label: "Skill" },
                   { key: "category", label: "Category" },
                   { key: "sort_order", label: "Order", type: "number" },
-                  { key: "show_on_home", label: "Show on home page", type: "switch" },
                 ]}
               />
             </TabsContent>
@@ -683,7 +656,6 @@ function Admin() {
                   year: "",
                   category: "",
                   sort_order: 99,
-                  show_on_home: false,
                 }}
                 fields={[
                   { key: "name", label: "Name" },
@@ -691,7 +663,6 @@ function Admin() {
                   { key: "year", label: "Year" },
                   { key: "category", label: "Category (groups certificates, e.g. Internships)" },
                   { key: "sort_order", label: "Order", type: "number" },
-                  { key: "show_on_home", label: "Show on home page", type: "switch" },
                   {
                     key: "preview_path",
                     label: "Certificate preview image (optional)",

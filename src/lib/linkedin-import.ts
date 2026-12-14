@@ -69,7 +69,7 @@ function period(start: string, end: string): string {
 const yearOf = (s: string) => s.match(/\d{4}/)?.[0] ?? "";
 
 export type ImportPlan = {
-  profile: { headline?: string; about?: string; location?: string } | null;
+  profile: { full_name?: string; headline?: string; about?: string; location?: string } | null;
   experiences: {
     id?: string;
     role: string;
@@ -128,6 +128,8 @@ export function planImport(files: Record<string, string>, ex: Existing): ImportP
   const profile = get("profile.csv")?.[0];
   if (profile) {
     const p: NonNullable<ImportPlan["profile"]> = {};
+    const fullName = [profile["first name"], profile["last name"]].filter(Boolean).join(" ").trim();
+    if (fullName && fullName !== ex.settings?.full_name) p.full_name = fullName;
     if (profile["headline"] && profile["headline"] !== ex.settings?.headline)
       p.headline = profile["headline"];
     if (profile["summary"] && profile["summary"] !== ex.settings?.about)

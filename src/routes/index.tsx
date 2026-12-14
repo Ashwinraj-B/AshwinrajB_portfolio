@@ -1,6 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { useEffect, useRef, useState } from "react";
 import {
   ArrowUpRight,
   FileText,
@@ -90,6 +89,7 @@ function ProfileLink({
 }
 
 const NAV_LINKS = [
+  { href: "#top", label: "Home" },
   { href: "#about", label: "About" },
   { href: "#work", label: "Experience" },
   { href: "#education", label: "Education" },
@@ -104,18 +104,7 @@ function Home() {
   const isAdmin = useIsAdmin(user?.id);
   const dragon = useDragon();
   const { theme } = useTheme();
-  const heroRef = useRef<HTMLElement | null>(null);
-  const [navVisible, setNavVisible] = useState(false);
-
-  useEffect(() => {
-    const hero = heroRef.current;
-    if (!hero || typeof IntersectionObserver === "undefined") return;
-    const observer = new IntersectionObserver(([entry]) => {
-      setNavVisible(!entry.isIntersecting);
-    }, { threshold: 0.01 });
-    observer.observe(hero);
-    return () => observer.disconnect();
-  }, []);
+  const [activeSection, setActiveSection] = useState("top");
 
   const settings = useQuery({ queryKey: portfolioKeys.settings, queryFn: fetchSettings });
   const experiences = useQuery({ queryKey: portfolioKeys.experiences, queryFn: fetchExperiences });
@@ -144,19 +133,14 @@ function Home() {
 
   const s = settings.data;
   const heroImage = s?.hero_image_path ? getPublicUrl(MEDIA_BUCKET, s.hero_image_path) : "";
-  // Curate up to five rows per section in Admin. While an older database is awaiting
-  // the preview migration, an undefined flag falls back to the first five saved rows.
-  // Once the migration is applied, only explicitly selected rows (true) are shown.
-  const homeExperiences = (experiences.data ?? []).filter((item) => item.show_on_home !== false).slice(0, 5);
-  const homeEducation = (education.data ?? []).filter((item) => item.show_on_home !== false).slice(0, 5);
-  const homeSkills = (skills.data ?? []).filter((item) => item.show_on_home !== false).slice(0, 5);
-  const homeCertifications = (certs.data ?? []).filter((item) => item.show_on_home !== false).slice(0, 5);
-  const homeMemories = (memories.data ?? []).filter((item) => item.show_on_home !== false).slice(0, 5);
-  const allProjects = mergeProjects(
-    (projects.data ?? []).filter((item) => item.show_on_home !== false),
-    ghRepos.data,
-    ghUser,
-  ).filter((item) => item.show_on_home !== false).slice(0, 5);
+
+  // The original home layout stays intact, with a five-item overview per section.
+  const homeExperiences = (experiences.data ?? []).slice(0, 5);
+  const homeEducation = (education.data ?? []).slice(0, 5);
+  const homeSkills = (skills.data ?? []).slice(0, 5);
+  const homeCertifications = (certs.data ?? []).slice(0, 5);
+  const homeMemories = (memories.data ?? []).slice(0, 5);
+  const allProjects = mergeProjects(projects.data ?? [], ghRepos.data, ghUser).slice(0, 5);
   const categories = Array.from(new Set(homeSkills.map((k) => k.category)));
   // Prefer the LinkedIn-sourced About text; fall back to the GitHub bio until it is imported.
   const aboutText = s?.about?.trim() || ghProfile.data?.bio?.trim() || "";
@@ -177,17 +161,31 @@ function Home() {
   })();
 
   // Inner padding: the Dragon frames already supply their own.
-  const pad = dragon ? "p-2 sm:p-3" : "p-5 sm:p-6 lg:p-7";
-  const activeNavLinks = NAV_LINKS.filter((item) => {
-    if (item.href === "#about") return Boolean(aboutText && s?.show_about_on_home !== false);
-    if (item.href === "#work") return homeExperiences.length > 0;
-    if (item.href === "#education") return homeEducation.length > 0;
-    if (item.href === "#projects") return allProjects.length > 0;
-    if (item.href === "#skills") return homeSkills.length > 0;
-    if (item.href === "#certifications") return homeCertifications.length > 0;
-    if (item.href === "#memories") return homeMemories.length > 0;
-    return true;
+  const pad = dragon ? "p-2 sm:p-3" : "p-6";
+
+  const activeNavLinks = NAV_LINKS.filter(({ href }) => {
+    if (href === "#top") return true;
+    if (href === "#about") return Boolean(aboutText);
+    if (href === "#work") return experiences.isLoading || homeExperiences.length > 0;
+    if (href === "#education") return education.isLoading || homeEducation.length > 0;
+    if (href === "#projects") return projects.isLoading || ghRepos.isLoading || allProjects.length > 0;
+    if (href === "#skills") return skills.isLoading || homeSkills.length > 0;
+    if (href === "#certifications") return certs.isLoading || homeCertifications.length > 0;
+    if (href === "#memories") return memories.isLoading || homeMemories.length > 0;
+    return false;
   });
+  const navSignature = activeNavLinks.map((item) => item.href).join("|");
+  useEffect(() => {
+    if (typeof IntersectionObserver === "undefined") return;
+    const targets = activeNavLinks.map((item) => document.getElementById(item.href.slice(1))).filter((node): node is HTMLElement => Boolean(node));
+    if (!targets.length) return;
+    const observer = new IntersectionObserver((entries) => {
+      const visible = entries.filter((entry) => entry.isIntersecting).sort((a,b) => a.boundingClientRect.top-b.boundingClientRect.top);
+      if (visible[0]) setActiveSection(visible[0].target.id);
+    }, { rootMargin: "-18% 0px -68% 0px", threshold: [0,0.12,0.35,0.6] });
+    targets.forEach((target) => observer.observe(target));
+    return () => observer.disconnect();
+  }, [navSignature]);
 
   /* ------------------------------ hero body ------------------------------ */
   const heroBody = (
@@ -284,9 +282,39 @@ function Home() {
 
   return (
     <div className="min-h-screen text-foreground">
-      <main className="mx-auto max-w-5xl space-y-6 px-4 pb-10 pt-6 sm:space-y-8 sm:px-6">
+      <a href="#main-content" className="portfolio-skip-link">Skip to main content</a>
+      <header className="portfolio-site-header sticky top-2 z-50 px-3 sm:px-6">
+        <div className="float-panel mx-auto max-w-6xl overflow-hidden rounded-2xl">
+          <div className="flex min-w-0 items-center justify-between gap-3 px-3 py-2.5 sm:px-5">
+            <a href="#top" className="flex min-w-0 items-center gap-2.5 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+              <img src="/favicon.svg" alt="" aria-hidden="true" className="h-8 w-8 shrink-0 rounded-full" />
+              <span className="hidden min-w-0 sm:block">
+                <span className="block truncate font-display text-sm font-semibold">{s?.full_name || "Portfolio"}</span>
+                <span className="text-[11px] text-muted-foreground">Personal portfolio</span>
+              </span>
+            </a>
+            <div className="flex min-w-0 flex-1 items-center gap-1 overflow-x-auto" aria-label="Page sections">
+              {activeNavLinks.map((item) => (
+                <a key={item.href} href={item.href}
+                  aria-current={activeSection === item.href.slice(1) ? "location" : undefined}
+                  className="portfolio-nav-link shrink-0 rounded-xl px-2.5 py-2 text-xs sm:px-3 sm:text-sm">
+                  {item.label}
+                </a>
+              ))}
+            </div>
+            <div className="flex shrink-0 items-center gap-1">
+              <Link to="/linkedin" aria-label="LinkedIn profile" className="rounded-xl p-2 text-muted-foreground hover:bg-secondary hover:text-foreground"><Linkedin className="h-4 w-4" /></Link>
+              <Link to="/github" aria-label="GitHub projects" className="rounded-xl p-2 text-muted-foreground hover:bg-secondary hover:text-foreground"><Github className="h-4 w-4" /></Link>
+              {isAdmin ? <Button asChild size="sm" variant="secondary" className="hidden h-9 rounded-xl sm:inline-flex"><Link to="/admin">Admin</Link></Button> : null}
+              <ThemeSwitcher />
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <main id="main-content" tabIndex={-1} className="mx-auto max-w-5xl space-y-6 px-4 pb-10 pt-6 outline-none sm:space-y-8 sm:px-6">
         {/* Hero */}
-        <section id="top" ref={heroRef} className="scroll-mt-24">
+        <section id="top" className="scroll-mt-24">
           {dragon ? (
             <DracoFrame variant="red-wing-crest" className="draco-section">
               {heroBody}
@@ -296,44 +324,9 @@ function Home() {
           )}
         </section>
 
-        {/* Navigation appears only after the hero leaves the viewport. */}
-        {navVisible ? (
-          <header className="fixed inset-x-0 top-3 z-50 px-3 sm:px-6 animate-nav-drop">
-            <nav aria-label="Main navigation" className="float-panel mx-auto flex max-w-7xl items-center gap-2 rounded-full px-3 py-2 sm:px-5">
-              <a href="#top" className="hidden shrink-0 font-display text-sm font-semibold tracking-tight sm:block">
-                {s?.full_name || "Portfolio"}
-              </a>
-              <div className="flex min-w-0 flex-1 items-center gap-1 overflow-x-auto text-xs sm:text-sm">
-                {activeNavLinks.map((l) => (
-                  <a key={l.href} className="shrink-0 rounded-full px-2.5 py-1.5 text-muted-foreground transition-colors hover:bg-secondary/70 hover:text-foreground sm:px-3" href={l.href}>
-                    {l.label}
-                  </a>
-                ))}
-                <Link to="/linkedin" className="shrink-0 rounded-full px-2.5 py-1.5 text-muted-foreground transition-colors hover:bg-secondary/70 hover:text-foreground sm:px-3">LinkedIn</Link>
-                <Link to="/github" className="shrink-0 rounded-full px-2.5 py-1.5 text-muted-foreground transition-colors hover:bg-secondary/70 hover:text-foreground sm:px-3">GitHub</Link>
-              </div>
-              <div className="flex shrink-0 items-center gap-1">
-                {isAdmin ? (
-                  <Button asChild size="sm" variant="secondary" className="hidden sm:inline-flex">
-                    <Link to="/admin">Admin</Link>
-                  </Button>
-                ) : null}
-                <ThemeSwitcher />
-              </div>
-            </nav>
-          </header>
-        ) : null}
-
         {/* About */}
-        {settings.isLoading || (aboutText && s?.show_about_on_home !== false) ? (
+        {aboutText ? (
           <FloatingSection id="about" index="01" title="About">
-            {settings.isLoading ? (
-              <div>
-                <p className="sr-only">Loading About section</p>
-                <Skeleton className="mb-3 h-5 w-36" />
-                <Skeleton className="h-24 w-full" />
-              </div>
-            ) : null}
             <div
               className={
                 s?.about_image_path
@@ -389,7 +382,7 @@ function Home() {
         ) : null}
 
         {/* Experience */}
-        {experiences.isLoading || homeExperiences.length ? (
+        {experiences.isLoading || experiences.data?.length ? (
           <FloatingSection id="work" index="02" title="Experience">
             <div className="space-y-4">
               {experiences.isLoading ? <Skeleton className="h-28 w-full rounded-2xl" /> : null}
@@ -423,12 +416,6 @@ function Home() {
         {education.isLoading || homeEducation.length ? (
           <FloatingSection id="education" index="03" title="Education">
             <div className="space-y-4">
-              {education.isLoading ? (
-                <div>
-                  <p className="sr-only">Loading education records</p>
-                  <Skeleton className="h-24 w-full rounded-2xl" />
-                </div>
-              ) : null}
               {homeEducation.map((ed) => (
                 <FloatingCard key={ed.id} className={pad}>
                   <div className="flex flex-wrap items-baseline justify-between gap-2">
@@ -459,8 +446,7 @@ function Home() {
           </FloatingSection>
         ) : null}
 
-        {/* Projects — only rows explicitly selected in Admin appear here. */}
-        {projects.isLoading || ghRepos.isLoading || allProjects.length ? (
+        {/* Projects — curated rows from Supabase merged with live GitHub repositories */}
         <FloatingSection id="projects" index="04" title="Projects">
           <div className="grid gap-5 sm:grid-cols-2">
             {allProjects.length === 0 && (projects.isLoading || ghRepos.isLoading) ? (
@@ -560,10 +546,9 @@ function Home() {
             ) : null}
           </div>
         </FloatingSection>
-        ) : null}
 
         {/* Skills */}
-        {skills.isLoading || homeSkills.length ? (
+        {skills.isLoading || categories.length ? (
           <FloatingSection id="skills" index="05" title="Skills">
             <div className="grid gap-5 sm:grid-cols-2">
               {skills.isLoading ? <Skeleton className="h-32 w-full rounded-2xl" /> : null}
@@ -594,12 +579,6 @@ function Home() {
         {certs.isLoading || homeCertifications.length ? (
           <FloatingSection id="certifications" index="06" title="Certifications">
             <div className="space-y-10">
-              {certs.isLoading ? (
-                <div>
-                  <p className="sr-only">Loading certifications</p>
-                  <Skeleton className="h-20 w-full rounded-2xl" />
-                </div>
-              ) : null}
               {certGroups.map((group) => (
                 <div key={group.category}>
                   <h3 className="mb-3 flex items-baseline gap-2 text-sm font-semibold uppercase tracking-wider text-muted-foreground">
@@ -701,12 +680,7 @@ function Home() {
         {/* Memories — memorable photos from Supabase Storage (portfolio-media bucket) */}
         {memories.isLoading || homeMemories.length ? (
           <FloatingSection id="memories" index="07" title="Memories">
-            {memories.isLoading ? (
-              <div>
-                <p className="sr-only">Loading memories</p>
-                <Skeleton className="h-40 w-full rounded-2xl" />
-              </div>
-            ) : null}
+            {memories.isLoading ? <Skeleton className="h-40 w-full rounded-2xl" /> : null}
             {homeMemories.length ? <MemoryGallery images={homeMemories} /> : null}
           </FloatingSection>
         ) : null}
