@@ -43,9 +43,10 @@ Official references: [LinkedIn OpenID Connect](https://learn.microsoft.com/en-us
 2. Add `LINKEDIN_CLIENT_ID` using the Client ID from LinkedIn.
 3. Add `LINKEDIN_CLIENT_SECRET` using the Client Secret. Mark it **Sensitive/Secret**.
 4. Select **Preview** and **Production**. Select **Development** only when testing locally.
-5. Save and redeploy the preview so its server receives the credentials.
+5. Ensure `SUPABASE_SERVICE_ROLE_KEY` is also configured as a **Sensitive/Secret** server-only variable for Preview and Production. It is required by the server to access Supabase Vault. Production is already configured; add the key to Preview from Supabase Dashboard → Project Settings → API Keys → `service_role` (legacy secret) when testing the feature branch.
+6. Save and redeploy the preview so its server receives the credentials.
 
-Never put these values in `VITE_*` variables, source code, a database table, or chat. Do not share the Client Secret.
+Never put `LINKEDIN_CLIENT_SECRET` or `SUPABASE_SERVICE_ROLE_KEY` in `VITE_*` variables, source code, a database table, or chat. Never expose either secret to browser code or share it in chat. The Admin connection button remains disabled until both LinkedIn credentials and the server-side Vault prerequisite are present.
 
 ## Connect LinkedIn
 
