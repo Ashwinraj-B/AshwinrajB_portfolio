@@ -1,7 +1,8 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Plus, Save, Trash2 } from "lucide-react";
+import { ThemeSwitcher } from "@/components/ThemeSwitcher";
 import { toast } from "sonner";
 
 import { supabase } from "@/integrations/supabase/client";
@@ -124,14 +125,15 @@ function RowEditor({
   onDelete: (id: string) => void;
 }) {
   const [draft, setDraft] = useState<Row>(row);
+  useEffect(() => setDraft(row), [row]);
 
   return (
-    <div className="card-surface space-y-4 rounded-xl p-5">
-      <div className="grid gap-4 sm:grid-cols-2">
+    <div className="portfolio-admin-card card-surface space-y-5">
+      <div className="portfolio-admin-fields flex flex-col gap-5">
         {fields.map((f) => (
           <div
             key={f.key}
-            className={`space-y-2 ${f.type === "textarea" || f.type === "file" ? "sm:col-span-2" : ""}`}
+            className="space-y-2"
           >
             <Label htmlFor={`${row.id}-${f.key}`}>{f.label}</Label>
             {f.type === "textarea" ? (
@@ -227,12 +229,26 @@ function CollectionEditor({
   );
 
   return (
-    <div className="space-y-4">
-      <div className="flex justify-end">
-        <Button size="sm" variant="secondary" onClick={() => create.mutate(blank)}>
-          <Plus className="h-4 w-4" /> Add new
+    <div className="portfolio-admin-collection space-y-5">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <p className="text-sm font-semibold">Manage records</p>
+          <p className="mt-1 text-xs text-muted-foreground">Changes are reflected on the public portfolio after saving.</p>
+        </div>
+        <Button size="sm" variant="secondary" onClick={() => create.mutate(blank)} disabled={create.isPending}>
+          <Plus className="h-4 w-4" /> {create.isPending ? "Adding…" : "Add new"}
         </Button>
       </div>
+      {query.isLoading ? <p className="rounded-2xl border border-border/70 p-5 text-sm text-muted-foreground">Loading records…</p> : null}
+      {query.isError ? (
+        <div className="portfolio-admin-state" role="alert">
+          <p>{query.error instanceof Error ? query.error.message : "Records could not be loaded."}</p>
+          <Button size="sm" variant="secondary" onClick={() => void query.refetch()}>Retry</Button>
+        </div>
+      ) : null}
+      {!query.isLoading && !query.isError && !query.data?.length ? (
+        <p className="rounded-2xl border border-dashed border-border p-6 text-sm text-muted-foreground">No records yet. Add the first one to publish it on your portfolio.</p>
+      ) : null}
       {query.data?.map((row) => (
         <RowEditor
           key={row.id}
@@ -276,31 +292,31 @@ function SettingsEditor() {
   const synced = typeof current.linkedin_imported_at === "string" ? new Date(current.linkedin_imported_at) : null;
   return (
     <div className="space-y-5">
-      <section className="card-surface space-y-4 rounded-xl p-5" aria-labelledby="linkedin-source-profile">
+      <section className="portfolio-admin-card card-surface space-y-4" aria-labelledby="linkedin-source-profile">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div><h3 id="linkedin-source-profile" className="font-semibold">Profile details from LinkedIn</h3><p className="mt-1 text-sm text-muted-foreground">Name, headline, location and About are read-only here. Update them on LinkedIn, then import your latest LinkedIn data export.</p></div>
           <span className="rounded-full border border-border bg-secondary/60 px-3 py-1 text-xs font-medium">Read-only</span>
         </div>
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="portfolio-admin-fields flex flex-col gap-4">
           <div><p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Full name</p><p className="mt-1 break-words font-medium">{String(current.full_name || "Not imported yet")}</p></div>
           <div><p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Location</p><p className="mt-1 break-words font-medium">{String(current.location || "Not provided")}</p></div>
-          <div className="sm:col-span-2"><p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Headline</p><p className="mt-1 whitespace-pre-wrap text-sm leading-relaxed">{String(current.headline || "Not imported yet")}</p></div>
-          <div className="sm:col-span-2"><p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">About</p><p className="mt-1 whitespace-pre-wrap text-sm leading-relaxed text-muted-foreground">{String(current.about || "Not imported yet")}</p></div>
+          <div className=""><p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Headline</p><p className="mt-1 whitespace-pre-wrap text-sm leading-relaxed">{String(current.headline || "Not imported yet")}</p></div>
+          <div className=""><p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">About</p><p className="mt-1 whitespace-pre-wrap text-sm leading-relaxed text-muted-foreground">{String(current.about || "Not imported yet")}</p></div>
         </div>
         <div className="border-t border-border/70 pt-3 text-xs text-muted-foreground">Last LinkedIn import: {synced && !Number.isNaN(synced.getTime()) ? synced.toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" }) : "Never"}</div>
       </section>
-      <section className="card-surface space-y-4 rounded-xl p-5">
+      <section className="portfolio-admin-card card-surface space-y-4">
         <div><h3 className="font-semibold">Contact and portfolio settings</h3><p className="mt-1 text-sm text-muted-foreground">Manage only contact links, tagline, résumé and profile imagery here.</p></div>
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="portfolio-admin-fields flex flex-col gap-4">
           {fields.map((field) => (
-            <div key={field.key} className={`space-y-2 ${field.type === "textarea" ? "sm:col-span-2" : ""}`}>
+            <div key={field.key} className="space-y-2">
               <Label htmlFor={field.key}>{field.label}</Label>
               {field.type === "textarea" ? <Textarea id={field.key} rows={3} value={String(current[field.key] ?? "")} onChange={(event) => setDraft({ ...current, [field.key]: event.target.value })} />
                 : <Input id={field.key} value={String(current[field.key] ?? "")} onChange={(event) => setDraft({ ...current, [field.key]: event.target.value })} />}
             </div>
           ))}
         </div>
-        <div className="grid gap-6 sm:grid-cols-2">
+        <div className="portfolio-admin-upload-stream flex flex-col gap-5">
           {([["avatar_path","Profile photo"],["about_image_path","About portrait"],["hero_image_path","Hero background photo"]] as const).map(([key,label]) => (
             <div key={key} className="space-y-2"><Label>{label}</Label><UploadField bucket={MEDIA_BUCKET} folder="profile" value={String(current[key] ?? "")} onChange={(path) => setDraft({ ...current,[key]:path })} kind="image" /></div>
           ))}
@@ -335,9 +351,9 @@ function PasswordChange() {
   }
 
   return (
-    <form onSubmit={submit} className="card-surface mt-6 space-y-4 rounded-xl p-5">
+    <form onSubmit={submit} className="portfolio-admin-card card-surface mt-6 space-y-4">
       <h3 className="text-sm font-semibold">Change password</h3>
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="portfolio-admin-fields flex flex-col gap-4">
         <div className="space-y-2">
           <Label htmlFor="new-password">New password</Label>
           <Input
@@ -386,14 +402,15 @@ function Admin() {
   }
 
   return (
-    <div className="min-h-screen bg-background">
-      <header className="border-b border-border">
-        <div className="mx-auto flex max-w-5xl items-center justify-between gap-3 px-4 py-4 sm:px-6">
+    <div className="portfolio-admin-shell min-h-screen bg-background">
+      <header className="portfolio-admin-header sticky top-0 z-40 border-b border-border">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-4 sm:px-6">
           <div>
             <h1 className="text-lg font-semibold">Content admin</h1>
             <p className="text-xs text-muted-foreground">{user?.email}</p>
           </div>
-          <div className="flex gap-2">
+          <div className="flex shrink-0 items-center gap-1 sm:gap-2">
+            <ThemeSwitcher />
             <Button asChild variant="ghost" size="sm">
               <Link to="/">View site</Link>
             </Button>
@@ -404,11 +421,11 @@ function Admin() {
         </div>
       </header>
 
-      <main className="mx-auto max-w-5xl px-4 py-6 sm:px-6 sm:py-10">
+      <main className="portfolio-admin-main mx-auto max-w-6xl px-3 py-5 sm:px-6 sm:py-8 lg:py-10">
         {isAdmin === null ? (
           <p className="text-sm text-muted-foreground">Checking access…</p>
         ) : !isAdmin ? (
-          <div className="card-surface rounded-xl p-8 text-center">
+          <div className="portfolio-admin-card card-surface p-8 text-center">
             <h2 className="text-xl font-semibold">View-only access</h2>
             <p className="mt-2 text-sm text-muted-foreground">
               Your account can browse the portfolio but cannot edit it. Only the owner account has
@@ -420,7 +437,12 @@ function Admin() {
           </div>
         ) : (
           <Tabs defaultValue="profile">
-            <TabsList className="admin-tabs-list mb-6 flex w-full flex-nowrap justify-start gap-1 overflow-x-auto">
+            <section className="portfolio-admin-intro">
+              <span className="portfolio-admin-eyebrow">Portfolio control studio</span>
+              <h2>Content management</h2>
+              <p>Maintain your public profile, projects, certificates and social-profile imports from one workspace.</p>
+            </section>
+            <TabsList className="admin-tabs-list portfolio-admin-tabs mb-6 flex w-full flex-nowrap justify-start gap-1 overflow-x-auto">
               <TabsTrigger value="profile">Profile</TabsTrigger>
               <TabsTrigger value="experience">Experience</TabsTrigger>
               <TabsTrigger value="education">Education</TabsTrigger>
@@ -430,7 +452,7 @@ function Admin() {
               <TabsTrigger value="memories">Memories</TabsTrigger>
               <TabsTrigger value="linkedin">LinkedIn sync</TabsTrigger>
             </TabsList>
-            <p className="mb-5 text-sm text-muted-foreground">The home page shows up to five records per section, in the Order set below. Give preferred entries the lowest Order values.</p>
+            <p className="portfolio-admin-guidance">Skills and certifications display every saved record. Experience, education, projects and memories use the lowest Order values for their five-item homepage highlights.</p>
 
             <TabsContent value="profile">
               <SettingsEditor />
@@ -645,6 +667,11 @@ function Admin() {
             </TabsContent>
 
             <TabsContent value="certs">
+              <section className="portfolio-admin-course-note" aria-label="IIT Patna AI and Data Science course status">
+                <span className="portfolio-admin-eyebrow">Public course feature</span>
+                <h3>AI &amp; Data Science — IIT Patna</h3>
+                <p>While the course is in progress, leave its certificate file empty. The public Certifications section will show the illustrated Ongoing card automatically. Add the issued PDF or image here when it becomes available.</p>
+              </section>
               <BundledFilesUploader />
               <CollectionEditor
                 table="certifications"
