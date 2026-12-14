@@ -92,9 +92,9 @@ function LinkedInPage() {
           <div className="relative px-5 pb-6 sm:px-8 sm:pb-8">
             <div className="-mt-14 flex flex-col gap-4 sm:-mt-16 sm:flex-row sm:items-end sm:justify-between">
               <div className="flex flex-col items-center gap-4 sm:flex-row sm:items-end">
-                {profile?.avatar_path ? (
+                {profile?.avatar_path || profile?.avatar_external_url ? (
                   <img
-                    src={getPublicUrl(MEDIA_BUCKET, profile.avatar_path)}
+                    src={profile.avatar_path ? getPublicUrl(MEDIA_BUCKET, profile.avatar_path) : profile.avatar_external_url}
                     alt={profile.full_name}
                     className="h-28 w-28 rounded-full border-4 border-background object-cover shadow-xl sm:h-36 sm:w-36"
                   />
