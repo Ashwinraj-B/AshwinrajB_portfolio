@@ -14,6 +14,7 @@ export type SiteSettings = {
   avatar_path: string;
   about_image_path: string;
   hero_image_path: string;
+  show_about_on_home: boolean;
 };
 
 export type Experience = {
