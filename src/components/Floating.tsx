@@ -29,6 +29,7 @@ export function FloatingSection({
   const dragon = useDragon();
   const sectionRef = useRef<HTMLElement | null>(null);
   const [revealed, setRevealed] = useState(false);
+  const [revealReady, setRevealReady] = useState(false);
 
   useEffect(() => {
     const node = sectionRef.current;
@@ -36,6 +37,7 @@ export function FloatingSection({
       setRevealed(true);
       return;
     }
+    setRevealReady(true);
     const observer = new IntersectionObserver(([entry]) => {
       if (entry.isIntersecting) {
         setRevealed(true);
@@ -48,7 +50,7 @@ export function FloatingSection({
 
   const heading = title ? <SectionHeading index={index} title={title} /> : null;
   return (
-    <section ref={sectionRef} id={id} data-reveal className={cn("scroll-mt-28 reveal-section", revealed && "is-revealed")}>
+    <section ref={sectionRef} id={id} data-reveal className={cn("scroll-mt-28", revealReady && "reveal-section", revealed && "is-revealed")}>
       {dragon ? (
         <DracoFrame variant="red-wing-crest" className={cn("draco-section", className)}>
           {heading}
