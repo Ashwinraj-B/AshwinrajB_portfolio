@@ -90,7 +90,7 @@ function GithubPage() {
     <div className="min-h-screen text-foreground">
       <header className="sticky top-0 z-40 border-b border-border bg-background/75 px-4 backdrop-blur-xl sm:px-6">
         <nav aria-label="Social profile navigation" className="mx-auto flex max-w-6xl items-center justify-between gap-3 py-3">
-          <Link to="/" className="font-display text-sm font-semibold">Ashwinraj B <span className="text-muted-foreground">/ GitHub</span></Link>
+          <Link to="/" className="min-w-0 truncate font-display text-sm font-semibold">Ashwinraj B <span className="hidden text-muted-foreground sm:inline">/ GitHub</span></Link>
           <div className="flex items-center gap-2">
             <Button asChild size="sm" variant="ghost"><Link to="/">Portfolio</Link></Button>
             <Button asChild size="sm" variant="ghost"><Link to="/linkedin">LinkedIn</Link></Button>
@@ -167,6 +167,7 @@ function GithubPage() {
                   <div className="min-w-0 flex-1">
                     <p className="break-words text-sm font-medium">{eventText(event)}</p>
                     <p className="mt-1 text-xs text-muted-foreground">{event.repo.name} · {dateLabel(event.created_at)}</p>
+                    <a href={"https://github.com/" + event.repo.name} target="_blank" rel="noreferrer" className="mt-2 inline-flex items-center gap-1 text-xs text-link hover:underline">Open repository <ArrowUpRight className="h-3 w-3" /></a>
                     {event.payload?.pull_request?.html_url ? <a href={event.payload.pull_request.html_url} target="_blank" rel="noreferrer" className="mt-2 inline-flex items-center gap-1 text-xs text-link hover:underline">Open pull request <ArrowUpRight className="h-3 w-3" /></a> : null}
                     {event.payload?.issue?.html_url ? <a href={event.payload.issue.html_url} target="_blank" rel="noreferrer" className="mt-2 inline-flex items-center gap-1 text-xs text-link hover:underline">Open issue <ArrowUpRight className="h-3 w-3" /></a> : null}
                   </div>
