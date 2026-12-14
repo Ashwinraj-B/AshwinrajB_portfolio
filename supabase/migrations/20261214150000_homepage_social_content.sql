@@ -1,6 +1,7 @@
 -- Preview portfolio content controls and LinkedIn public-feed tables.
--- Existing content is preserved. All existing rows default to hidden on the curated homepage;
--- the owner can explicitly select which items appear in Admin.
+-- Existing records are preserved. The first five existing rows in each collection (by sort_order)
+-- are initially selected so the current homepage does not go blank; the owner can change these
+-- choices in Admin. New rows remain hidden until explicitly selected.
 
 ALTER TABLE public.site_settings ADD COLUMN IF NOT EXISTS show_about_on_home boolean NOT NULL DEFAULT false;
 
@@ -10,6 +11,83 @@ ALTER TABLE public.education ADD COLUMN IF NOT EXISTS show_on_home boolean NOT N
 ALTER TABLE public.skills ADD COLUMN IF NOT EXISTS show_on_home boolean NOT NULL DEFAULT false;
 ALTER TABLE public.certifications ADD COLUMN IF NOT EXISTS show_on_home boolean NOT NULL DEFAULT false;
 ALTER TABLE public.memorable_images ADD COLUMN IF NOT EXISTS show_on_home boolean NOT NULL DEFAULT false;
+
+-- Keep the About section enabled when profile copy already exists.
+UPDATE public.site_settings
+SET show_about_on_home = true
+WHERE show_about_on_home = false
+  AND NULLIF(trim(about), '') IS NOT NULL;
+
+-- Seed up to five existing rows per collection by the order already managed in Admin.
+-- The NOT EXISTS checks preserve any selections that may have been set before this migration runs.
+DO $
+BEGIN
+  IF NOT EXISTS (SELECT 1 FROM public.experiences WHERE show_on_home = true) THEN
+    WITH ranked AS (
+      SELECT id, row_number() OVER (ORDER BY sort_order ASC, id ASC) AS position
+      FROM public.experiences
+    )
+    UPDATE public.experiences AS item
+    SET show_on_home = true
+    FROM ranked
+    WHERE item.id = ranked.id AND ranked.position <= 5;
+  END IF;
+
+  IF NOT EXISTS (SELECT 1 FROM public.education WHERE show_on_home = true) THEN
+    WITH ranked AS (
+      SELECT id, row_number() OVER (ORDER BY sort_order ASC, id ASC) AS position
+      FROM public.education
+    )
+    UPDATE public.education AS item
+    SET show_on_home = true
+    FROM ranked
+    WHERE item.id = ranked.id AND ranked.position <= 5;
+  END IF;
+
+  IF NOT EXISTS (SELECT 1 FROM public.projects WHERE show_on_home = true) THEN
+    WITH ranked AS (
+      SELECT id, row_number() OVER (ORDER BY sort_order ASC, id ASC) AS position
+      FROM public.projects
+    )
+    UPDATE public.projects AS item
+    SET show_on_home = true
+    FROM ranked
+    WHERE item.id = ranked.id AND ranked.position <= 5;
+  END IF;
+
+  IF NOT EXISTS (SELECT 1 FROM public.skills WHERE show_on_home = true) THEN
+    WITH ranked AS (
+      SELECT id, row_number() OVER (ORDER BY sort_order ASC, id ASC) AS position
+      FROM public.skills
+    )
+    UPDATE public.skills AS item
+    SET show_on_home = true
+    FROM ranked
+    WHERE item.id = ranked.id AND ranked.position <= 5;
+  END IF;
+
+  IF NOT EXISTS (SELECT 1 FROM public.certifications WHERE show_on_home = true) THEN
+    WITH ranked AS (
+      SELECT id, row_number() OVER (ORDER BY sort_order ASC, id ASC) AS position
+      FROM public.certifications
+    )
+    UPDATE public.certifications AS item
+    SET show_on_home = true
+    FROM ranked
+    WHERE item.id = ranked.id AND ranked.position <= 5;
+  END IF;
+
+  IF NOT EXISTS (SELECT 1 FROM public.memorable_images WHERE show_on_home = true) THEN
+    WITH ranked AS (
+      SELECT id, row_number() OVER (ORDER BY sort_order ASC, id ASC) AS position
+      FROM public.memorable_images
+    )
+    UPDATE public.memorable_images AS item
+    SET show_on_home = true
+    FROM ranked
+    WHERE item.id = ranked.id AND ranked.position <= 5;
+  END IF;
+END $;
 
 CREATE TABLE IF NOT EXISTS public.linkedin_posts (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
