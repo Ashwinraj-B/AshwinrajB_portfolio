@@ -14,7 +14,9 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { UploadField } from "@/components/admin/UploadField";
 import { LinkedInImport } from "@/components/admin/LinkedInImport";
 import { LinkedInSocialImport } from "@/components/admin/LinkedInSocialImport";
-import { fetchAdminLinkedInApps, fetchAdminLinkedInInterests } from "@/lib/linkedin-social";
+import {
+  fetchAdminLinkedInApps, fetchAdminLinkedInInterests, fetchAdminLinkedInPosts,
+} from "@/lib/linkedin-social";
 import { BundledFilesUploader } from "@/components/admin/BundledFilesUploader";
 import { useIsAdmin, useSession } from "@/hooks/useAuth";
 import { CERTIFICATES_BUCKET, MEDIA_BUCKET } from "@/lib/storage";
@@ -532,6 +534,37 @@ function Admin() {
 
               <section className="mt-8 space-y-4 rounded-2xl border border-border p-5">
                 <div>
+                  <h3 className="font-semibold">Public activity posts</h3>
+                  <p className="mt-1 text-sm text-muted-foreground">
+                    Edit post text and links or switch individual imported posts on and off.
+                    Only posts marked Public / Anyone and enabled below are visible to visitors.
+                  </p>
+                </div>
+                <CollectionEditor
+                  table="linkedin_posts"
+                  queryKey={["linkedin-posts-admin"]}
+                  fetcher={fetchAdminLinkedInPosts}
+                  blank={{
+                    content: "",
+                    share_url: "",
+                    media_url: "",
+                    posted_at: "",
+                    visibility: "Public",
+                    show_on_page: false,
+                  }}
+                  fields={[
+                    { key: "content", label: "Post text", type: "textarea" },
+                    { key: "share_url", label: "LinkedIn post URL" },
+                    { key: "media_url", label: "Public image / media URL" },
+                    { key: "posted_at", label: "Posted at (date/time)" },
+                    { key: "visibility", label: "Visibility (Public / Anyone / Private)" },
+                    { key: "show_on_page", label: "Show on LinkedIn page", type: "switch" },
+                  ]}
+                />
+              </section>
+
+              <section className="mt-8 space-y-4 rounded-2xl border border-border p-5">
+                <div>
                   <h3 className="font-semibold">Connected apps</h3>
                   <p className="mt-1 text-sm text-muted-foreground">
                     Curate the apps and tools displayed in the LinkedIn profile section. Only entries
@@ -611,6 +644,13 @@ function Admin() {
                   { key: "tech", label: "Tech (comma separated)", type: "list" },
                   { key: "repo_url", label: "Repo URL" },
                   { key: "demo_url", label: "Demo URL" },
+                  {
+                    key: "image_path",
+                    label: "Project cover image",
+                    type: "file",
+                    fileBucket: MEDIA_BUCKET,
+                    fileKind: "image",
+                  },
                   { key: "featured", label: "Featured", type: "switch" },
                 ]}
               />
@@ -652,6 +692,13 @@ function Admin() {
                   { key: "category", label: "Category (groups certificates, e.g. Internships)" },
                   { key: "sort_order", label: "Order", type: "number" },
                   { key: "show_on_home", label: "Show on home page", type: "switch" },
+                  {
+                    key: "preview_path",
+                    label: "Certificate preview image (optional)",
+                    type: "file",
+                    fileBucket: CERTIFICATES_BUCKET,
+                    fileKind: "image",
+                  },
                   {
                     key: "file_path",
                     label: "Certificate (PDF or image)",
