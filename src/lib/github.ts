@@ -131,3 +131,27 @@ export function mergeProjects(
 
   return merged;
 }
+
+export type GithubEvent = {
+  id: string;
+  type: string;
+  repo: { name: string };
+  created_at: string;
+  payload?: {
+    action?: string;
+    ref?: string;
+    commits?: { message: string; sha: string }[];
+    pull_request?: { title?: string; html_url?: string };
+    issue?: { title?: string; html_url?: string };
+  };
+};
+
+/** Fetches recent public profile activity for the dedicated GitHub page. */
+export async function fetchGithubEvents(username: string): Promise<GithubEvent[]> {
+  const res = await fetch(
+    `https://api.github.com/users/${encodeURIComponent(username)}/events/public?per_page=20`,
+    { headers: { Accept: "application/vnd.github+json" } },
+  );
+  if (!res.ok) throw new Error(`GitHub API responded ${res.status}`);
+  return (await res.json()) as GithubEvent[];
+}
