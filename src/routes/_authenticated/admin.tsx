@@ -445,6 +445,7 @@ function Admin() {
               <TabsTrigger value="memories">Memories</TabsTrigger>
               <TabsTrigger value="linkedin">LinkedIn import</TabsTrigger>
             </TabsList>
+            <p className="mb-5 text-sm text-muted-foreground">Choose “Show on home page” for each item that should appear on the public landing page. Unselected items remain saved and are available on their dedicated profile pages.</p>
 
             <TabsContent value="profile">
               <SettingsEditor />
@@ -462,12 +463,15 @@ function Admin() {
                   period: "",
                   description: "",
                   sort_order: 99,
+                  show_on_home: false,
+                  show_on_home: false,
                 }}
                 fields={[
                   { key: "role", label: "Role" },
                   { key: "company", label: "Company" },
                   { key: "period", label: "Period" },
                   { key: "sort_order", label: "Order", type: "number" },
+                  { key: "show_on_home", label: "Show on home page", type: "switch" },
                   { key: "description", label: "Description", type: "textarea" },
                 ]}
               />
@@ -490,6 +494,7 @@ function Admin() {
                   { key: "degree", label: "Degree / programme" },
                   { key: "period", label: "Period" },
                   { key: "sort_order", label: "Order", type: "number" },
+                  { key: "show_on_home", label: "Show on home page", type: "switch" },
                   { key: "description", label: "Notes", type: "textarea" },
                 ]}
               />
@@ -500,11 +505,12 @@ function Admin() {
                 table="memorable_images"
                 queryKey={portfolioKeys.memories}
                 fetcher={fetchMemorableImages}
-                blank={{ title: "New memory", caption: "", taken_on: "", sort_order: 99 }}
+                blank={{ title: "New memory", caption: "", taken_on: "", sort_order: 99, show_on_home: false }}
                 fields={[
                   { key: "title", label: "Title" },
                   { key: "taken_on", label: "When (e.g. Aug 2026)" },
                   { key: "sort_order", label: "Order", type: "number" },
+                  { key: "show_on_home", label: "Show on home page", type: "switch" },
                   { key: "caption", label: "Caption", type: "textarea" },
                   {
                     key: "image_path",
@@ -526,10 +532,11 @@ function Admin() {
                 table="projects"
                 queryKey={portfolioKeys.projects}
                 fetcher={fetchProjects}
-                blank={{ title: "New project", summary: "", tech: [], sort_order: 99 }}
+                blank={{ title: "New project", summary: "", tech: [], sort_order: 99, show_on_home: false }}
                 fields={[
                   { key: "title", label: "Title" },
                   { key: "sort_order", label: "Order", type: "number" },
+                  { key: "show_on_home", label: "Show on home page", type: "switch" },
                   { key: "summary", label: "Summary", type: "textarea" },
                   { key: "tech", label: "Tech (comma separated)", type: "list" },
                   { key: "repo_url", label: "Repo URL" },
@@ -544,11 +551,12 @@ function Admin() {
                 table="skills"
                 queryKey={portfolioKeys.skills}
                 fetcher={fetchSkills}
-                blank={{ name: "New skill", category: "General", sort_order: 99 }}
+                blank={{ name: "New skill", category: "General", sort_order: 99, show_on_home: false }}
                 fields={[
                   { key: "name", label: "Skill" },
                   { key: "category", label: "Category" },
                   { key: "sort_order", label: "Order", type: "number" },
+                  { key: "show_on_home", label: "Show on home page", type: "switch" },
                 ]}
               />
             </TabsContent>
@@ -565,6 +573,7 @@ function Admin() {
                   year: "",
                   category: "",
                   sort_order: 99,
+                  show_on_home: false,
                 }}
                 fields={[
                   { key: "name", label: "Name" },
@@ -572,6 +581,7 @@ function Admin() {
                   { key: "year", label: "Year" },
                   { key: "category", label: "Category (groups certificates, e.g. Internships)" },
                   { key: "sort_order", label: "Order", type: "number" },
+                  { key: "show_on_home", label: "Show on home page", type: "switch" },
                   {
                     key: "file_path",
                     label: "Certificate (PDF or image)",
