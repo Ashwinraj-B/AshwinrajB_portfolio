@@ -4,8 +4,31 @@ export type LinkedInPost = {
   id: string;
   content: string;
   share_url: string | null;
+  media_url: string | null;
   posted_at: string | null;
   visibility: string;
+  show_on_page: boolean;
+};
+
+export type LinkedInConnectedApp = {
+  id: string;
+  app_name: string;
+  description: string;
+  app_url: string | null;
+  logo_url: string | null;
+  sort_order: number;
+  show_on_page: boolean;
+};
+
+export type LinkedInInterest = {
+  id: string;
+  category: string;
+  name: string;
+  description: string;
+  followers: string;
+  profile_url: string | null;
+  is_following: boolean;
+  sort_order: number;
   show_on_page: boolean;
 };
 
@@ -47,6 +70,41 @@ export async function fetchAdminLinkedInConnections(): Promise<LinkedInConnectio
     .order("connected_on", { ascending: false, nullsFirst: false })
     .limit(500);
   const { data, error } = await (query as unknown as Promise<QueryResult<LinkedInConnection>>);
+  if (error) throw new Error(error.message);
+  return data ?? [];
+}
+
+
+export async function fetchLinkedInApps(): Promise<LinkedInConnectedApp[]> {
+  const query = supabase.from("linkedin_connected_apps" as never).select("*")
+    .eq("show_on_page", true)
+    .order("sort_order", { ascending: true });
+  const { data, error } = await (query as unknown as Promise<QueryResult<LinkedInConnectedApp>>);
+  if (error) throw new Error(error.message);
+  return data ?? [];
+}
+
+export async function fetchAdminLinkedInApps(): Promise<LinkedInConnectedApp[]> {
+  const query = supabase.from("linkedin_connected_apps" as never).select("*")
+    .order("sort_order", { ascending: true });
+  const { data, error } = await (query as unknown as Promise<QueryResult<LinkedInConnectedApp>>);
+  if (error) throw new Error(error.message);
+  return data ?? [];
+}
+
+export async function fetchLinkedInInterests(): Promise<LinkedInInterest[]> {
+  const query = supabase.from("linkedin_interests" as never).select("*")
+    .eq("show_on_page", true)
+    .order("sort_order", { ascending: true });
+  const { data, error } = await (query as unknown as Promise<QueryResult<LinkedInInterest>>);
+  if (error) throw new Error(error.message);
+  return data ?? [];
+}
+
+export async function fetchAdminLinkedInInterests(): Promise<LinkedInInterest[]> {
+  const query = supabase.from("linkedin_interests" as never).select("*")
+    .order("sort_order", { ascending: true });
+  const { data, error } = await (query as unknown as Promise<QueryResult<LinkedInInterest>>);
   if (error) throw new Error(error.message);
   return data ?? [];
 }
