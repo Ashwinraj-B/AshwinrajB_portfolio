@@ -325,7 +325,7 @@ export function SocialSyncCenter() {
           <h4 className="text-sm font-semibold">GitHub data</h4>
           {toggle("sync_github_enabled", "Enable GitHub sync", "Reads public GitHub data only; private repositories are not accessed.")}
           {toggle("sync_github_profile", "Import GitHub profile", "Imports public display name, bio and avatar. Existing manually maintained profile fields are preserved.")}
-          {toggle("sync_github_repositories", "Import public repositories", "Imports public, non-fork and non-archived repositories, including descriptions, repository/homepage links, primary programming language and topics.")}
+          {toggle("sync_github_repositories", "Import public repositories", "Imports every public repository, including forks and archived repositories, with descriptions, repository/homepage links, primary programming language and topics.")}
           {toggle("auto_publish_github_profile", "Auto-publish GitHub profile", "Only fills empty profile fields; existing manual content is preserved.")}
           {toggle("auto_publish_github_repositories", "Auto-import repositories into Projects", "New repository records are added to Admin but remain hidden from the homepage until you enable Show on homepage.")}
         </div>
