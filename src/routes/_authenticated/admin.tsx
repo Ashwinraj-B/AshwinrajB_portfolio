@@ -404,7 +404,7 @@ function Admin() {
         </div>
       </header>
 
-      <main className="mx-auto max-w-5xl px-4 py-6 sm:px-6 sm:py-10>
+      <main className="mx-auto max-w-5xl px-4 py-6 sm:px-6 sm:py-10">
         {isAdmin === null ? (
           <p className="text-sm text-muted-foreground">Checking access…</p>
         ) : !isAdmin ? (
