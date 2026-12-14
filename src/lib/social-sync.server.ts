@@ -11,7 +11,7 @@ async function authDb(request: Request): Promise<{ db: Db; userId: string } | Re
   if (!token || !env("SUPABASE_URL") || !env("SUPABASE_PUBLISHABLE_KEY")) return json({ error: "Sign in as the portfolio administrator." }, 401);
 
   const db = createClient(env("SUPABASE_URL"), env("SUPABASE_PUBLISHABLE_KEY"), {
-    global: { headers: { Authorization: \`Bearer \${token}\` } },
+    global: { headers: { Authorization: `Bearer ${token}` } },
     auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
   }) as unknown as Db;
   const { data: auth, error: authError } = await db.auth.getUser(token);
@@ -155,8 +155,8 @@ export async function runGithubSync(db: Db, runType = "manual"): Promise<any> {
     const profileSettings = await settings(db);
     const username = githubUsername(String(profileSettings.github_url ?? ""));
     const headers = { Accept: "application/vnd.github+json", "User-Agent": "AshwinrajB-Portfolio-Sync" };
-    const profileResponse = await fetch(\`https://api.github.com/users/\${encodeURIComponent(username)}\`, { headers });
-    if (!profileResponse.ok) throw new Error(\`GitHub profile API returned \${profileResponse.status}.\`);
+    const profileResponse = await fetch(`https://api.github.com/users/${encodeURIComponent(username)}`, { headers });
+    if (!profileResponse.ok) throw new Error(`GitHub profile API returned ${profileResponse.status}.`);
     const profile = await profileResponse.json() as any;
     if (pref.sync_github_profile) {
       const saved = await saveImport(db, { provider: "github", record_type: "profile", external_id: String(profile.id),
@@ -167,8 +167,8 @@ export async function runGithubSync(db: Db, runType = "manual"): Promise<any> {
       }
     }
     if (pref.sync_github_repositories) {
-      const response = await fetch(\`https://api.github.com/users/\${encodeURIComponent(username)}/repos?per_page=100&sort=pushed\`, { headers });
-      if (!response.ok) throw new Error(\`GitHub repositories API returned \${response.status}.\`);
+      const response = await fetch(`https://api.github.com/users/${encodeURIComponent(username)}/repos?per_page=100&sort=pushed`, { headers });
+      if (!response.ok) throw new Error(`GitHub repositories API returned ${response.status}.`);
       const repos = await response.json() as any[];
       for (const repo of repos) {
         if (repo.fork || repo.archived || String(repo.name).toLowerCase() === username.toLowerCase()) continue;
@@ -184,7 +184,7 @@ export async function runGithubSync(db: Db, runType = "manual"): Promise<any> {
       enabled: true, account_name: profile.login, profile_url: profile.html_url,
       last_sync_at: new Date().toISOString(), last_sync_status: "completed", last_sync_error: null,
     });
-    await finishRun(db, runId, "completed", imported, published, \`Synced GitHub @\${profile.login} and its public repository list.\`);
+    await finishRun(db, runId, "completed", imported, published, `Synced GitHub @${profile.login} and its public repository list.`);
     return { provider: "github", imported, published, account: profile.login };
   } catch (error) {
     const message = error instanceof Error ? error.message : "GitHub sync failed.";
@@ -198,7 +198,7 @@ function signState(userId: string, origin: string, redirectUri: string): string 
   const secret = env("SOCIAL_SYNC_STATE_SECRET");
   if (!secret) throw new Error("SOCIAL_SYNC_STATE_SECRET is not configured.");
   const data = Buffer.from(JSON.stringify({ userId, origin, redirectUri, iat: Date.now(), nonce: randomBytes(16).toString("hex") })).toString("base64url");
-  return \`\${data}.\${createHmac("sha256", secret).update(data).digest("base64url")}\`;
+  return `${data}.${createHmac("sha256", secret).update(data).digest("base64url")}`;
 }
 function verifyState(state: string, userId: string, origin: string): string {
   const secret = env("SOCIAL_SYNC_STATE_SECRET");
@@ -223,13 +223,13 @@ function linkedInStart(userId: string, request: Request): { authorizationUrl: st
     response_type: "code", client_id: env("LINKEDIN_CLIENT_ID"), redirect_uri: redirectUri,
     state: signState(userId, origin, redirectUri), scope: "openid profile email",
   });
-  return { authorizationUrl: \`https://www.linkedin.com/oauth/v2/authorization?\${query.toString()}\`, redirectUri };
+  return { authorizationUrl: `https://www.linkedin.com/oauth/v2/authorization?${query.toString()}`, redirectUri };
 }
 async function getLinkedInUserInfo(accessToken: string): Promise<any> {
   const response = await fetch("https://api.linkedin.com/v2/userinfo", {
-    headers: { Authorization: \`Bearer \${accessToken}\`, Accept: "application/json" },
+    headers: { Authorization: `Bearer ${accessToken}`, Accept: "application/json" },
   });
-  if (!response.ok) throw new Error(\`LinkedIn userinfo API returned \${response.status}. Reconnect if the token expired.\`);
+  if (!response.ok) throw new Error(`LinkedIn userinfo API returned ${response.status}. Reconnect if the token expired.`);
   return await response.json() as any;
 }
 async function storeLinkedInProfile(db: Db, profile: any, pref: any, profileUrl: string): Promise<{ id: string; published: boolean }> {
@@ -390,7 +390,7 @@ export async function handleSocialSyncApi(request: Request): Promise<Response> {
 
 export async function handleSocialSyncCron(request: Request): Promise<Response> {
   const secret = env("CRON_SECRET");
-  if (!secret || request.headers.get("authorization") !== \`Bearer \${secret}\`) return json({ error: "Unauthorized." }, 401);
+  if (!secret || request.headers.get("authorization") !== `Bearer ${secret}`) return json({ error: "Unauthorized." }, 401);
   try {
     const db = serviceDb(), pref = await prefs(db);
     if (!pref.auto_sync_enabled || pref.sync_interval === "manual") return json({ ok: true, skipped: true });
