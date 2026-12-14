@@ -43,7 +43,8 @@ export function FloatingSection({
         // Reveal on entry and fade away again after the section leaves view.
         setRevealed(entry.isIntersecting);
       },
-      { threshold: 0.04, rootMargin: "-6% 0px -10% 0px" },
+      // Threshold zero is important for tall sections: any visible portion counts.
+      { threshold: 0, rootMargin: "-2% 0px -4% 0px" },
     );
     observer.observe(node);
     return () => observer.disconnect();
