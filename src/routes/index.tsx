@@ -9,6 +9,7 @@ import {
   Linkedin,
   Mail,
   MapPin,
+  MessageCircle,
   Menu,
   Sparkles,
   Star,
@@ -67,6 +68,17 @@ export const Route = createFileRoute("/")({
 /** Joins a profile URL with a sub-path/query, e.g. profileUrl("https://x.com/me/", "/details/skills/"). */
 function profileUrl(base: string | undefined, suffix: string): string {
   return base ? `${base.replace(/\/+$/, "")}${suffix}` : "";
+}
+
+function gmailComposeUrl(email: string): string {
+  const address = email.trim().replace(/^mailto:/i, "");
+  const params = new URLSearchParams({ view: "cm", fs: "1", to: address });
+  return `https://mail.google.com/mail/?${params.toString()}`;
+}
+
+function defaultMailAppUrl(email: string): string {
+  const address = email.trim().replace(/^mailto:/i, "");
+  return `mailto:${address}`;
 }
 
 function ProfileLink({
@@ -391,9 +403,18 @@ function Home() {
 
             <div className="mt-6 flex flex-wrap items-center gap-2.5 sm:mt-8 sm:gap-3">
               {s?.email ? (
-                <CtaLink href={`mailto:${s.email}`}>
-                  <Mail className="h-4 w-4" /> Get in touch
-                </CtaLink>
+                <>
+                  <CtaLink href={gmailComposeUrl(s.email)}>
+                    <Mail className="h-4 w-4" /> Get in touch
+                  </CtaLink>
+                  <a
+                    href={defaultMailAppUrl(s.email)}
+                    className="rounded-full px-2 py-2 text-xs font-medium text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
+                    aria-label="Open the default email application"
+                  >
+                    Default mail app
+                  </a>
+                </>
               ) : null}
               {s?.linkedin_url ? (
                 <CtaLink href={s.linkedin_url} variant="secondary" external>
@@ -405,6 +426,9 @@ function Home() {
                   <Github className="h-4 w-4" /> GitHub
                 </CtaLink>
               ) : null}
+              <CtaLink href="https://draco-chat.caged-dragon.vercel.app" variant="secondary" external>
+                <MessageCircle className="h-4 w-4" /> Draco Chat
+              </CtaLink>
               {s?.resume_url ? (
                 <CtaLink href={s.resume_url} variant="ghost" external>
                   Résumé <ArrowUpRight className="h-4 w-4" />
@@ -515,6 +539,15 @@ function Home() {
               <Link to="/github" onClick={() => setNavOpen(false)} className="portfolio-nav-drawer-link">
                 <span>GitHub projects</span><ChevronRight className="h-4 w-4 shrink-0 opacity-60" />
               </Link>
+              <a
+                href="https://draco-chat.caged-dragon.vercel.app"
+                target="_blank"
+                rel="noreferrer"
+                onClick={() => setNavOpen(false)}
+                className="portfolio-nav-drawer-link"
+              >
+                <span>Draco Chat</span><ArrowUpRight className="h-4 w-4 shrink-0 opacity-60" />
+              </a>
               {isAdmin ? (
                 <Link to="/admin" onClick={() => setNavOpen(false)} className="portfolio-nav-drawer-link">
                   <span>Admin dashboard</span><ChevronRight className="h-4 w-4 shrink-0 opacity-60" />
