@@ -12,10 +12,12 @@ import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { UploadField } from "@/components/admin/UploadField";
+import { LinkedInImport } from "@/components/admin/LinkedInImport";
 import { useIsAdmin, useSession } from "@/hooks/useAuth";
 import { CERTIFICATES_BUCKET } from "@/lib/storage";
 import {
   fetchCertifications,
+  fetchEducation,
   fetchExperiences,
   fetchProjects,
   fetchSettings,
@@ -47,7 +49,10 @@ function useTable(table: string, key: readonly string[], fetcher: () => Promise<
   const save = useMutation({
     mutationFn: async (row: Row) => {
       const { id, ...rest } = row;
-      const { error } = await supabase.from(table as never).update(rest as never).eq("id", id);
+      const { error } = await supabase
+        .from(table as never)
+        .update(rest as never)
+        .eq("id", id);
       if (error) throw error;
     },
     onSuccess: () => {
@@ -71,7 +76,10 @@ function useTable(table: string, key: readonly string[], fetcher: () => Promise<
 
   const remove = useMutation({
     mutationFn: async (id: string) => {
-      const { error } = await supabase.from(table as never).delete().eq("id", id);
+      const { error } = await supabase
+        .from(table as never)
+        .delete()
+        .eq("id", id);
       if (error) throw error;
     },
     onSuccess: () => {
@@ -206,7 +214,11 @@ function CollectionEditor({
   fields: FieldDef[];
   blank: Record<string, unknown>;
 }) {
-  const { query, save, create, remove } = useTable(table, queryKey, fetcher as () => Promise<Row[]>);
+  const { query, save, create, remove } = useTable(
+    table,
+    queryKey,
+    fetcher as () => Promise<Row[]>,
+  );
 
   return (
     <div className="space-y-4">
@@ -343,9 +355,11 @@ function Admin() {
             <TabsList className="mb-6 flex-wrap">
               <TabsTrigger value="profile">Profile</TabsTrigger>
               <TabsTrigger value="experience">Experience</TabsTrigger>
+              <TabsTrigger value="education">Education</TabsTrigger>
               <TabsTrigger value="projects">Projects</TabsTrigger>
               <TabsTrigger value="skills">Skills</TabsTrigger>
               <TabsTrigger value="certs">Certifications</TabsTrigger>
+              <TabsTrigger value="linkedin">LinkedIn import</TabsTrigger>
             </TabsList>
 
             <TabsContent value="profile">
@@ -357,7 +371,13 @@ function Admin() {
                 table="experiences"
                 queryKey={portfolioKeys.experiences}
                 fetcher={fetchExperiences}
-                blank={{ role: "New role", company: "Company", period: "", description: "", sort_order: 99 }}
+                blank={{
+                  role: "New role",
+                  company: "Company",
+                  period: "",
+                  description: "",
+                  sort_order: 99,
+                }}
                 fields={[
                   { key: "role", label: "Role" },
                   { key: "company", label: "Company" },
@@ -366,6 +386,32 @@ function Admin() {
                   { key: "description", label: "Description", type: "textarea" },
                 ]}
               />
+            </TabsContent>
+
+            <TabsContent value="education">
+              <CollectionEditor
+                table="education"
+                queryKey={portfolioKeys.education}
+                fetcher={fetchEducation}
+                blank={{
+                  school: "School",
+                  degree: "",
+                  period: "",
+                  description: "",
+                  sort_order: 99,
+                }}
+                fields={[
+                  { key: "school", label: "School / institution" },
+                  { key: "degree", label: "Degree / programme" },
+                  { key: "period", label: "Period" },
+                  { key: "sort_order", label: "Order", type: "number" },
+                  { key: "description", label: "Notes", type: "textarea" },
+                ]}
+              />
+            </TabsContent>
+
+            <TabsContent value="linkedin">
+              <LinkedInImport />
             </TabsContent>
 
             <TabsContent value="projects">
@@ -405,7 +451,13 @@ function Admin() {
                 table="certifications"
                 queryKey={portfolioKeys.certifications}
                 fetcher={fetchCertifications}
-                blank={{ name: "New certification", issuer: "", year: "", category: "", sort_order: 99 }}
+                blank={{
+                  name: "New certification",
+                  issuer: "",
+                  year: "",
+                  category: "",
+                  sort_order: 99,
+                }}
                 fields={[
                   { key: "name", label: "Name" },
                   { key: "issuer", label: "Issuer" },

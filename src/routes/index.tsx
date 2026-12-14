@@ -1,12 +1,22 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { ArrowUpRight, FileText, Github, Linkedin, Mail, MapPin, Sparkles } from "lucide-react";
+import {
+  ArrowUpRight,
+  FileText,
+  Github,
+  Linkedin,
+  Mail,
+  MapPin,
+  Sparkles,
+  Star,
+} from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
   fetchCertifications,
+  fetchEducation,
   fetchExperiences,
   fetchProjects,
   fetchSettings,
@@ -14,6 +24,7 @@ import {
   portfolioKeys,
 } from "@/lib/portfolio";
 import { CERTIFICATES_BUCKET, MEDIA_BUCKET, getPublicUrl } from "@/lib/storage";
+import { fetchGithubRepos, githubUsername, mergeProjects } from "@/lib/github";
 import { useIsAdmin, useSession } from "@/hooks/useAuth";
 import { ThemeSwitcher } from "@/components/ThemeSwitcher";
 import { DragonBackground } from "@/components/DragonBackground";
@@ -87,6 +98,17 @@ function Home() {
   const experiences = useQuery({ queryKey: portfolioKeys.experiences, queryFn: fetchExperiences });
   const projects = useQuery({ queryKey: portfolioKeys.projects, queryFn: fetchProjects });
   const skills = useQuery({ queryKey: portfolioKeys.skills, queryFn: fetchSkills });
+  const education = useQuery({ queryKey: portfolioKeys.education, queryFn: fetchEducation });
+  // Live from GitHub in the visitor's browser: new repositories appear without any redeploy.
+  const ghUser = githubUsername(settings.data?.github_url);
+  const ghRepos = useQuery({
+    queryKey: ["github-repos", ghUser],
+    queryFn: () => fetchGithubRepos(ghUser),
+    enabled: !!ghUser,
+    staleTime: 10 * 60 * 1000,
+    retry: false, // rate-limited or offline: fall back to the saved projects
+  });
+  const allProjects = mergeProjects(projects.data ?? [], ghRepos.data, ghUser);
   const certs = useQuery({ queryKey: portfolioKeys.certifications, queryFn: fetchCertifications });
 
   const s = settings.data;
@@ -263,11 +285,44 @@ function Home() {
           </div>
         </section>
 
+        {/* Education */}
+        {education.data?.length ? (
+          <section className="py-16" id="education">
+            <SectionHeading index="03" title="Education" />
+            <div className="space-y-4">
+              {education.data.map((ed) => (
+                <article key={ed.id} className="card-surface rounded-xl p-6">
+                  <div className="flex flex-wrap items-baseline justify-between gap-2">
+                    <h3 className="text-lg font-semibold">{ed.school}</h3>
+                    {ed.period ? (
+                      <span className="font-mono text-xs text-muted-foreground">{ed.period}</span>
+                    ) : null}
+                  </div>
+                  {ed.degree ? <p className="mt-1 text-sm text-primary">{ed.degree}</p> : null}
+                  {ed.description ? (
+                    <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
+                      {ed.description}
+                    </p>
+                  ) : null}
+                </article>
+              ))}
+            </div>
+            <div className="mt-6">
+              <ProfileLink
+                href={profileUrl(s?.linkedin_url, "/details/education/")}
+                icon={Linkedin}
+              >
+                Education on LinkedIn
+              </ProfileLink>
+            </div>
+          </section>
+        ) : null}
+
         {/* Projects */}
         <section className="py-16" id="projects">
-          <SectionHeading index="03" title="Projects" />
+          <SectionHeading index="04" title="Projects" />
           <div className="grid gap-4 sm:grid-cols-2">
-            {projects.data?.map((p) => (
+            {allProjects.map((p) => (
               <article
                 key={p.id}
                 className={`card-surface overflow-hidden rounded-xl transition-shadow hover:glow-ring ${
@@ -299,6 +354,25 @@ function Home() {
                       ))}
                     </ul>
                   ) : null}
+                  {p.fromGithub ? (
+                    <p className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground">
+                      {p.language ? <span>{p.language}</span> : null}
+                      {p.stars ? (
+                        <span className="inline-flex items-center gap-1">
+                          <Star className="h-3 w-3" /> {p.stars}
+                        </span>
+                      ) : null}
+                      {p.pushedAt ? (
+                        <span>
+                          Updated{" "}
+                          {new Date(p.pushedAt).toLocaleDateString("en-GB", {
+                            month: "short",
+                            year: "numeric",
+                          })}
+                        </span>
+                      ) : null}
+                    </p>
+                  ) : null}
                   <div className="mt-4 flex gap-3 text-sm">
                     {p.repo_url ? (
                       <a
@@ -329,12 +403,17 @@ function Home() {
             <ProfileLink href={profileUrl(s?.github_url, "?tab=repositories")} icon={Github}>
               All repositories on GitHub
             </ProfileLink>
+            {ghRepos.isSuccess ? (
+              <p className="mt-1 text-xs text-muted-foreground">
+                Repositories are loaded live from GitHub.
+              </p>
+            ) : null}
           </div>
         </section>
 
         {/* Skills */}
         <section className="py-16" id="skills">
-          <SectionHeading index="04" title="Skills" />
+          <SectionHeading index="05" title="Skills" />
           <div className="grid gap-6 sm:grid-cols-2">
             {categories.map((cat) => (
               <div key={cat} className="card-surface rounded-xl p-6">
@@ -361,7 +440,7 @@ function Home() {
         {/* Certifications */}
         {certs.data?.length ? (
           <section className="py-16" id="certifications">
-            <SectionHeading index="05" title="Certifications" />
+            <SectionHeading index="06" title="Certifications" />
             <div className="space-y-10">
               {certGroups.map((group) => (
                 <div key={group.category}>

@@ -50,6 +50,36 @@ export type Database = {
         };
         Relationships: [];
       };
+      education: {
+        Row: {
+          created_at: string
+          degree: string
+          description: string
+          id: string
+          period: string
+          school: string
+          sort_order: number
+        }
+        Insert: {
+          created_at?: string
+          degree?: string
+          description?: string
+          id?: string
+          period?: string
+          school?: string
+          sort_order?: number
+        }
+        Update: {
+          created_at?: string
+          degree?: string
+          description?: string
+          id?: string
+          period?: string
+          school?: string
+          sort_order?: number
+        }
+        Relationships: []
+      }
       experiences: {
         Row: {
           company: string;

@@ -23,6 +23,15 @@ export type Experience = {
   sort_order: number;
 };
 
+export type Education = {
+  id: string;
+  school: string;
+  degree: string;
+  period: string;
+  description: string;
+  sort_order: number;
+};
+
 export type Project = {
   id: string;
   title: string;
@@ -57,6 +66,7 @@ export type Certification = {
 export const portfolioKeys = {
   settings: ["site_settings"] as const,
   experiences: ["experiences"] as const,
+  education: ["education"] as const,
   projects: ["projects"] as const,
   skills: ["skills"] as const,
   certifications: ["certifications"] as const,
@@ -102,4 +112,13 @@ export async function fetchCertifications(): Promise<Certification[]> {
     .order("sort_order", { ascending: true });
   if (error) throw error;
   return (data ?? []) as Certification[];
+}
+
+export async function fetchEducation(): Promise<Education[]> {
+  const { data, error } = await supabase
+    .from("education")
+    .select("*")
+    .order("sort_order", { ascending: true });
+  if (error) throw error;
+  return (data ?? []) as Education[];
 }
