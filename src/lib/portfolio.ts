@@ -22,7 +22,8 @@ export type Experience = {
   company: string;
   period: string;
   description: string;
-  sort_order: number;\n  show_on_home: boolean;
+  sort_order: number;
+  show_on_home: boolean;
 };
 
 export type Education = {
@@ -31,7 +32,8 @@ export type Education = {
   degree: string;
   period: string;
   description: string;
-  sort_order: number;\n  show_on_home: boolean;
+  sort_order: number;
+  show_on_home: boolean;
 };
 
 export type Project = {
@@ -43,14 +45,16 @@ export type Project = {
   demo_url: string;
   featured: boolean;
   sort_order: number;
-  image_path: string;\n  show_on_home: boolean;
+  image_path: string;
+  show_on_home: boolean;
 };
 
 export type Skill = {
   id: string;
   name: string;
   category: string;
-  sort_order: number;\n  show_on_home: boolean;
+  sort_order: number;
+  show_on_home: boolean;
 };
 
 export type Certification = {
@@ -63,7 +67,8 @@ export type Certification = {
   preview_path: string;
   file_path: string;
   file_type: string;
-  file_size: number;\n  show_on_home: boolean;
+  file_size: number;
+  show_on_home: boolean;
 };
 
 export type MemorableImage = {
@@ -72,7 +77,8 @@ export type MemorableImage = {
   caption: string;
   taken_on: string;
   image_path: string;
-  sort_order: number;\n  show_on_home: boolean;
+  sort_order: number;
+  show_on_home: boolean;
 };
 
 export const portfolioKeys = {
