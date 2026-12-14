@@ -438,7 +438,7 @@ function Admin() {
             </Button>
           </div>
         ) : (
-          <Tabs defaultValue="profile">
+          <Tabs defaultValue={typeof window !== "undefined" && (new URLSearchParams(window.location.search).has("code") || new URLSearchParams(window.location.search).has("error")) ? "integrations" : "profile"}>
             <section className="portfolio-admin-intro">
               <span className="portfolio-admin-eyebrow">Portfolio control studio</span>
               <h2>Content management</h2>
