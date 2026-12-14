@@ -40,6 +40,35 @@ export const Route = createFileRoute("/")({
   component: Home,
 });
 
+/** Joins a profile URL with a sub-path/query, e.g. profileUrl("https://x.com/me/", "/details/skills/"). */
+function profileUrl(base: string | undefined, suffix: string): string {
+  return base ? `${base.replace(/\/+$/, "")}${suffix}` : "";
+}
+
+function ProfileLink({
+  href,
+  icon: Icon,
+  children,
+}: {
+  href: string;
+  icon: typeof Github;
+  children: React.ReactNode;
+}) {
+  if (!href) return null;
+  return (
+    <a
+      href={href}
+      target="_blank"
+      rel="noreferrer"
+      className="inline-flex items-center gap-2 text-sm text-primary hover:underline"
+    >
+      <Icon className="h-4 w-4" />
+      {children}
+      <ArrowUpRight className="h-3 w-3" />
+    </a>
+  );
+}
+
 function SectionHeading({ index, title }: { index: string; title: string }) {
   return (
     <div className="mb-10 flex items-baseline gap-4">
@@ -197,6 +226,14 @@ function Home() {
                   <p key={i}>{para}</p>
                 ))}
             </div>
+            <div className="mt-6 flex flex-wrap gap-x-6 gap-y-2">
+              <ProfileLink href={s.linkedin_url} icon={Linkedin}>
+                Connect on LinkedIn
+              </ProfileLink>
+              <ProfileLink href={s.github_url} icon={Github}>
+                Follow on GitHub
+              </ProfileLink>
+            </div>
           </section>
         ) : null}
 
@@ -218,6 +255,11 @@ function Home() {
                 ) : null}
               </article>
             ))}
+          </div>
+          <div className="mt-6">
+            <ProfileLink href={profileUrl(s?.linkedin_url, "/details/experience/")} icon={Linkedin}>
+              Full experience on LinkedIn
+            </ProfileLink>
           </div>
         </section>
 
@@ -283,6 +325,11 @@ function Home() {
               </article>
             ))}
           </div>
+          <div className="mt-6">
+            <ProfileLink href={profileUrl(s?.github_url, "?tab=repositories")} icon={Github}>
+              All repositories on GitHub
+            </ProfileLink>
+          </div>
         </section>
 
         {/* Skills */}
@@ -326,7 +373,9 @@ function Home() {
                   </h3>
                   <ul className="divide-y divide-border rounded-xl border border-border">
                     {group.items.map((c) => {
-                      const fileUrl = c.file_path ? getPublicUrl(CERTIFICATES_BUCKET, c.file_path) : "";
+                      const fileUrl = c.file_path
+                        ? getPublicUrl(CERTIFICATES_BUCKET, c.file_path)
+                        : "";
                       const isPdf = c.file_type === "application/pdf";
                       return (
                         <li
@@ -378,7 +427,9 @@ function Home() {
                                 View certificate <ArrowUpRight className="h-3 w-3" />
                               </a>
                             ) : null}
-                            <span className="font-mono text-xs text-muted-foreground">{c.year}</span>
+                            <span className="font-mono text-xs text-muted-foreground">
+                              {c.year}
+                            </span>
                           </div>
                         </li>
                       );
@@ -386,6 +437,14 @@ function Home() {
                   </ul>
                 </div>
               ))}
+            </div>
+            <div className="mt-8">
+              <ProfileLink
+                href={profileUrl(s?.linkedin_url, "/details/certifications/")}
+                icon={Linkedin}
+              >
+                Licenses &amp; certifications on LinkedIn
+              </ProfileLink>
             </div>
           </section>
         ) : null}

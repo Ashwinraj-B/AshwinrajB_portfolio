@@ -59,3 +59,8 @@ FROM (VALUES
   ('Jupyter Notebook','Engineering',21)
 ) AS v(name, category, sort_order)
 WHERE NOT EXISTS (SELECT 1 FROM public.skills s WHERE lower(s.name) = lower(v.name));
+
+-- 6) Closing line from the GitHub profile bio (added once)
+UPDATE public.site_settings
+SET about = about || E'\n' || 'I''m an aspiring engineering student, chasing success through hard work, smart work, and a mindset rooted in joy and focus.'
+WHERE id = true AND about NOT ILIKE '%hard work, smart work%';
