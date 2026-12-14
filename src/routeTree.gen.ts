@@ -57,6 +57,8 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/admin': typeof AuthenticatedAdminRoute
+  '/github': typeof GithubRoute
+  '/linkedin': typeof LinkedinRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
