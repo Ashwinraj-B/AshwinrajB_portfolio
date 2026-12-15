@@ -7,7 +7,15 @@ import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 
 const IDENTITIES_QUERY_KEY = ["auth-identities"] as const;
+const PROFILE_IMPORT_QUERY_KEY = ["linkedin-profile-import-status"] as const;
 const SUPABASE_LINKEDIN_CALLBACK = "https://xhumtcpvywqsyydlstok.supabase.co/auth/v1/callback";
+
+type ProfileImportStatus = {
+  linkedin_imported_at: string | null;
+  full_name: string | null;
+  headline: string | null;
+  location: string | null;
+} | null;
 
 export function LinkedInAccountConnection() {
   const [busy, setBusy] = useState(false);
@@ -20,9 +28,25 @@ export function LinkedInAccountConnection() {
     },
     staleTime: 30_000,
   });
+  const profileImport = useQuery({
+    queryKey: PROFILE_IMPORT_QUERY_KEY,
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("site_settings")
+        .select("*")
+        .eq("id", true)
+        .maybeSingle();
+      if (error) throw error;
+      return data as unknown as ProfileImportStatus;
+    },
+    staleTime: 30_000,
+  });
   const linkedIdentity = identities.data?.find(
     (identity) => identity.provider === "linkedin_oidc" || identity.provider === "linkedin",
   );
+  const importedAtValue = profileImport.data?.linkedin_imported_at ?? null;
+  const importedAt = importedAtValue ? new Date(importedAtValue) : null;
+  const hasValidImportDate = Boolean(importedAt && !Number.isNaN(importedAt.getTime()));
 
   async function connectAccount() {
     setBusy(true);
@@ -51,7 +75,7 @@ export function LinkedInAccountConnection() {
         </div>
         {linkedIdentity ? (
           <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-border px-3 py-1 text-xs font-medium">
-            <CheckCircle2 className="h-3.5 w-3.5 text-link" /> Connected
+            <CheckCircle2 className="h-3.5 w-3.5 text-link" /> Account linked
           </span>
         ) : null}
       </div>
@@ -69,10 +93,11 @@ export function LinkedInAccountConnection() {
       ) : linkedIdentity ? (
         <div className="rounded-xl bg-secondary/40 p-4">
           <p className="flex items-center gap-2 text-sm font-medium">
-            <ShieldCheck className="h-4 w-4 text-link" /> LinkedIn account is attached to your signed-in owner account.
+            <ShieldCheck className="h-4 w-4 text-link" /> LinkedIn sign-in identity is attached to this Supabase owner account.
           </p>
           <p className="mt-1 text-xs text-muted-foreground">
-            Provider: LinkedIn OpenID Connect. The account is linked in Supabase Auth; this is not an identity-verification badge and does not grant access to private LinkedIn data.
+            This confirms account linking in Supabase Auth only. It does not mean your portfolio profile,
+            experience, education, skills, certifications or posts have been imported or refreshed.
           </p>
         </div>
       ) : (
@@ -85,6 +110,54 @@ export function LinkedInAccountConnection() {
           </Button>
         </div>
       )}
+
+      <div className="space-y-2 rounded-xl border border-border/70 p-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h4 className="text-sm font-semibold">Portfolio profile data import</h4>
+          <span className="rounded-full border border-border px-2.5 py-1 text-xs font-medium">
+            {profileImport.isLoading
+              ? "Checking…"
+              : profileImport.isError
+                ? "Status unavailable"
+                : hasValidImportDate
+                  ? "Import recorded"
+                  : "Not imported"}
+          </span>
+        </div>
+        {profileImport.isLoading ? (
+          <p className="text-sm text-muted-foreground" role="status">Checking the last successful profile import…</p>
+        ) : profileImport.isError ? (
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <p className="text-sm text-destructive">Could not check the import timestamp.</p>
+            <Button size="sm" variant="outline" onClick={() => void profileImport.refetch()}>
+              <RefreshCw className="h-3.5 w-3.5" /> Retry
+            </Button>
+          </div>
+        ) : hasValidImportDate ? (
+          <p className="text-sm text-muted-foreground">
+            Last successful LinkedIn archive import recorded on{" "}
+            <strong className="font-medium text-foreground">
+              {importedAt!.toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" })}
+            </strong>.
+            This timestamp records an archive import, not live synchronization.
+          </p>
+        ) : (
+          <p className="text-sm text-muted-foreground">
+            No successful LinkedIn archive import is recorded in this project yet. Linking your LinkedIn
+            sign-in does not update profile fields or import experience, education, skills, certifications
+            or posts.
+          </p>
+        )}
+        <p className="text-xs leading-relaxed text-muted-foreground">
+          To update profile sections, use <strong className="font-medium text-foreground">Import LinkedIn profile</strong>{" "}
+          below: select your LinkedIn data ZIP/CSV, review the preview, choose the sections to apply and
+          click Import selected. Public posts and connections have a separate import control.
+        </p>
+        <Button size="sm" variant="outline" onClick={() => void profileImport.refetch()} disabled={profileImport.isFetching}>
+          <RefreshCw className="h-3.5 w-3.5" /> {profileImport.isFetching ? "Refreshing…" : "Refresh import status"}
+        </Button>
+      </div>
+
       <details className="rounded-xl border border-border/70 p-4">
         <summary className="cursor-pointer text-sm font-medium">One-time LinkedIn and Supabase setup</summary>
         <ol className="mt-3 list-decimal space-y-2 pl-5 text-sm text-muted-foreground">
@@ -100,7 +173,8 @@ export function LinkedInAccountConnection() {
         </a>
       </details>
       <p className="text-xs leading-relaxed text-muted-foreground">
-        Important: OpenID Connect provides a limited identity profile (such as name and profile photo). LinkedIn does not automatically expose all experience, education, certifications, or member posts to ordinary apps. Keep using the reviewed LinkedIn data export below for those sections.
+        OpenID Connect provides limited sign-in identity information. It is not a full LinkedIn profile data API.
+        Keep using LinkedIn&apos;s reviewed data export for experience, education, certifications, skills, and posts.
       </p>
     </section>
   );

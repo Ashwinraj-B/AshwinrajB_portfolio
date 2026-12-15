@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { toast } from "sonner";
 
@@ -28,12 +28,14 @@ type Mode = "signin" | "forgot" | "recovery";
 
 function AuthPage() {
   const navigate = useNavigate();
-  const { session } = useSession();
+  const { session, loading: sessionLoading } = useSession();
   // Use a deterministic initial state for server rendering and hydration.
   const [mode, setMode] = useState<Mode>("signin");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
+  const [clearingSession, setClearingSession] = useState(false);
+  const sessionCheckStarted = useRef(false);
 
   // Detect recovery links after hydration and listen for Supabase recovery sessions.
   useEffect(() => {
@@ -47,9 +49,32 @@ function AuthPage() {
     return () => data.subscription.unsubscribe();
   }, []);
 
+  // Opening the local sign-in page is an explicit request to authenticate.
+  // Clear only this browser's previously persisted session so a saved session
+  // cannot silently take the user into the Admin dashboard before credentials
+  // are entered. Password-recovery sessions must remain active.
   useEffect(() => {
-    if (session && mode === "signin") navigate({ to: "/admin", replace: true });
-  }, [session, mode, navigate]);
+    if (sessionLoading || sessionCheckStarted.current) return;
+    sessionCheckStarted.current = true;
+
+    const isRecovery = new URLSearchParams(window.location.search).has("reset");
+    if (isRecovery || !session) return;
+
+    setClearingSession(true);
+    void supabase.auth
+      .signOut({ scope: "local" })
+      .then(({ error }) => {
+        if (error) {
+          toast.error(
+            "The previous browser session could not be cleared. Please sign in again with your email and password.",
+          );
+        }
+      })
+      .catch(() => {
+        toast.error("The previous browser session could not be cleared. Please try signing in again.");
+      })
+      .finally(() => setClearingSession(false));
+  }, [session, sessionLoading]);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -90,6 +115,7 @@ function AuthPage() {
       : mode === "forgot"
         ? "Enter your email and we'll send you a link to set a new password."
         : "Enter a new password for your account.";
+  const preparingSession = sessionLoading || clearingSession;
 
   return (
     <div className="hero-surface flex min-h-screen items-center justify-center px-6">
@@ -97,15 +123,22 @@ function AuthPage() {
         <h1 className="text-2xl font-semibold">{title}</h1>
         <p className="mt-2 text-sm text-muted-foreground">{blurb}</p>
 
-        <form onSubmit={handleSubmit} className="mt-6 space-y-4">
+        {preparingSession ? (
+          <p className="mt-3 text-xs text-muted-foreground" role="status">
+            Preparing a fresh sign-in for this browser…
+          </p>
+        ) : null}
+
+        <form onSubmit={handleSubmit} className="mt-6 space-y-4" autoComplete="on">
           {mode !== "recovery" ? (
             <div className="space-y-2">
               <Label htmlFor="email">Email</Label>
               <Input
                 id="email"
+                name="email"
                 type="email"
                 value={email}
-                autoComplete="email"
+                autoComplete="username"
                 onChange={(e) => setEmail(e.target.value)}
                 required
               />
@@ -116,6 +149,7 @@ function AuthPage() {
               <Label htmlFor="password">{mode === "recovery" ? "New password" : "Password"}</Label>
               <Input
                 id="password"
+                name="password"
                 type="password"
                 value={password}
                 autoComplete={mode === "recovery" ? "new-password" : "current-password"}
@@ -125,14 +159,16 @@ function AuthPage() {
               />
             </div>
           ) : null}
-          <Button type="submit" className="w-full" disabled={busy}>
-            {busy
-              ? "Please wait…"
-              : mode === "signin"
-                ? "Sign in"
-                : mode === "forgot"
-                  ? "Send reset link"
-                  : "Update password"}
+          <Button type="submit" className="w-full" disabled={busy || preparingSession}>
+            {preparingSession
+              ? "Preparing sign-in…"
+              : busy
+                ? "Please wait…"
+                : mode === "signin"
+                  ? "Sign in"
+                  : mode === "forgot"
+                    ? "Send reset link"
+                    : "Update password"}
           </Button>
         </form>
 
