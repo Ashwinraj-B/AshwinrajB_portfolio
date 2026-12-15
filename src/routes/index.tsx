@@ -58,9 +58,25 @@ export const Route = createFileRoute("/")({
           "AI/ML projects, internships, skills and certifications — a live portfolio built by Ashwinraj B.",
       },
       { property: "og:type", content: "profile" },
+      { property: "og:url", content: "https://ashwinraj-b.vercel.app/" },
+      { property: "og:image", content: "https://ashwinraj-b.vercel.app/images/hero-bg.jpg" },
+      { property: "og:image:alt", content: "Ashwinraj B portfolio" },
       { name: "twitter:card", content: "summary_large_image" },
+      { name: "twitter:title", content: "Ashwinraj B — AI & Data Science Engineer Portfolio" },
+      { name: "twitter:description", content: "AI/ML projects, internships, skills and certifications — a live portfolio built by Ashwinraj B." },
+      { name: "twitter:image", content: "https://ashwinraj-b.vercel.app/images/hero-bg.jpg" },
     ],
+    links: [{ rel: "canonical", href: "https://ashwinraj-b.vercel.app/" }],
   }),
+  loader: ({ context }) => Promise.all([
+    context.queryClient.ensureQueryData({ queryKey: portfolioKeys.settings, queryFn: fetchSettings, staleTime: 60_000 }),
+    context.queryClient.ensureQueryData({ queryKey: portfolioKeys.experiences, queryFn: fetchExperiences, staleTime: 60_000 }),
+    context.queryClient.ensureQueryData({ queryKey: portfolioKeys.projects, queryFn: fetchProjects, staleTime: 60_000 }),
+    context.queryClient.ensureQueryData({ queryKey: portfolioKeys.skills, queryFn: fetchSkills, staleTime: 60_000 }),
+    context.queryClient.ensureQueryData({ queryKey: portfolioKeys.education, queryFn: fetchEducation, staleTime: 60_000 }),
+    context.queryClient.ensureQueryData({ queryKey: portfolioKeys.certifications, queryFn: fetchCertifications, staleTime: 60_000 }),
+    context.queryClient.ensureQueryData({ queryKey: portfolioKeys.memories, queryFn: fetchMemorableImages, staleTime: 60_000 }),
+  ]),
   component: Home,
 });
 
@@ -204,13 +220,13 @@ function Home() {
   const navPanelRef = useRef<HTMLElement | null>(null);
   const navToggleRef = useRef<HTMLButtonElement | null>(null);
 
-  const settings = useQuery({ queryKey: portfolioKeys.settings, queryFn: fetchSettings });
-  const experiences = useQuery({ queryKey: portfolioKeys.experiences, queryFn: fetchExperiences });
-  const projects = useQuery({ queryKey: portfolioKeys.projects, queryFn: fetchProjects });
-  const skills = useQuery({ queryKey: portfolioKeys.skills, queryFn: fetchSkills });
-  const education = useQuery({ queryKey: portfolioKeys.education, queryFn: fetchEducation });
-  const certs = useQuery({ queryKey: portfolioKeys.certifications, queryFn: fetchCertifications });
-  const memories = useQuery({ queryKey: portfolioKeys.memories, queryFn: fetchMemorableImages });
+  const settings = useQuery({ queryKey: portfolioKeys.settings, queryFn: fetchSettings, staleTime: 60_000 });
+  const experiences = useQuery({ queryKey: portfolioKeys.experiences, queryFn: fetchExperiences, staleTime: 60_000 });
+  const projects = useQuery({ queryKey: portfolioKeys.projects, queryFn: fetchProjects, staleTime: 60_000 });
+  const skills = useQuery({ queryKey: portfolioKeys.skills, queryFn: fetchSkills, staleTime: 60_000 });
+  const education = useQuery({ queryKey: portfolioKeys.education, queryFn: fetchEducation, staleTime: 60_000 });
+  const certs = useQuery({ queryKey: portfolioKeys.certifications, queryFn: fetchCertifications, staleTime: 60_000 });
+  const memories = useQuery({ queryKey: portfolioKeys.memories, queryFn: fetchMemorableImages, staleTime: 60_000 });
 
   // Live from GitHub in the visitor's browser: new repositories appear without any redeploy.
   const ghUser = githubUsername(settings.data?.github_url);

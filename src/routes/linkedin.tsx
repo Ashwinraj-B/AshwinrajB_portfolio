@@ -22,9 +22,27 @@ export const Route = createFileRoute("/linkedin")({
       { title: "LinkedIn — Ashwinraj B" },
       { name: "description", content: "Professional profile, recent activity, featured work, experience, education, certifications and skills of Ashwinraj B." },
       { property: "og:title", content: "LinkedIn — Ashwinraj B" },
+      { property: "og:description", content: "Explore Ashwinraj B’s professional experience, education, projects, certifications and public updates." },
       { property: "og:type", content: "profile" },
+      { property: "og:url", content: "https://ashwinraj-b.vercel.app/linkedin" },
+      { property: "og:image", content: "https://ashwinraj-b.vercel.app/images/hero-bg.jpg" },
+      { property: "og:image:alt", content: "Ashwinraj B professional portfolio" },
+      { name: "twitter:card", content: "summary_large_image" },
+      { name: "twitter:title", content: "LinkedIn — Ashwinraj B" },
+      { name: "twitter:description", content: "Professional experience, education, projects, certifications and public updates from Ashwinraj B." },
+      { name: "twitter:image", content: "https://ashwinraj-b.vercel.app/images/hero-bg.jpg" },
     ],
+    links: [{ rel: "canonical", href: "https://ashwinraj-b.vercel.app/linkedin" }],
   }),
+  loader: ({ context }) => Promise.all([
+    context.queryClient.ensureQueryData({ queryKey: portfolioKeys.settings, queryFn: fetchSettings, staleTime: 60_000 }),
+    context.queryClient.ensureQueryData({ queryKey: portfolioKeys.experiences, queryFn: fetchExperiences, staleTime: 60_000 }),
+    context.queryClient.ensureQueryData({ queryKey: portfolioKeys.education, queryFn: fetchEducation, staleTime: 60_000 }),
+    context.queryClient.ensureQueryData({ queryKey: portfolioKeys.certifications, queryFn: fetchCertifications, staleTime: 60_000 }),
+    context.queryClient.ensureQueryData({ queryKey: portfolioKeys.skills, queryFn: fetchSkills, staleTime: 60_000 }),
+    context.queryClient.ensureQueryData({ queryKey: portfolioKeys.projects, queryFn: fetchProjects, staleTime: 60_000 }),
+    context.queryClient.ensureQueryData({ queryKey: ["linkedin-posts"], queryFn: fetchLinkedInPosts, staleTime: 5 * 60 * 1000 }),
+  ]),
   component: LinkedInPage,
 });
 
@@ -37,12 +55,12 @@ function formatDate(value: string | null | undefined): string {
 }
 
 function LinkedInPage() {
-  const settings = useQuery({ queryKey: portfolioKeys.settings, queryFn: fetchSettings });
-  const experiences = useQuery({ queryKey: portfolioKeys.experiences, queryFn: fetchExperiences });
-  const education = useQuery({ queryKey: portfolioKeys.education, queryFn: fetchEducation });
-  const certifications = useQuery({ queryKey: portfolioKeys.certifications, queryFn: fetchCertifications });
-  const skills = useQuery({ queryKey: portfolioKeys.skills, queryFn: fetchSkills });
-  const projects = useQuery({ queryKey: portfolioKeys.projects, queryFn: fetchProjects });
+  const settings = useQuery({ queryKey: portfolioKeys.settings, queryFn: fetchSettings, staleTime: 60_000 });
+  const experiences = useQuery({ queryKey: portfolioKeys.experiences, queryFn: fetchExperiences, staleTime: 60_000 });
+  const education = useQuery({ queryKey: portfolioKeys.education, queryFn: fetchEducation, staleTime: 60_000 });
+  const certifications = useQuery({ queryKey: portfolioKeys.certifications, queryFn: fetchCertifications, staleTime: 60_000 });
+  const skills = useQuery({ queryKey: portfolioKeys.skills, queryFn: fetchSkills, staleTime: 60_000 });
+  const projects = useQuery({ queryKey: portfolioKeys.projects, queryFn: fetchProjects, staleTime: 60_000 });
   const posts = useQuery({ queryKey: ["linkedin-posts"], queryFn: fetchLinkedInPosts, staleTime: 5 * 60 * 1000 });
 
   const profile = settings.data;

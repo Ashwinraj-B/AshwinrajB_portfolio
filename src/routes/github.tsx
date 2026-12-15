@@ -27,16 +27,34 @@ export const Route = createFileRoute("/github")({
   head: () => ({
     meta: [
       { title: "GitHub — Ashwinraj B" },
-      { name: "description", content: "Latest public GitHub repositories, activity and portfolio updates from Ashwinraj B." },
+      { name: "description", content: "Latest public GitHub repositories, open-source projects and code updates from Ashwinraj B." },
       { property: "og:title", content: "GitHub — Ashwinraj B" },
+      { property: "og:description", content: "Explore Ashwinraj B’s public GitHub repositories, open-source work and recent code projects." },
       { property: "og:type", content: "profile" },
+      { property: "og:url", content: "https://ashwinraj-b.vercel.app/github" },
+      { property: "og:image", content: "https://ashwinraj-b.vercel.app/images/hero-bg.jpg" },
+      { property: "og:image:alt", content: "Ashwinraj B GitHub and software projects" },
+      { name: "twitter:card", content: "summary_large_image" },
+      { name: "twitter:title", content: "GitHub — Ashwinraj B" },
+      { name: "twitter:description", content: "Public GitHub repositories, open-source work and code projects from Ashwinraj B." },
+      { name: "twitter:image", content: "https://ashwinraj-b.vercel.app/images/hero-bg.jpg" },
     ],
+    links: [{ rel: "canonical", href: "https://ashwinraj-b.vercel.app/github" }],
+  }),
+  loader: ({ context }) => context.queryClient.ensureQueryData({
+    queryKey: portfolioKeys.settings,
+    queryFn: fetchSettings,
+    staleTime: 60_000,
   }),
   component: GithubPage,
 });
 
 function GithubPage() {
-  const settings = useQuery({ queryKey: portfolioKeys.settings, queryFn: fetchSettings });
+  const settings = useQuery({
+    queryKey: portfolioKeys.settings,
+    queryFn: fetchSettings,
+    staleTime: 60_000,
+  });
   const profileUrl = settings.data?.github_url ?? "";
   const username = githubUsername(profileUrl);
   const profile = useQuery({
