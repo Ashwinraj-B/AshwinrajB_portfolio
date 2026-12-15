@@ -166,9 +166,9 @@ function LinkedInPage() {
           </div>
           {posts.isLoading ? <p className="text-sm text-muted-foreground">Loading recent activity…</p> : null}
           {latestPosts.length ? (
-            <div className="grid gap-4 lg:grid-cols-2">
+            <div className="flex flex-col gap-4">
               {latestPosts.map((post) => (
-                <FloatingCard key={post.id} className="h-full p-5 sm:p-6">
+                <FloatingCard key={post.id} className="w-full p-5 sm:p-6">
                   <p className="whitespace-pre-wrap break-words text-sm leading-relaxed text-muted-foreground">{post.content || "LinkedIn update"}</p>
                   {post.media_url ? (
                     <img src={post.media_url} alt="LinkedIn post attachment" loading="lazy" className="mt-4 max-h-80 w-full rounded-xl border border-border/70 object-contain" />
@@ -191,10 +191,10 @@ function LinkedInPage() {
 
         <FloatingSection id="linkedin-featured" index="03" title="Projects">
           {featuredProjects.length ? (
-            <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+            <div className="flex flex-col gap-4">
               {featuredProjects.map((project) => (
-                <FloatingCard key={project.id} className="flex h-full flex-col p-4 sm:p-5">
-                  <div className="flex min-w-0 flex-col gap-4 sm:flex-row">
+                <FloatingCard key={project.id} className="w-full overflow-hidden p-4 sm:p-5">
+                  <div className="flex min-w-0 flex-col gap-4 sm:flex-row sm:items-start">
                     {project.image_path ? (
                       <img src={getPublicUrl(MEDIA_BUCKET, project.image_path)} alt={project.title} loading="lazy" className="h-40 w-full shrink-0 rounded-xl border border-border/70 object-cover sm:h-32 sm:w-44" />
                     ) : null}
@@ -254,9 +254,9 @@ function LinkedInPage() {
 
         <FloatingSection id="linkedin-certifications" index="06" title="Licenses & certifications">
           {latestCertifications.length ? (
-            <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+            <div className="flex flex-col gap-3">
               {latestCertifications.map((item) => (
-                <FloatingCard key={item.id} className="p-5">
+                <FloatingCard key={item.id} className="w-full p-5">
                   <div className="flex min-w-0 gap-4">
                     {(item.preview_path || (item.file_type?.startsWith("image/") ? item.file_path : "")) ? (
                       <img
@@ -288,13 +288,13 @@ function LinkedInPage() {
 
         <FloatingSection id="linkedin-skills" index="07" title={`Skills (${allSkills.length})`}>
           {allSkills.length ? (
-            <div className="grid gap-2 sm:grid-cols-2">
+            <div className="flex flex-wrap gap-2">
               {allSkills.map((skill) => (
-                <div key={skill.id} className="flex min-w-0 items-center gap-3 rounded-xl border border-border/70 px-4 py-3">
-                  <Wrench className="h-4 w-4 shrink-0 text-link" />
+                <div key={skill.id} className="inline-flex max-w-full min-w-0 items-center gap-2 rounded-full border border-border/70 bg-secondary/30 px-3 py-2">
+                  <Wrench className="h-3.5 w-3.5 shrink-0 text-link" />
                   <div className="min-w-0">
                     <p className="break-words text-sm font-medium">{skill.name}</p>
-                    {skill.category ? <p className="mt-0.5 text-xs text-muted-foreground">{skill.category}</p> : null}
+                    {skill.category ? <p className="ml-1 text-[11px] text-muted-foreground">{skill.category}</p> : null}
                   </div>
                 </div>
               ))}

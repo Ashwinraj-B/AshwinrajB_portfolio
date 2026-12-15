@@ -196,11 +196,11 @@ const PORTFOLIO_LAYOUT_STYLES = `
 .portfolio-nav-overlay { position:fixed; inset:0; z-index:90; display:flex; align-items:stretch; background:rgb(0 0 0 / .58); -webkit-backdrop-filter:blur(5px); backdrop-filter:blur(5px); animation:portfolio-nav-fade 180ms ease both; }
 .portfolio-nav-drawer { display:flex; flex-direction:column; gap:1.25rem; width:min(22rem,calc(100vw - 2.5rem)); height:100vh; height:100dvh; min-height:0; overflow-x:hidden; overflow-y:auto; overscroll-behavior:contain; padding:calc(1.25rem + env(safe-area-inset-top)) 1rem calc(1rem + env(safe-area-inset-bottom)); border-right:1px solid var(--panel-edge); background:var(--panel-solid); color:var(--foreground); box-shadow:1.5rem 0 4rem rgb(0 0 0 / .35); animation:portfolio-nav-drawer-in 220ms cubic-bezier(.2,.8,.2,1) both; }
 .portfolio-nav-drawer-head { display:flex; align-items:center; justify-content:space-between; gap:1rem; padding:0 .25rem .9rem; border-bottom:1px solid var(--panel-edge); }
-.portfolio-nav-drawer-links { display:grid; gap:.35rem; }
+.portfolio-nav-drawer-links { display:flex; flex-direction:column; gap:.35rem; }
 .portfolio-nav-drawer-link { display:flex; min-height:2.85rem; align-items:center; justify-content:space-between; gap:.75rem; padding:.7rem .85rem; border:1px solid transparent; border-radius:.85rem; color:var(--muted-foreground); font-size:.92rem; font-weight:550; transition:background-color 160ms ease,color 160ms ease,border-color 160ms ease; }
 .portfolio-nav-drawer-link:hover,.portfolio-nav-drawer-link:focus-visible { background:color-mix(in oklab,var(--color-secondary) 78%,transparent); color:var(--foreground); outline:none; }
 .portfolio-nav-drawer-link[aria-current="location"] { border-color:color-mix(in oklab,var(--color-primary) 38%,transparent); background:color-mix(in oklab,var(--color-primary) 14%,transparent); color:var(--foreground); }
-.portfolio-nav-drawer-footer { display:grid; gap:.35rem; margin-top:auto; padding-top:1rem; border-top:1px solid var(--panel-edge); }
+.portfolio-nav-drawer-footer { display:flex; flex-direction:column; gap:.35rem; margin-top:auto; padding-top:1rem; border-top:1px solid var(--panel-edge); }
 .portfolio-home section[data-reveal] > .float-panel { padding:clamp(1rem,2.6vw,2.25rem); }
 .portfolio-home .portfolio-cert-card,.portfolio-home .portfolio-skill-card { min-width:0; }
 @keyframes portfolio-nav-fade { from { opacity:0; } to { opacity:1; } }
@@ -556,11 +556,11 @@ function Home() {
             <div
               className={
                 s?.about_image_path
-                  ? "grid items-start gap-6 sm:gap-8 lg:grid-cols-[minmax(0,1fr)_16rem] lg:gap-10"
+                  ? "flex flex-col gap-6 sm:gap-8 lg:flex-row lg:items-start lg:gap-10"
                   : ""
               }
             >
-              <div>
+              <div className="min-w-0 flex-1">
                 <div className="max-w-3xl space-y-3 text-sm leading-relaxed text-muted-foreground sm:space-y-4 sm:text-base">
                   {aboutText
                     .split("\n")
@@ -600,7 +600,7 @@ function Home() {
                   alt={`${s.full_name} portrait`}
                   loading="lazy"
                   decoding="async"
-                  className="mx-auto aspect-[3/4] w-full max-w-64 rounded-2xl object-cover ring-1 ring-border md:order-last md:max-w-none"
+                  className="mx-auto aspect-[3/4] w-full max-w-64 rounded-2xl object-cover ring-1 ring-border lg:mx-0 lg:w-64 lg:shrink-0"
                 />
               ) : null}
             </div>
@@ -674,26 +674,26 @@ function Home() {
 
         {/* Projects — curated rows from Supabase merged with live GitHub repositories */}
         <FloatingSection id="projects" index="04" title="Projects">
-          <div className="grid gap-5 sm:grid-cols-2">
+          <div className="flex flex-col gap-4">
             {allProjects.length === 0 && (projects.isLoading || ghRepos.isLoading) ? (
-              <Skeleton className="h-48 w-full rounded-2xl sm:col-span-2" />
+              <Skeleton className="h-32 w-full rounded-2xl" />
             ) : null}
             {allProjects.map((p) => (
               <ProjectReadmeHover key={p.id} repoUrl={p.repo_url} title={p.title}>
                 <FloatingCard
-                  className={cn(
-                    "overflow-hidden transition-shadow hover:glow-ring",
-                    p.featured ? "sm:col-span-2" : "",
-                  )}
+                  className="overflow-hidden transition-shadow hover:glow-ring"
                 >
-                  {p.image_path ? (
-                    <img
-                      src={getPublicUrl(MEDIA_BUCKET, p.image_path)}
-                      alt={p.title}
-                      className="aspect-video w-full object-cover"
-                    />
-                  ) : null}
-                  <div className={pad}>
+                  <div className="flex min-w-0 flex-col md:flex-row">
+                    {p.image_path ? (
+                      <img
+                        src={getPublicUrl(MEDIA_BUCKET, p.image_path)}
+                        alt={p.title}
+                        loading="lazy"
+                        decoding="async"
+                        className="aspect-video w-full object-cover md:aspect-auto md:h-44 md:w-56 md:shrink-0"
+                      />
+                    ) : null}
+                    <div className={cn(pad, "min-w-0 flex-1")}>
                     <div className="flex items-start justify-between gap-3">
                       <h3 className="text-lg font-semibold">{p.title}</h3>
                       {p.featured ? <Badge variant="secondary">Featured</Badge> : null}
@@ -755,6 +755,7 @@ function Home() {
                         </a>
                       ) : null}
                     </div>
+                    </div>
                   </div>
                 </FloatingCard>
               </ProjectReadmeHover>
@@ -773,7 +774,7 @@ function Home() {
           </div>
         </FloatingSection>
 
-        {/* Skills — an open skill stream with category bands, not a tiled grid. */}
+        {/* Skills — an open skill stream with category bands. */}
         <FloatingSection id="skills" index="05" title="Skills">
           {skills.isLoading ? <Skeleton className="h-28 w-full rounded-2xl" /> : null}
           {skills.isError ? (
@@ -808,7 +809,7 @@ function Home() {
           ) : null}
         </FloatingSection>
 
-        {/* Certifications — all records follow an editorial credential timeline, never a grid. */}
+        {/* Certifications — all records follow an editorial credential timeline. */}
         <FloatingSection id="certifications" index="06" title="Certifications">
           <div className="certification-intro">
             <p>Credentials, programmes and professional learning</p>

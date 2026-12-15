@@ -91,7 +91,7 @@ function GithubPage() {
 
       <main className="mx-auto max-w-6xl space-y-6 px-4 py-7 pb-14 sm:space-y-8 sm:px-6 lg:py-10">
         <section className="float-panel overflow-hidden rounded-3xl">
-          <div className="relative grid gap-6 p-6 sm:grid-cols-[auto_minmax(0,1fr)] sm:items-center sm:p-9 lg:p-12">
+          <div className="relative flex flex-col items-center gap-6 p-6 sm:flex-row sm:items-center sm:p-9 lg:p-12">
             <div className="absolute inset-0 hero-surface opacity-70" aria-hidden="true" />
             <div className="relative z-10 flex justify-center sm:justify-start">
               {profile.data?.avatar_url ? (
@@ -133,10 +133,10 @@ function GithubPage() {
             </div>
           </div>
           {profile.data ? (
-            <div className="grid grid-cols-3 border-t border-border/70">
-              <div className="p-4 text-center"><p className="text-xl font-semibold tabular-nums">{profile.data.public_repos}</p><p className="mt-1 text-xs text-muted-foreground">Public repositories</p></div>
-              <div className="border-x border-border/70 p-4 text-center"><p className="text-xl font-semibold tabular-nums">{profile.data.followers}</p><p className="mt-1 text-xs text-muted-foreground">Followers</p></div>
-              <div className="p-4 text-center"><p className="text-xl font-semibold tabular-nums">{latestRepos.reduce((sum, repo) => sum + repo.stargazers_count, 0)}</p><p className="mt-1 text-xs text-muted-foreground">Stars on latest 5</p></div>
+            <div className="flex flex-col border-t border-border/70 sm:flex-row">
+              <div className="flex-1 p-4 text-center"><p className="text-xl font-semibold tabular-nums">{profile.data.public_repos}</p><p className="mt-1 text-xs text-muted-foreground">Public repositories</p></div>
+              <div className="border-y border-border/70 p-4 text-center sm:flex-1 sm:border-y-0 sm:border-x"><p className="text-xl font-semibold tabular-nums">{profile.data.followers}</p><p className="mt-1 text-xs text-muted-foreground">Followers</p></div>
+              <div className="flex-1 p-4 text-center"><p className="text-xl font-semibold tabular-nums">{latestRepos.reduce((sum, repo) => sum + repo.stargazers_count, 0)}</p><p className="mt-1 text-xs text-muted-foreground">Stars on latest 5</p></div>
             </div>
           ) : null}
         </section>
@@ -167,9 +167,9 @@ function GithubPage() {
             </div>
           ) : null}
           {latestRepos.length ? (
-            <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+            <div className="flex flex-col gap-3">
               {latestRepos.map((repo) => (
-                <FloatingCard key={repo.html_url} className="flex h-full flex-col p-5 sm:p-6">
+                <FloatingCard key={repo.html_url} className="w-full p-5 sm:p-6">
                   <div className="flex items-start justify-between gap-3">
                     <h3 className="break-words font-semibold">{repo.name}</h3>
                     {repo.language ? <span className="shrink-0 rounded-full bg-secondary px-2 py-1 text-[11px] text-secondary-foreground">{repo.language}</span> : null}
