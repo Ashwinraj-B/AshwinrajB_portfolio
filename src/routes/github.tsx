@@ -124,6 +124,11 @@ function GithubPage() {
         </section>
 
         <FloatingSection id="github-projects" index="01" title="Latest five repositories">
+          {settings.isLoading ? (
+            <p className="text-sm text-muted-foreground" role="status">
+              Loading GitHub profile settings…
+            </p>
+          ) : null}
           {repositories.isLoading ? (
             <p className="text-sm text-muted-foreground" role="status">Loading public repositories…</p>
           ) : null}
@@ -163,7 +168,7 @@ function GithubPage() {
                 </FloatingCard>
               ))}
             </div>
-          ) : !repositories.isLoading && !repositories.isError ? (
+          ) : !settings.isLoading && Boolean(username) && !repositories.isLoading && !repositories.isError ? (
             <p className="text-sm text-muted-foreground">
               No public repositories were found for this profile yet.
             </p>

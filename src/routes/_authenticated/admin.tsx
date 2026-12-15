@@ -15,9 +15,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { UploadField } from "@/components/admin/UploadField";
 import { LinkedInImport } from "@/components/admin/LinkedInImport";
 import { LinkedInSocialImport } from "@/components/admin/LinkedInSocialImport";
-import {
-  fetchAdminLinkedInApps, fetchAdminLinkedInInterests, fetchAdminLinkedInPosts,
-} from "@/lib/linkedin-social";
+import { fetchAdminLinkedInPosts } from "@/lib/linkedin-social";
 import { BundledFilesUploader } from "@/components/admin/BundledFilesUploader";
 import { useIsAdmin, useSession } from "@/hooks/useAuth";
 import { CERTIFICATES_BUCKET, MEDIA_BUCKET } from "@/lib/storage";
@@ -560,71 +558,9 @@ function Admin() {
                 />
               </section>
 
-              <section className="mt-8 space-y-4 rounded-2xl border border-border p-5">
-                <div>
-                  <h3 className="font-semibold">Connected apps</h3>
-                  <p className="mt-1 text-sm text-muted-foreground">
-                    Curate the apps and tools displayed in the LinkedIn profile section. Only entries
-                    switched on below are public.
-                  </p>
-                </div>
-                <CollectionEditor
-                  table="linkedin_connected_apps"
-                  queryKey={["linkedin-connected-apps-admin"]}
-                  fetcher={fetchAdminLinkedInApps}
-                  blank={{
-                    app_name: "App name",
-                    description: "",
-                    app_url: "",
-                    logo_url: "",
-                    sort_order: 99,
-                    show_on_page: false,
-                  }}
-                  fields={[
-                    { key: "app_name", label: "App name" },
-                    { key: "app_url", label: "App URL" },
-                    { key: "logo_url", label: "Logo image URL" },
-                    { key: "sort_order", label: "Order", type: "number" },
-                    { key: "show_on_page", label: "Show on LinkedIn page", type: "switch" },
-                    { key: "description", label: "Description", type: "textarea" },
-                  ]}
-                />
-              </section>
 
-              <section className="mt-8 space-y-4 rounded-2xl border border-border p-5">
-                <div>
-                  <h3 className="font-semibold">Interests</h3>
-                  <p className="mt-1 text-sm text-muted-foreground">
-                    Add followed companies, groups, newsletters and schools. Use one of those four
-                    category names so the public profile filters them correctly.
-                  </p>
-                </div>
-                <CollectionEditor
-                  table="linkedin_interests"
-                  queryKey={["linkedin-interests-admin"]}
-                  fetcher={fetchAdminLinkedInInterests}
-                  blank={{
-                    category: "Companies",
-                    name: "Interest name",
-                    description: "",
-                    followers: "",
-                    profile_url: "",
-                    is_following: true,
-                    sort_order: 99,
-                    show_on_page: false,
-                  }}
-                  fields={[
-                    { key: "category", label: "Category (Companies / Groups / Newsletters / Schools)" },
-                    { key: "name", label: "Name" },
-                    { key: "followers", label: "Followers / audience" },
-                    { key: "profile_url", label: "Public profile URL" },
-                    { key: "is_following", label: "Following", type: "switch" },
-                    { key: "sort_order", label: "Order", type: "number" },
-                    { key: "show_on_page", label: "Show on LinkedIn page", type: "switch" },
-                    { key: "description", label: "Description", type: "textarea" },
-                  ]}
-                />
-              </section>
+
+
             </TabsContent>
 
             <TabsContent value="projects">
