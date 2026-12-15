@@ -268,10 +268,10 @@ function SettingsEditor() {
   const save = useMutation({
     mutationFn: async (row: Record<string, unknown>) => {
       const patch = {
-        tagline: String(row.tagline ?? ""), email: String(row.email ?? ""),
-        linkedin_url: String(row.linkedin_url ?? ""), github_url: String(row.github_url ?? ""),
-        resume_url: String(row.resume_url ?? ""), avatar_path: String(row.avatar_path ?? ""),
-        about_image_path: String(row.about_image_path ?? ""), hero_image_path: String(row.hero_image_path ?? ""),
+        tagline: String(row["tagline"] ?? ""), email: String(row["email"] ?? ""),
+        linkedin_url: String(row["linkedin_url"] ?? ""), github_url: String(row["github_url"] ?? ""),
+        resume_url: String(row["resume_url"] ?? ""), avatar_path: String(row["avatar_path"] ?? ""),
+        about_image_path: String(row["about_image_path"] ?? ""), hero_image_path: String(row["hero_image_path"] ?? ""),
       };
       const { error } = await supabase.from("site_settings").update(patch).eq("id", true);
       if (error) throw error;
@@ -287,7 +287,7 @@ function SettingsEditor() {
     { key: "github_url", label: "GitHub profile URL" },
     { key: "resume_url", label: "Résumé URL" },
   ];
-  const synced = typeof current.linkedin_imported_at === "string" ? new Date(current.linkedin_imported_at) : null;
+  const synced = typeof current["linkedin_imported_at"] === "string" ? new Date(current["linkedin_imported_at"]) : null;
   return (
     <div className="space-y-5">
       <section className="portfolio-admin-card card-surface space-y-4" aria-labelledby="linkedin-source-profile">
@@ -296,10 +296,10 @@ function SettingsEditor() {
           <span className="rounded-full border border-border bg-secondary/60 px-3 py-1 text-xs font-medium">Read-only</span>
         </div>
         <div className="portfolio-admin-fields flex flex-col gap-4">
-          <div><p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Full name</p><p className="mt-1 break-words font-medium">{String(current.full_name || "Not imported yet")}</p></div>
-          <div><p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Location</p><p className="mt-1 break-words font-medium">{String(current.location || "Not provided")}</p></div>
-          <div className=""><p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Headline</p><p className="mt-1 whitespace-pre-wrap text-sm leading-relaxed">{String(current.headline || "Not imported yet")}</p></div>
-          <div className=""><p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">About</p><p className="mt-1 whitespace-pre-wrap text-sm leading-relaxed text-muted-foreground">{String(current.about || "Not imported yet")}</p></div>
+          <div><p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Full name</p><p className="mt-1 break-words font-medium">{String(current["full_name"] || "Not imported yet")}</p></div>
+          <div><p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Location</p><p className="mt-1 break-words font-medium">{String(current["location"] || "Not provided")}</p></div>
+          <div className=""><p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Headline</p><p className="mt-1 whitespace-pre-wrap text-sm leading-relaxed">{String(current["headline"] || "Not imported yet")}</p></div>
+          <div className=""><p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">About</p><p className="mt-1 whitespace-pre-wrap text-sm leading-relaxed text-muted-foreground">{String(current["about"] || "Not imported yet")}</p></div>
         </div>
         <div className="border-t border-border/70 pt-3 text-xs text-muted-foreground">Last LinkedIn import: {synced && !Number.isNaN(synced.getTime()) ? synced.toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" }) : "Never"}</div>
       </section>
@@ -401,6 +401,7 @@ function Admin() {
 
   return (
     <div className="portfolio-admin-shell min-h-screen bg-background">
+      <a href="#main-content" className="portfolio-skip-link">Skip to admin content</a>
       <header className="portfolio-admin-header sticky top-0 z-40 border-b border-border">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-4 sm:px-6">
           <div>
@@ -419,7 +420,7 @@ function Admin() {
         </div>
       </header>
 
-      <main className="portfolio-admin-main mx-auto max-w-6xl px-3 py-5 sm:px-6 sm:py-8 lg:py-10">
+      <main id="main-content" tabIndex={-1} className="portfolio-admin-main mx-auto max-w-6xl px-3 py-5 outline-none sm:px-6 sm:py-8 lg:py-10">
         {isAdmin === null ? (
           <p className="text-sm text-muted-foreground">Checking access…</p>
         ) : !isAdmin ? (
@@ -450,7 +451,7 @@ function Admin() {
               <TabsTrigger value="memories">Memories</TabsTrigger>
               <TabsTrigger value="linkedin">LinkedIn sync</TabsTrigger>
             </TabsList>
-            <p className="portfolio-admin-guidance">Skills and certifications display every saved record. Experience, education, projects and memories use the lowest Order values for their five-item homepage highlights.</p>
+            <p className="portfolio-admin-guidance">The homepage shows up to five highlights per section. All saved records remain available here for editing, and the LinkedIn page retains its full professional profile sections.</p>
 
             <TabsContent value="profile">
               <SettingsEditor />

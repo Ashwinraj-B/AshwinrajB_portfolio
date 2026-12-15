@@ -1,3 +1,5 @@
+import "@/styles/portfolio-home.css";
+
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
@@ -29,11 +31,11 @@ import {
   portfolioKeys,
   type Certification,
 } from "@/lib/portfolio";
-import { CERTIFICATES_BUCKET, MEDIA_BUCKET, getPublicUrl } from "@/lib/storage";
+import { MEDIA_BUCKET, getPublicUrl } from "@/lib/storage";
 import { fetchGithubProfile, fetchGithubRepos, githubUsername, mergeProjects } from "@/lib/github";
 import { ProjectReadmeHover, ReadmeButton } from "@/components/ProjectReadmeHover";
-import { CertificateHover } from "@/components/CertificateHover";
 import { MemoryGallery } from "@/components/MemoryGallery";
+import { LicenseCertificationList } from "@/components/LicenseCertificationList";
 import { CtaLink, FloatingCard, FloatingSection } from "@/components/Floating";
 import { DracoFrame } from "@/components/draco/Draco";
 import { useIsAdmin, useSession } from "@/hooks/useAuth";
@@ -114,23 +116,6 @@ type CourseFeatureProps = {
 };
 
 /** Decorative vector artwork used when a credential is being earned or has no file. */
-function CredentialArtwork() {
-  return (
-    <span className="credential-artwork" aria-hidden="true">
-      <svg viewBox="0 0 112 88" fill="none">
-        <path d="M13 67C26 54 34 59 44 42C54 24 70 19 98 24" stroke="var(--credential-art)" strokeWidth="1.5" strokeDasharray="3 4" />
-        <path d="M18 23C34 11 57 11 75 22C92 32 99 49 91 66" stroke="var(--credential-art-soft)" strokeWidth="1.25" />
-        <path d="M34 31L57 17L81 31L81 57L57 71L34 57V31Z" fill="var(--credential-art-fill)" stroke="var(--credential-art)" strokeWidth="1.4" />
-        <path d="M46 42H68M46 49H63" stroke="var(--credential-art)" strokeWidth="2" strokeLinecap="round" />
-        <circle cx="57" cy="17" r="4" fill="var(--credential-art)" />
-        <circle cx="81" cy="57" r="3.5" fill="var(--credential-art-soft)" />
-        <circle cx="34" cy="57" r="3.5" fill="var(--credential-art-soft)" />
-        <path d="M14 14L17 19L22 22L17 25L14 30L11 25L6 22L11 19L14 14Z" fill="var(--credential-art)" opacity=".75" />
-        <circle cx="98" cy="73" r="5" fill="var(--credential-art)" opacity=".4" />
-      </svg>
-    </span>
-  );
-}
 
 /** The IIT Patna course remains visible until its issued certificate is uploaded. */
 function IITPatnaCourseFeature({ course }: CourseFeatureProps) {
@@ -190,25 +175,7 @@ const NAV_LINKS = [
   { href: "#memories", label: "Memories" },
 ];
 
-const PORTFOLIO_LAYOUT_STYLES = `
-.portfolio-nav-toggle { display:none; align-items:center; justify-content:center; gap:.5rem; min-height:2.5rem; border:1px solid var(--panel-edge); border-radius:.8rem; background:color-mix(in oklab,var(--color-secondary) 68%,transparent); color:var(--foreground); font-size:.8rem; font-weight:600; transition:background-color 180ms ease,border-color 180ms ease; }
-.portfolio-nav-toggle:hover { background:var(--color-secondary); }
-.portfolio-nav-overlay { position:fixed; inset:0; z-index:90; display:flex; align-items:stretch; background:rgb(0 0 0 / .58); -webkit-backdrop-filter:blur(5px); backdrop-filter:blur(5px); animation:portfolio-nav-fade 180ms ease both; }
-.portfolio-nav-drawer { display:flex; flex-direction:column; gap:1.25rem; width:min(22rem,calc(100vw - 2.5rem)); height:100vh; height:100dvh; min-height:0; overflow-x:hidden; overflow-y:auto; overscroll-behavior:contain; padding:calc(1.25rem + env(safe-area-inset-top)) 1rem calc(1rem + env(safe-area-inset-bottom)); border-right:1px solid var(--panel-edge); background:var(--panel-solid); color:var(--foreground); box-shadow:1.5rem 0 4rem rgb(0 0 0 / .35); animation:portfolio-nav-drawer-in 220ms cubic-bezier(.2,.8,.2,1) both; }
-.portfolio-nav-drawer-head { display:flex; align-items:center; justify-content:space-between; gap:1rem; padding:0 .25rem .9rem; border-bottom:1px solid var(--panel-edge); }
-.portfolio-nav-drawer-links { display:flex; flex-direction:column; gap:.35rem; }
-.portfolio-nav-drawer-link { display:flex; min-height:2.85rem; align-items:center; justify-content:space-between; gap:.75rem; padding:.7rem .85rem; border:1px solid transparent; border-radius:.85rem; color:var(--muted-foreground); font-size:.92rem; font-weight:550; transition:background-color 160ms ease,color 160ms ease,border-color 160ms ease; }
-.portfolio-nav-drawer-link:hover,.portfolio-nav-drawer-link:focus-visible { background:color-mix(in oklab,var(--color-secondary) 78%,transparent); color:var(--foreground); outline:none; }
-.portfolio-nav-drawer-link[aria-current="location"] { border-color:color-mix(in oklab,var(--color-primary) 38%,transparent); background:color-mix(in oklab,var(--color-primary) 14%,transparent); color:var(--foreground); }
-.portfolio-nav-drawer-footer { display:flex; flex-direction:column; gap:.35rem; margin-top:auto; padding-top:1rem; border-top:1px solid var(--panel-edge); }
-.portfolio-home section[data-reveal] > .float-panel { padding:clamp(1rem,2.6vw,2.25rem); }
-.portfolio-home .portfolio-cert-card,.portfolio-home .portfolio-skill-card { min-width:0; }
-@keyframes portfolio-nav-fade { from { opacity:0; } to { opacity:1; } }
-@keyframes portfolio-nav-drawer-in { from { opacity:.7; transform:translateX(-1.25rem); } to { opacity:1; transform:translateX(0); } }
-@media (max-width:1100px),(max-height:760px) { .portfolio-nav-inline { display:none !important; } .portfolio-nav-toggle { display:inline-flex; } }
-@media (max-width:639px) { .portfolio-nav-drawer { width:min(20rem,calc(100vw - 2rem)); } .portfolio-nav-toggle { width:2.65rem; padding:0; } }
-@media (prefers-reduced-motion:reduce) { .portfolio-nav-overlay,.portfolio-nav-drawer,.portfolio-nav-toggle,.portfolio-nav-drawer-link { animation:none !important; transition:none !important; } }
-`;
+
 
 function Home() {
   const { user } = useSession();
@@ -248,11 +215,11 @@ function Home() {
   const s = settings.data;
   const heroImage = s?.hero_image_path ? getPublicUrl(MEDIA_BUCKET, s.hero_image_path) : "";
 
-  // Keep the homepage highlights concise, but always show every skill and certification.
+  // Keep every homepage section focused on its five most relevant records.
   const homeExperiences = (experiences.data ?? []).slice(0, 5);
   const homeEducation = (education.data ?? []).slice(0, 5);
-  const homeSkills = skills.data ?? [];
-  const homeCertifications = certs.data ?? [];
+  const homeSkills = (skills.data ?? []).slice(0, 5);
+  const homeCertifications = (certs.data ?? []).slice(0, 5);
   const homeMemories = (memories.data ?? []).slice(0, 5);
   const allProjects = mergeProjects(projects.data ?? [], ghRepos.data, ghUser).slice(0, 5);
   const categories = Array.from(new Set(homeSkills.map((k) => k.category)));
@@ -266,20 +233,6 @@ function Home() {
   // Keep the IIT Patna course as a dedicated ongoing feature until a file is uploaded.
   const iitPatnaCourse = homeCertifications.find(isIITPatnaAICourse);
   const showIITPatnaOngoing = !iitPatnaCourse?.file_path;
-
-  // Group completed credentials by category; the ongoing course is rendered separately.
-  const certGroups = (() => {
-    const map = new Map<string, NonNullable<typeof certs.data>>();
-    for (const c of homeCertifications) {
-      const key = c.category?.trim() || "Other";
-      if (!map.has(key)) map.set(key, []);
-      map.get(key)!.push(c);
-    }
-    return Array.from(map, ([category, items]) => ({
-      category,
-      items: showIITPatnaOngoing ? items.filter((item) => !isIITPatnaAICourse(item)) : items,
-    })).filter((group) => group.items.length > 0);
-  })();
 
   // Inner padding: the Dragon frames already supply their own.
   const pad = dragon ? "p-2 sm:p-3" : "p-4 sm:p-5";
@@ -327,6 +280,7 @@ function Home() {
       if (!focusable?.length) return;
       const first = focusable[0];
       const last = focusable[focusable.length - 1];
+      if (!first || !last) return;
       if (event.shiftKey && document.activeElement === first) {
         event.preventDefault();
         last.focus();
@@ -438,7 +392,6 @@ function Home() {
 
   return (
     <div className="portfolio-home min-h-screen text-foreground">
-      <style>{PORTFOLIO_LAYOUT_STYLES}</style>
       <a href="#main-content" className="portfolio-skip-link">Skip to main content</a>
       <header className="portfolio-site-header sticky top-2 z-50 px-2 sm:px-4 lg:px-6">
         <div className="float-panel mx-auto max-w-6xl overflow-hidden rounded-2xl">
@@ -816,7 +769,7 @@ function Home() {
             <span>{homeCertifications.length} records</span>
           </div>
 
-          {showIITPatnaOngoing ? <IITPatnaCourseFeature course={iitPatnaCourse} /> : null}
+          {showIITPatnaOngoing && iitPatnaCourse ? <IITPatnaCourseFeature course={iitPatnaCourse} /> : null}
 
           {certs.isLoading ? <Skeleton className="mt-5 h-24 w-full rounded-2xl" /> : null}
           {certs.isError ? (
@@ -829,67 +782,10 @@ function Home() {
             <p className="mt-5 text-sm text-muted-foreground">No completed certificates have been added yet. The current IIT Patna programme remains visible above.</p>
           ) : null}
 
-          <div className="credential-groups">
-            {certGroups.map((group, groupIndex) => (
-              <section key={group.category} className="credential-group" data-pattern={groupIndex % 4}>
-                <div className="credential-group-heading">
-                  <span className="credential-group-kicker">Collection {String(groupIndex + 1).padStart(2, "0")}</span>
-                  <h3>{group.category}</h3>
-                  <span>{group.items.length} {group.items.length === 1 ? "record" : "records"}</span>
-                </div>
-                <ol className="credential-timeline">
-                  {group.items.map((c, itemIndex) => {
-                    const fileUrl = c.file_path ? getPublicUrl(CERTIFICATES_BUCKET, c.file_path) : "";
-                    const isPdf = c.file_type === "application/pdf";
-                    const previewUrl = c.preview_path ? getPublicUrl(CERTIFICATES_BUCKET, c.preview_path) : "";
-                    const thumb = previewUrl || (!isPdf ? fileUrl : "");
-                    return (
-                      <li key={c.id} className="credential-entry" data-pattern={itemIndex % 4}>
-                        <CertificateHover
-                          previewUrl={previewUrl}
-                          fileUrl={fileUrl}
-                          isPdf={isPdf}
-                          name={c.name}
-                          issuer={c.issuer}
-                          year={c.year}
-                        >
-                          <article className="credential-card">
-                            {thumb ? (
-                              <img src={thumb} alt="" loading="lazy" decoding="async" className="credential-thumbnail" />
-                            ) : (
-                              <CredentialArtwork />
-                            )}
-                            <div className="credential-details">
-                              <div className="credential-title-row">
-                                <h4>{c.name}</h4>
-                                {c.year ? <span className="credential-year">{c.year}</span> : null}
-                              </div>
-                              {c.issuer ? <p className="credential-issuer">{c.issuer}</p> : null}
-                              <div className="credential-card-footer">
-                                <span>{isPdf ? "PDF credential" : fileUrl ? "Image credential" : "Credential record"}</span>
-                                {fileUrl ? (
-                                  <a href={fileUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-xs font-semibold text-link hover:underline">
-                                    View certificate <ArrowUpRight className="h-3 w-3" />
-                                  </a>
-                                ) : <span className="credential-no-file">Record saved</span>}
-                              </div>
-                            </div>
-                          </article>
-                        </CertificateHover>
-                      </li>
-                    );
-                  })}
-                </ol>
-              </section>
-            ))}
-          </div>
-
-          <div className="mt-7">
-            <ProfileLink href={profileUrl(s?.linkedin_url, "/details/certifications/")} icon={Linkedin}>
-              Licenses &amp; certifications on LinkedIn
-            </ProfileLink>
-            <p className="mt-1 text-xs text-muted-foreground">Rest the pointer on a certificate for a larger preview.</p>
-          </div>
+          <LicenseCertificationList
+            items={homeCertifications.filter((item) => !showIITPatnaOngoing || !isIITPatnaAICourse(item))}
+            label="Latest licenses and certifications"
+          />
         </FloatingSection>
 
         {/* Memories — memorable photos from Supabase Storage (portfolio-media bucket) */}

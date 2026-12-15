@@ -1,8 +1,9 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { ArrowUpRight, Github, GitFork, Star } from "lucide-react";
+import { ArrowUpRight, Github, GitFork, House, Linkedin, Star } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
 import { FloatingCard, FloatingSection } from "@/components/Floating";
 import { ThemeSwitcher } from "@/components/ThemeSwitcher";
 import { fetchSettings, portfolioKeys } from "@/lib/portfolio";
@@ -78,18 +79,29 @@ function GithubPage() {
 
   return (
     <div className="min-h-screen text-foreground">
+      <a href="#main-content" className="portfolio-skip-link">Skip to GitHub content</a>
       <header className="sticky top-0 z-40 border-b border-border bg-background/75 px-4 backdrop-blur-xl sm:px-6">
         <nav aria-label="Social profile navigation" className="mx-auto flex max-w-6xl items-center justify-between gap-3 py-3">
           <Link to="/" className="min-w-0 truncate font-display text-sm font-semibold">Ashwinraj B <span className="hidden text-muted-foreground sm:inline">/ GitHub</span></Link>
-          <div className="flex items-center gap-2">
-            <Button asChild size="sm" variant="ghost"><Link to="/">Portfolio</Link></Button>
-            <Button asChild size="sm" variant="ghost"><Link to="/linkedin">LinkedIn</Link></Button>
+          <div className="flex shrink-0 items-center gap-1 sm:gap-2">
+            <Button asChild size="sm" variant="ghost">
+              <Link to="/" aria-label="Portfolio home" title="Portfolio home" className="gap-1.5">
+                <House className="h-4 w-4" aria-hidden="true" />
+                <span className="hidden min-[420px]:inline">Portfolio</span>
+              </Link>
+            </Button>
+            <Button asChild size="sm" variant="ghost">
+              <Link to="/linkedin" aria-label="LinkedIn profile" title="LinkedIn profile" className="gap-1.5">
+                <Linkedin className="h-4 w-4" aria-hidden="true" />
+                <span className="hidden min-[420px]:inline">LinkedIn</span>
+              </Link>
+            </Button>
             <ThemeSwitcher />
           </div>
         </nav>
       </header>
 
-      <main className="mx-auto max-w-6xl space-y-6 px-4 py-7 pb-14 sm:space-y-8 sm:px-6 lg:py-10">
+      <main id="main-content" tabIndex={-1} className="mx-auto max-w-6xl space-y-6 px-4 py-7 pb-14 outline-none sm:space-y-8 sm:px-6 lg:py-10">
         <section className="float-panel overflow-hidden rounded-3xl">
           <div className="relative flex flex-col items-center gap-6 p-6 sm:flex-row sm:items-center sm:p-9 lg:p-12">
             <div className="absolute inset-0 hero-surface opacity-70" aria-hidden="true" />
@@ -148,7 +160,23 @@ function GithubPage() {
             </p>
           ) : null}
           {repositories.isLoading ? (
-            <p className="text-sm text-muted-foreground" role="status">Loading public repositories…</p>
+            <div className="flex flex-col gap-3" role="status" aria-label="Loading public GitHub repositories">
+              <span className="sr-only">Loading public repositories…</span>
+              {[0, 1, 2].map((item) => (
+                <div key={item} className="w-full rounded-2xl border border-border/70 p-5 sm:p-6" aria-hidden="true">
+                  <div className="flex items-center justify-between gap-3">
+                    <Skeleton className="h-5 w-2/5" />
+                    <Skeleton className="h-5 w-16 rounded-full" />
+                  </div>
+                  <Skeleton className="mt-4 h-4 w-full" />
+                  <Skeleton className="mt-2 h-4 w-4/5" />
+                  <div className="mt-5 flex items-center justify-between gap-3">
+                    <Skeleton className="h-3 w-24" />
+                    <Skeleton className="h-3 w-28" />
+                  </div>
+                </div>
+              ))}
+            </div>
           ) : null}
           {repositories.isError && repositories.data?.length ? (
             <div className="portfolio-data-state mb-4" role="status">

@@ -41,7 +41,7 @@ export function FloatingSection({
     const observer = new IntersectionObserver(
       ([entry]) => {
         // Reveal on entry and fade away again after the section leaves view.
-        setRevealed(entry.isIntersecting);
+        if (entry) setRevealed(entry.isIntersecting);
       },
       // Threshold zero is important for tall sections: any visible portion counts.
       { threshold: 0, rootMargin: "-2% 0px -4% 0px" },

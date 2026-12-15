@@ -1,20 +1,21 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import {
-  ArrowUpRight, Award, BriefcaseBusiness, GraduationCap,
+  ArrowUpRight, BriefcaseBusiness, Github, GraduationCap, House,
   Linkedin, MapPin, Sparkles, Wrench,
 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { FloatingCard, FloatingSection } from "@/components/Floating";
+import { LicenseCertificationList } from "@/components/LicenseCertificationList";
 import { ThemeSwitcher } from "@/components/ThemeSwitcher";
 import {
   fetchCertifications, fetchEducation, fetchExperiences, fetchProjects,
   fetchSettings, fetchSkills, portfolioKeys,
 } from "@/lib/portfolio";
 import { fetchLinkedInPosts } from "@/lib/linkedin-social";
-import { CERTIFICATES_BUCKET, MEDIA_BUCKET, getPublicUrl } from "@/lib/storage";
+import { MEDIA_BUCKET, getPublicUrl } from "@/lib/storage";
 
 export const Route = createFileRoute("/linkedin")({
   head: () => ({
@@ -76,20 +77,31 @@ function LinkedInPage() {
 
   return (
     <div className="min-h-screen text-foreground">
+      <a href="#main-content" className="portfolio-skip-link">Skip to LinkedIn content</a>
       <header className="sticky top-0 z-40 border-b border-border bg-background/85 px-3 backdrop-blur-xl sm:px-6">
         <nav aria-label="Profile navigation" className="mx-auto flex max-w-6xl items-center justify-between gap-2 py-3">
           <Link to="/" className="min-w-0 truncate font-display text-sm font-semibold">
             Ashwinraj B <span className="hidden text-muted-foreground sm:inline">/ LinkedIn profile</span>
           </Link>
           <div className="flex shrink-0 items-center gap-1 sm:gap-2">
-            <Button asChild size="sm" variant="ghost"><Link to="/">Portfolio</Link></Button>
-            <Button asChild size="sm" variant="ghost"><Link to="/github">GitHub</Link></Button>
+            <Button asChild size="sm" variant="ghost">
+              <Link to="/" aria-label="Portfolio home" title="Portfolio home" className="gap-1.5">
+                <House className="h-4 w-4" aria-hidden="true" />
+                <span className="hidden min-[420px]:inline">Portfolio</span>
+              </Link>
+            </Button>
+            <Button asChild size="sm" variant="ghost">
+              <Link to="/github" aria-label="GitHub profile" title="GitHub profile" className="gap-1.5">
+                <Github className="h-4 w-4" aria-hidden="true" />
+                <span className="hidden min-[420px]:inline">GitHub</span>
+              </Link>
+            </Button>
             <ThemeSwitcher />
           </div>
         </nav>
       </header>
 
-      <main className="mx-auto max-w-6xl space-y-6 px-3 py-5 pb-14 sm:space-y-8 sm:px-6 sm:py-8 lg:py-10">
+      <main id="main-content" tabIndex={-1} className="mx-auto max-w-6xl space-y-6 px-3 py-5 pb-14 outline-none sm:space-y-8 sm:px-6 sm:py-8 lg:py-10">
         <section className="float-panel overflow-hidden rounded-3xl">
           <div
             className="relative h-28 overflow-hidden bg-[var(--panel-solid)] bg-cover bg-center sm:h-40 lg:h-48"
@@ -254,34 +266,7 @@ function LinkedInPage() {
 
         <FloatingSection id="linkedin-certifications" index="06" title="Licenses & certifications">
           {latestCertifications.length ? (
-            <div className="flex flex-col gap-3">
-              {latestCertifications.map((item) => (
-                <FloatingCard key={item.id} className="w-full p-5">
-                  <div className="flex min-w-0 gap-4">
-                    {(item.preview_path || (item.file_type?.startsWith("image/") ? item.file_path : "")) ? (
-                      <img
-                        src={getPublicUrl(CERTIFICATES_BUCKET, item.preview_path || item.file_path)}
-                        alt={item.name + " certificate preview"}
-                        loading="lazy"
-                        className="h-16 w-24 shrink-0 rounded-lg border border-border/70 bg-background object-contain p-1"
-                      />
-                    ) : (
-                      <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-secondary"><Award className="h-5 w-5 text-link" /></div>
-                    )}
-                    <div className="min-w-0">
-                      <h3 className="font-semibold">{item.name}</h3>
-                      <p className="mt-1 text-sm text-muted-foreground">{item.issuer}</p>
-                      <p className="mt-2 text-xs font-mono text-muted-foreground">{item.year}</p>
-                      {item.file_path ? (
-                        <a href={getPublicUrl(CERTIFICATES_BUCKET, item.file_path)} target="_blank" rel="noreferrer" className="mt-2 inline-flex items-center gap-1 text-xs font-medium text-link hover:underline">
-                          View certificate <ArrowUpRight className="h-3 w-3" />
-                        </a>
-                      ) : null}
-                    </div>
-                  </div>
-                </FloatingCard>
-              ))}
-            </div>
+            <LicenseCertificationList items={latestCertifications} />
           ) : <p className="text-sm text-muted-foreground">No certifications have been added yet.</p>}
           {profile?.linkedin_url ? <a className="mt-5 inline-flex items-center gap-1 text-sm font-medium text-link hover:underline" href={profile.linkedin_url + "/details/certifications/"} target="_blank" rel="noreferrer">View licenses & certifications on LinkedIn <ArrowUpRight className="h-3.5 w-3.5" /></a> : null}
         </FloatingSection>
