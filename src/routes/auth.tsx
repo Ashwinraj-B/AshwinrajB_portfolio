@@ -9,7 +9,8 @@ import { Label } from "@/components/ui/label";
 import { useSession } from "@/hooks/useAuth";
 
 export const Route = createFileRoute("/auth")({
-  ssr: false,
+  // Keep this page server-rendered so the sign-in form remains visible even
+  // when a browser-side bundle fails before hydration.
   head: () => ({
     meta: [
       { title: "Sign in — Ashwinraj B Portfolio" },
@@ -28,18 +29,18 @@ type Mode = "signin" | "forgot" | "recovery";
 function AuthPage() {
   const navigate = useNavigate();
   const { session } = useSession();
-  // Opened from the reset-password email? (the link comes back to /auth?reset=1)
-  const [mode, setMode] = useState<Mode>(() =>
-    typeof window !== "undefined" && new URLSearchParams(window.location.search).has("reset")
-      ? "recovery"
-      : "signin",
-  );
+  // Use a deterministic initial state for server rendering and hydration.
+  const [mode, setMode] = useState<Mode>("signin");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
 
-  // Supabase also announces recovery sessions; never auto-redirect while choosing a new password.
+  // Detect recovery links after hydration and listen for Supabase recovery sessions.
   useEffect(() => {
+    if (new URLSearchParams(window.location.search).has("reset")) {
+      setMode("recovery");
+    }
+
     const { data } = supabase.auth.onAuthStateChange((event) => {
       if (event === "PASSWORD_RECOVERY") setMode("recovery");
     });
