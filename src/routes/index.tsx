@@ -2,7 +2,7 @@ import "@/styles/portfolio-home.css";
 
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { useEffect, useRef, useState } from "react";
+import { Fragment, lazy, Suspense, useEffect, useRef, useState } from "react";
 import {
   ArrowUpRight,
   ChevronRight,
@@ -30,11 +30,10 @@ import {
   fetchSkills,
   portfolioKeys,
   type Certification,
+  type MemorableImage,
 } from "@/lib/portfolio";
 import { MEDIA_BUCKET, getPublicUrl } from "@/lib/storage";
 import { fetchGithubProfile, fetchGithubRepos, githubUsername, mergeProjects } from "@/lib/github";
-import { ProjectReadmeHover, ReadmeButton } from "@/components/ProjectReadmeHover";
-import { MemoryGallery } from "@/components/MemoryGallery";
 import { LicenseCertificationList } from "@/components/LicenseCertificationList";
 import { CtaLink, FloatingCard, FloatingSection } from "@/components/Floating";
 import { DracoFrame } from "@/components/draco/Draco";
@@ -43,6 +42,22 @@ import { useDragon } from "@/hooks/useDragon";
 import { useTheme } from "@/hooks/useTheme";
 import { ThemeSwitcher } from "@/components/ThemeSwitcher";
 import { cn } from "@/lib/utils";
+
+const LazyProjectReadmeHover = lazy(() =>
+  import("@/components/ProjectReadmeHover").then((module) => ({
+    default: module.ProjectReadmeHover,
+  })),
+);
+const LazyReadmeButton = lazy(() =>
+  import("@/components/ProjectReadmeHover").then((module) => ({
+    default: module.ReadmeButton,
+  })),
+);
+const LazyMemoryGallery = lazy(() =>
+  import("@/components/MemoryGallery").then((module) => ({
+    default: module.MemoryGallery,
+  })),
+);
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -177,6 +192,70 @@ const NAV_LINKS = [
 
 
 
+function useNearViewport<T extends Element>(rootMargin: string) {
+  const ref = useRef<T | null>(null);
+  const [ready, setReady] = useState(false);
+
+  useEffect(() => {
+    const node = ref.current;
+    if (!node) return;
+    if (typeof IntersectionObserver === "undefined") {
+      setReady(true);
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          setReady(true);
+          observer.disconnect();
+        }
+      },
+      { rootMargin, threshold: 0 },
+    );
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [rootMargin]);
+
+  return { ref, ready };
+}
+
+function MemoryGalleryPreview({ images }: { images: MemorableImage[] }) {
+  return (
+    <div className="columns-2 gap-4 sm:columns-3">
+      {images.map((memory) => {
+        const url = getPublicUrl(MEDIA_BUCKET, memory.image_path);
+        if (!url) return null;
+        const label = memory.title || "Memorable photo";
+
+        return (
+          <figure
+            key={memory.id}
+            className="mb-4 break-inside-avoid overflow-hidden rounded-2xl border border-border bg-card/60 shadow-sm"
+          >
+            <a href={url} target="_blank" rel="noreferrer noopener" className="block">
+              <img
+                src={url}
+                alt={label}
+                loading="lazy"
+                decoding="async"
+                className="block w-full object-cover"
+              />
+            </a>
+            {memory.title || memory.caption || memory.taken_on ? (
+              <figcaption className="px-3 pb-3 pt-2 text-xs">
+                {memory.title ? <p className="font-medium">{memory.title}</p> : null}
+                {memory.caption ? <p className="mt-0.5 text-muted-foreground">{memory.caption}</p> : null}
+                {memory.taken_on ? <p className="mt-0.5 font-mono text-muted-foreground">{memory.taken_on}</p> : null}
+              </figcaption>
+            ) : null}
+          </figure>
+        );
+      })}
+    </div>
+  );
+}
+
 function Home() {
   const { user } = useSession();
   const isAdmin = useIsAdmin(user?.id);
@@ -186,6 +265,8 @@ function Home() {
   const [navOpen, setNavOpen] = useState(false);
   const navPanelRef = useRef<HTMLElement | null>(null);
   const navToggleRef = useRef<HTMLButtonElement | null>(null);
+  const projectEnhancements = useNearViewport<HTMLDivElement>("700px 0px");
+  const memoryEnhancements = useNearViewport<HTMLDivElement>("600px 0px");
 
   const settings = useQuery({ queryKey: portfolioKeys.settings, queryFn: fetchSettings, staleTime: 60_000 });
   const experiences = useQuery({ queryKey: portfolioKeys.experiences, queryFn: fetchExperiences, staleTime: 60_000 });
@@ -627,12 +708,12 @@ function Home() {
 
         {/* Projects — curated rows from Supabase merged with live GitHub repositories */}
         <FloatingSection id="projects" index="04" title="Projects">
-          <div className="flex flex-col gap-4">
+          <div ref={projectEnhancements.ref} className="flex flex-col gap-4">
             {allProjects.length === 0 && (projects.isLoading || ghRepos.isLoading) ? (
               <Skeleton className="h-32 w-full rounded-2xl" />
             ) : null}
-            {allProjects.map((p) => (
-              <ProjectReadmeHover key={p.id} repoUrl={p.repo_url} title={p.title}>
+            {allProjects.map((p) => {
+              const card = (
                 <FloatingCard
                   className="overflow-hidden transition-shadow hover:glow-ring"
                 >
@@ -696,7 +777,11 @@ function Home() {
                           Code <ArrowUpRight className="h-3.5 w-3.5" />
                         </a>
                       ) : null}
-                      {p.repo_url ? <ReadmeButton repoUrl={p.repo_url} title={p.title} /> : null}
+                      {projectEnhancements.ready && p.repo_url ? (
+                        <Suspense fallback={null}>
+                          <LazyReadmeButton repoUrl={p.repo_url} title={p.title} />
+                        </Suspense>
+                      ) : null}
                       {p.demo_url ? (
                         <a
                           className="inline-flex items-center gap-1 text-accent hover:underline"
@@ -711,8 +796,20 @@ function Home() {
                     </div>
                   </div>
                 </FloatingCard>
-              </ProjectReadmeHover>
-            ))}
+              );
+
+              if (!projectEnhancements.ready || !p.repo_url) {
+                return <Fragment key={p.id}>{card}</Fragment>;
+              }
+
+              return (
+                <Suspense key={p.id} fallback={card}>
+                  <LazyProjectReadmeHover repoUrl={p.repo_url} title={p.title}>
+                    {card}
+                  </LazyProjectReadmeHover>
+                </Suspense>
+              );
+            })}
           </div>
           <div className="mt-6">
             <ProfileLink href={profileUrl(s?.github_url, "?tab=repositories")} icon={Github}>
@@ -791,8 +888,18 @@ function Home() {
         {/* Memories — memorable photos from Supabase Storage (portfolio-media bucket) */}
         {memories.isLoading || homeMemories.length ? (
           <FloatingSection id="memories" index="07" title="Memories">
-            {memories.isLoading ? <Skeleton className="h-40 w-full rounded-2xl" /> : null}
-            {homeMemories.length ? <MemoryGallery images={homeMemories} /> : null}
+            <div ref={memoryEnhancements.ref}>
+              {memories.isLoading ? <Skeleton className="h-40 w-full rounded-2xl" /> : null}
+              {homeMemories.length ? (
+                memoryEnhancements.ready ? (
+                  <Suspense fallback={<MemoryGalleryPreview images={homeMemories} />}>
+                    <LazyMemoryGallery images={homeMemories} />
+                  </Suspense>
+                ) : (
+                  <MemoryGalleryPreview images={homeMemories} />
+                )
+              ) : null}
+            </div>
           </FloatingSection>
         ) : null}
       </main>

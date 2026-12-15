@@ -6,6 +6,35 @@ import tailwindcss from "@tailwindcss/vite";
 import tsConfigPaths from "vite-tsconfig-paths";
 
 export default defineConfig({
+  build: {
+    rolldownOptions: {
+      output: {
+        codeSplitting: {
+          groups: [
+            {
+              name: "react-vendor",
+              test: new RegExp(String.raw`node_modules[/\\](react|react-dom|scheduler)[/\\]`),
+              priority: 30,
+              minSize: 12_000,
+            },
+            {
+              name: "ui-vendor",
+              test: new RegExp(String.raw`node_modules[/\\](@radix-ui|lucide-react|sonner|vaul)[/\\]`),
+              priority: 20,
+              minSize: 20_000,
+            },
+            {
+              name: "other-vendor",
+              test: new RegExp(String.raw`node_modules[/\\]`),
+              priority: 1,
+              minSize: 25_000,
+              maxSize: 220_000,
+            },
+          ],
+        },
+      },
+    },
+  },
   plugins: [
     tsConfigPaths({ projects: ["./tsconfig.json"] }),
     tailwindcss(),
