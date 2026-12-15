@@ -6,15 +6,15 @@ import { Button } from "@/components/ui/button";
 import { FloatingCard, FloatingSection } from "@/components/Floating";
 import { ThemeSwitcher } from "@/components/ThemeSwitcher";
 import { fetchSettings, portfolioKeys } from "@/lib/portfolio";
-import { fetchGithubProfile, fetchGithubRepos, githubUsername } from "@/lib/github";
-
-function timestamp(value: string | null | undefined): number {
-  const parsed = value ? Date.parse(value) : Number.NaN;
-  return Number.isFinite(parsed) ? parsed : 0;
-}
+import {
+  fetchGithubProfile,
+  fetchGithubRepos,
+  githubTimestamp,
+  githubUsername,
+} from "@/lib/github";
 
 function dateLabel(value: string | null | undefined): string {
-  const parsed = timestamp(value);
+  const parsed = githubTimestamp(value);
   if (!parsed) return "Date unavailable";
   return new Intl.DateTimeFormat("en-IN", {
     day: "numeric",
@@ -47,7 +47,7 @@ function GithubPage() {
     retry: false,
   });
   const repositories = useQuery({
-    queryKey: ["github-repositories", username],
+    queryKey: ["github-repos", username],
     queryFn: () => fetchGithubRepos(username),
     enabled: Boolean(username),
     staleTime: 30 * 60 * 1000,
@@ -55,7 +55,7 @@ function GithubPage() {
   });
   const latestRepos = [...(repositories.data ?? [])]
     .filter((repo) => !repo.fork && !repo.archived)
-    .sort((a, b) => timestamp(b.pushed_at) - timestamp(a.pushed_at))
+    .sort((a, b) => githubTimestamp(b.pushed_at) - githubTimestamp(a.pushed_at))
     .slice(0, 5);
 
   return (
@@ -88,8 +88,28 @@ function GithubPage() {
               <p className="mt-3 text-base text-muted-foreground sm:text-lg">{profile.data?.bio || "Public repositories and selected code projects."}</p>
               <div className="mt-6 flex flex-wrap justify-center gap-2 sm:justify-start">
                 {profileUrl ? (
-                  <Button asChild><a href={profileUrl} target="_blank" rel="noreferrer"><Github className="mr-2 h-4 w-4" />Open GitHub profile <ArrowUpRight className="ml-2 h-3.5 w-3.5" /></a></Button>
-                ) : <p className="text-sm text-muted-foreground">Add your GitHub profile URL in Admin → Profile.</p>}
+                  <Button asChild>
+                    <a href={profileUrl} target="_blank" rel="noreferrer">
+                      <Github className="mr-2 h-4 w-4" />
+                      Open GitHub profile <ArrowUpRight className="ml-2 h-3.5 w-3.5" />
+                    </a>
+                  </Button>
+                ) : settings.isLoading ? (
+                  <p className="text-sm text-muted-foreground" role="status">
+                    Loading profile settings…
+                  </p>
+                ) : settings.isError ? (
+                  <div className="flex flex-wrap items-center justify-center gap-2 sm:justify-start" role="alert">
+                    <p className="text-sm text-muted-foreground">Profile settings could not be loaded.</p>
+                    <Button size="sm" variant="secondary" onClick={() => void settings.refetch()}>
+                      Try again
+                    </Button>
+                  </div>
+                ) : (
+                  <p className="text-sm text-muted-foreground">
+                    Add your GitHub profile URL in Admin → Profile.
+                  </p>
+                )}
                 <Button asChild variant="outline"><Link to="/linkedin">View LinkedIn <ArrowUpRight className="ml-2 h-3.5 w-3.5" /></Link></Button>
               </div>
             </div>
@@ -104,7 +124,25 @@ function GithubPage() {
         </section>
 
         <FloatingSection id="github-projects" index="01" title="Latest five repositories">
-          {repositories.isLoading ? <p className="text-sm text-muted-foreground">Loading public repositories…</p> : null}
+          {repositories.isLoading ? (
+            <p className="text-sm text-muted-foreground" role="status">Loading public repositories…</p>
+          ) : null}
+          {repositories.isError && repositories.data?.length ? (
+            <div className="portfolio-data-state mb-4" role="status">
+              <p>Showing the last loaded repositories. GitHub could not refresh the list.</p>
+              <Button size="sm" variant="secondary" onClick={() => void repositories.refetch()}>
+                Retry refresh
+              </Button>
+            </div>
+          ) : null}
+          {repositories.isError && !repositories.data?.length ? (
+            <div className="portfolio-data-state mb-4" role="alert">
+              <p>GitHub’s public API could not be reached. Your portfolio is still available; try loading the repositories again.</p>
+              <Button size="sm" variant="secondary" onClick={() => void repositories.refetch()}>
+                Try again
+              </Button>
+            </div>
+          ) : null}
           {latestRepos.length ? (
             <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
               {latestRepos.map((repo) => (
@@ -125,7 +163,11 @@ function GithubPage() {
                 </FloatingCard>
               ))}
             </div>
-          ) : !repositories.isLoading ? <p className="text-sm text-muted-foreground">No public repositories were found, or the GitHub public API is temporarily unavailable.</p> : null}
+          ) : !repositories.isLoading && !repositories.isError ? (
+            <p className="text-sm text-muted-foreground">
+              No public repositories were found for this profile yet.
+            </p>
+          ) : null}
           {profileUrl ? <a href={profileUrl + "?tab=repositories"} target="_blank" rel="noreferrer" className="mt-5 inline-flex items-center gap-1 text-sm font-medium text-link hover:underline">All repositories on GitHub <ArrowUpRight className="h-3 w-3" /></a> : null}
         </FloatingSection>
 

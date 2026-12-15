@@ -11,8 +11,14 @@ export type GithubRepo = {
   stargazers_count: number;
   fork: boolean;
   archived: boolean;
-  pushed_at: string;
+  pushed_at: string | null;
 };
+
+/** Invalid or missing GitHub timestamps sort last instead of crashing a page. */
+export function githubTimestamp(value: string | null | undefined): number {
+  const parsed = value ? Date.parse(value) : Number.NaN;
+  return Number.isFinite(parsed) ? parsed : 0;
+}
 
 /** A project card: a curated database row, a live GitHub repository, or both. */
 export type ProjectView = Project & {
@@ -95,7 +101,7 @@ export function mergeProjects(
       demo_url: p.demo_url || (repo.homepage ?? ""),
       stars: repo.stargazers_count,
       language: repo.language ?? undefined,
-      pushedAt: repo.pushed_at,
+      pushedAt: repo.pushed_at ?? undefined,
       fromGithub: true,
     };
   });
@@ -108,7 +114,7 @@ export function mergeProjects(
         r.name.toLowerCase() !== username.toLowerCase() &&
         !used.has(normUrl(r.html_url)),
     )
-    .sort((a, b) => b.pushed_at.localeCompare(a.pushed_at));
+    .sort((a, b) => githubTimestamp(b.pushed_at) - githubTimestamp(a.pushed_at));
 
   fresh.forEach((r, i) => {
     const tech = Array.from(new Set([r.language, ...(r.topics ?? [])].filter(Boolean) as string[]));
@@ -124,7 +130,7 @@ export function mergeProjects(
       image_path: "",
       stars: r.stargazers_count,
       language: r.language ?? undefined,
-      pushedAt: r.pushed_at,
+      pushedAt: r.pushed_at ?? undefined,
       fromGithub: true,
     });
   });
