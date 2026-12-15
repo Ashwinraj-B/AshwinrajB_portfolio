@@ -8,6 +8,21 @@ import { ThemeSwitcher } from "@/components/ThemeSwitcher";
 import { fetchSettings, portfolioKeys } from "@/lib/portfolio";
 import { fetchGithubProfile, fetchGithubRepos, githubUsername } from "@/lib/github";
 
+function timestamp(value: string | null | undefined): number {
+  const parsed = value ? Date.parse(value) : Number.NaN;
+  return Number.isFinite(parsed) ? parsed : 0;
+}
+
+function dateLabel(value: string | null | undefined): string {
+  const parsed = timestamp(value);
+  if (!parsed) return "Date unavailable";
+  return new Intl.DateTimeFormat("en-IN", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+  }).format(new Date(parsed));
+}
+
 export const Route = createFileRoute("/github")({
   head: () => ({
     meta: [
@@ -40,7 +55,7 @@ function GithubPage() {
   });
   const latestRepos = [...(repositories.data ?? [])]
     .filter((repo) => !repo.fork && !repo.archived)
-    .sort((a, b) => b.pushed_at.localeCompare(a.pushed_at))
+    .sort((a, b) => timestamp(b.pushed_at) - timestamp(a.pushed_at))
     .slice(0, 5);
 
   return (
