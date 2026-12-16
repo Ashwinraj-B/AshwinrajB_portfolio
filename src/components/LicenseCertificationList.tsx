@@ -18,7 +18,8 @@ export function LicenseCertificationList({
   return (
     <ul className="flex flex-col gap-3" aria-label={label}>
       {items.map((item) => {
-        const previewPath = item.preview_path || (item.file_type?.startsWith("image/") ? item.file_path : "");
+        const previewPath =
+          item.preview_path || (item.file_type?.startsWith("image/") ? item.file_path : "");
         const previewUrl = previewPath ? getPublicUrl(CERTIFICATES_BUCKET, previewPath) : "";
         const fileUrl = item.file_path ? getPublicUrl(CERTIFICATES_BUCKET, item.file_path) : "";
 
@@ -35,14 +36,21 @@ export function LicenseCertificationList({
                     className="h-16 w-24 shrink-0 rounded-lg border border-border/70 bg-background object-contain p-1"
                   />
                 ) : (
-                  <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-secondary" aria-hidden="true">
+                  <div
+                    className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-secondary"
+                    aria-hidden="true"
+                  >
                     <Award className="h-5 w-5 text-link" />
                   </div>
                 )}
                 <div className="min-w-0 flex-1">
                   <h3 className="break-words font-semibold">{item.name}</h3>
-                  {item.issuer ? <p className="mt-1 break-words text-sm text-muted-foreground">{item.issuer}</p> : null}
-                  {item.year ? <p className="mt-2 text-xs font-mono text-muted-foreground">{item.year}</p> : null}
+                  {item.issuer ? (
+                    <p className="mt-1 break-words text-sm text-muted-foreground">{item.issuer}</p>
+                  ) : null}
+                  {item.year ? (
+                    <p className="mt-2 text-xs font-mono text-muted-foreground">{item.year}</p>
+                  ) : null}
                   {fileUrl ? (
                     <a
                       href={fileUrl}

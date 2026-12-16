@@ -131,10 +131,7 @@ function RowEditor({
     <div className="portfolio-admin-card card-surface space-y-5">
       <div className="portfolio-admin-fields flex flex-col gap-5">
         {fields.map((f) => (
-          <div
-            key={f.key}
-            className="space-y-2"
-          >
+          <div key={f.key} className="space-y-2">
             <Label htmlFor={`${row.id}-${f.key}`}>{f.label}</Label>
             {f.type === "textarea" ? (
               <Textarea
@@ -233,21 +230,38 @@ function CollectionEditor({
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <p className="text-sm font-semibold">Manage records</p>
-          <p className="mt-1 text-xs text-muted-foreground">Changes are reflected on the public portfolio after saving.</p>
+          <p className="mt-1 text-xs text-muted-foreground">
+            Changes are reflected on the public portfolio after saving.
+          </p>
         </div>
-        <Button size="sm" variant="secondary" onClick={() => create.mutate(blank)} disabled={create.isPending}>
+        <Button
+          size="sm"
+          variant="secondary"
+          onClick={() => create.mutate(blank)}
+          disabled={create.isPending}
+        >
           <Plus className="h-4 w-4" /> {create.isPending ? "Adding…" : "Add new"}
         </Button>
       </div>
-      {query.isLoading ? <p className="rounded-2xl border border-border/70 p-5 text-sm text-muted-foreground">Loading records…</p> : null}
+      {query.isLoading ? (
+        <p className="rounded-2xl border border-border/70 p-5 text-sm text-muted-foreground">
+          Loading records…
+        </p>
+      ) : null}
       {query.isError ? (
         <div className="portfolio-admin-state" role="alert">
-          <p>{query.error instanceof Error ? query.error.message : "Records could not be loaded."}</p>
-          <Button size="sm" variant="secondary" onClick={() => void query.refetch()}>Retry</Button>
+          <p>
+            {query.error instanceof Error ? query.error.message : "Records could not be loaded."}
+          </p>
+          <Button size="sm" variant="secondary" onClick={() => void query.refetch()}>
+            Retry
+          </Button>
         </div>
       ) : null}
       {!query.isLoading && !query.isError && !query.data?.length ? (
-        <p className="rounded-2xl border border-dashed border-border p-6 text-sm text-muted-foreground">No records yet. Add the first one to publish it on your portfolio.</p>
+        <p className="rounded-2xl border border-dashed border-border p-6 text-sm text-muted-foreground">
+          No records yet. Add the first one to publish it on your portfolio.
+        </p>
       ) : null}
       {query.data?.map((row) => (
         <RowEditor
@@ -272,52 +286,131 @@ function SettingsEditor() {
       const rawLinkedInUrl = String(row["linkedin_url"] ?? "").trim();
       const linkedinUrl = normalizeLinkedInProfileUrl(rawLinkedInUrl);
       if (rawLinkedInUrl && !linkedinUrl) {
-        throw new Error("Enter a public LinkedIn member profile URL, such as https://www.linkedin.com/in/your-profile/.");
+        throw new Error(
+          "Enter a public LinkedIn member profile URL, such as https://www.linkedin.com/in/your-profile/.",
+        );
       }
       const patch = {
-        tagline: String(row["tagline"] ?? ""), email: String(row["email"] ?? ""),
-        linkedin_url: linkedinUrl, github_url: String(row["github_url"] ?? ""),
-        resume_url: String(row["resume_url"] ?? ""), avatar_path: String(row["avatar_path"] ?? ""),
-        about_image_path: String(row["about_image_path"] ?? ""), hero_image_path: String(row["hero_image_path"] ?? ""),
+        tagline: String(row["tagline"] ?? ""),
+        email: String(row["email"] ?? ""),
+        linkedin_url: linkedinUrl,
+        github_url: String(row["github_url"] ?? ""),
+        resume_url: String(row["resume_url"] ?? ""),
+        avatar_path: String(row["avatar_path"] ?? ""),
+        about_image_path: String(row["about_image_path"] ?? ""),
+        hero_image_path: String(row["hero_image_path"] ?? ""),
       };
       const { error } = await supabase.from("site_settings").update(patch).eq("id", true);
       if (error) throw error;
     },
-    onSuccess: () => { toast.success("Contact and portfolio settings saved"); qc.invalidateQueries({ queryKey: portfolioKeys.settings }); },
+    onSuccess: () => {
+      toast.success("Contact and portfolio settings saved");
+      qc.invalidateQueries({ queryKey: portfolioKeys.settings });
+    },
     onError: (e: Error) => toast.error(e.message),
   });
   if (!current) return <p className="text-sm text-muted-foreground">Loading profile settings…</p>;
-  const fields: { key: "tagline" | "email" | "linkedin_url" | "github_url" | "resume_url"; label: string; type?: "textarea" }[] = [
+  const fields: {
+    key: "tagline" | "email" | "linkedin_url" | "github_url" | "resume_url";
+    label: string;
+    type?: "textarea";
+  }[] = [
     { key: "tagline", label: "Portfolio tagline", type: "textarea" },
     { key: "email", label: "Contact email" },
     { key: "linkedin_url", label: "LinkedIn profile URL" },
     { key: "github_url", label: "GitHub profile URL" },
     { key: "resume_url", label: "Résumé URL" },
   ];
-  const synced = typeof current["linkedin_imported_at"] === "string" ? new Date(current["linkedin_imported_at"]) : null;
+  const synced =
+    typeof current["linkedin_imported_at"] === "string"
+      ? new Date(current["linkedin_imported_at"])
+      : null;
   return (
     <div className="space-y-5">
-      <section className="portfolio-admin-card card-surface space-y-4" aria-labelledby="linkedin-source-profile">
+      <section
+        className="portfolio-admin-card card-surface space-y-4"
+        aria-labelledby="linkedin-source-profile"
+      >
         <div className="flex flex-wrap items-start justify-between gap-3">
-          <div><h3 id="linkedin-source-profile" className="font-semibold">Profile details from LinkedIn</h3><p className="mt-1 text-sm text-muted-foreground">Name, headline, location and About are read-only here. Update them on LinkedIn, then import your latest LinkedIn data export.</p></div>
-          <span className="rounded-full border border-border bg-secondary/60 px-3 py-1 text-xs font-medium">Read-only</span>
+          <div>
+            <h3 id="linkedin-source-profile" className="font-semibold">
+              Profile details from LinkedIn
+            </h3>
+            <p className="mt-1 text-sm text-muted-foreground">
+              Name, headline, location and About are read-only here. Update them on LinkedIn, then
+              import your latest LinkedIn data export.
+            </p>
+          </div>
+          <span className="rounded-full border border-border bg-secondary/60 px-3 py-1 text-xs font-medium">
+            Read-only
+          </span>
         </div>
         <div className="portfolio-admin-fields flex flex-col gap-4">
-          <div><p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Full name</p><p className="mt-1 break-words font-medium">{String(current["full_name"] || "Not imported yet")}</p></div>
-          <div><p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Location</p><p className="mt-1 break-words font-medium">{String(current["location"] || "Not provided")}</p></div>
-          <div className=""><p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Headline</p><p className="mt-1 whitespace-pre-wrap text-sm leading-relaxed">{String(current["headline"] || "Not imported yet")}</p></div>
-          <div className=""><p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">About</p><p className="mt-1 whitespace-pre-wrap text-sm leading-relaxed text-muted-foreground">{String(current["about"] || "Not imported yet")}</p></div>
+          <div>
+            <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+              Full name
+            </p>
+            <p className="mt-1 break-words font-medium">
+              {String(current["full_name"] || "Not imported yet")}
+            </p>
+          </div>
+          <div>
+            <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+              Location
+            </p>
+            <p className="mt-1 break-words font-medium">
+              {String(current["location"] || "Not provided")}
+            </p>
+          </div>
+          <div className="">
+            <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+              Headline
+            </p>
+            <p className="mt-1 whitespace-pre-wrap text-sm leading-relaxed">
+              {String(current["headline"] || "Not imported yet")}
+            </p>
+          </div>
+          <div className="">
+            <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+              About
+            </p>
+            <p className="mt-1 whitespace-pre-wrap text-sm leading-relaxed text-muted-foreground">
+              {String(current["about"] || "Not imported yet")}
+            </p>
+          </div>
         </div>
-        <div className="border-t border-border/70 pt-3 text-xs text-muted-foreground">Last LinkedIn import: {synced && !Number.isNaN(synced.getTime()) ? synced.toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" }) : "Never"}</div>
+        <div className="border-t border-border/70 pt-3 text-xs text-muted-foreground">
+          Last LinkedIn import:{" "}
+          {synced && !Number.isNaN(synced.getTime())
+            ? synced.toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" })
+            : "Never"}
+        </div>
       </section>
       <section className="portfolio-admin-card card-surface space-y-4">
-        <div><h3 className="font-semibold">Contact and portfolio settings</h3><p className="mt-1 text-sm text-muted-foreground">Manage only contact links, tagline, résumé and profile imagery here.</p></div>
+        <div>
+          <h3 className="font-semibold">Contact and portfolio settings</h3>
+          <p className="mt-1 text-sm text-muted-foreground">
+            Manage only contact links, tagline, résumé and profile imagery here.
+          </p>
+        </div>
         <div className="portfolio-admin-fields flex flex-col gap-4">
           {fields.map((field) => (
             <div key={field.key} className="space-y-2">
               <Label htmlFor={field.key}>{field.label}</Label>
-              {field.type === "textarea" ? <Textarea id={field.key} rows={3} value={String(current[field.key] ?? "")} onChange={(event) => setDraft({ ...current, [field.key]: event.target.value })} />
-                : <Input id={field.key} value={String(current[field.key] ?? "")} onChange={(event) => setDraft({ ...current, [field.key]: event.target.value })} />}
+              {field.type === "textarea" ? (
+                <Textarea
+                  id={field.key}
+                  rows={3}
+                  value={String(current[field.key] ?? "")}
+                  onChange={(event) => setDraft({ ...current, [field.key]: event.target.value })}
+                />
+              ) : (
+                <Input
+                  id={field.key}
+                  value={String(current[field.key] ?? "")}
+                  onChange={(event) => setDraft({ ...current, [field.key]: event.target.value })}
+                />
+              )}
             </div>
           ))}
         </div>
@@ -338,11 +431,30 @@ function SettingsEditor() {
           )
         ) : null}
         <div className="portfolio-admin-upload-stream flex flex-col gap-5">
-          {([["avatar_path","Profile photo"],["about_image_path","About portrait"],["hero_image_path","Hero background photo"]] as const).map(([key,label]) => (
-            <div key={key} className="space-y-2"><Label>{label}</Label><UploadField bucket={MEDIA_BUCKET} folder="profile" value={String(current[key] ?? "")} onChange={(path) => setDraft({ ...current,[key]:path })} kind="image" /></div>
+          {(
+            [
+              ["avatar_path", "Profile photo"],
+              ["about_image_path", "About portrait"],
+              ["hero_image_path", "Hero background photo"],
+            ] as const
+          ).map(([key, label]) => (
+            <div key={key} className="space-y-2">
+              <Label>{label}</Label>
+              <UploadField
+                bucket={MEDIA_BUCKET}
+                folder="profile"
+                value={String(current[key] ?? "")}
+                onChange={(path) => setDraft({ ...current, [key]: path })}
+                kind="image"
+              />
+            </div>
           ))}
         </div>
-        <div className="flex justify-end"><Button onClick={() => save.mutate(current)} disabled={save.isPending}><Save className="h-4 w-4" /> {save.isPending ? "Saving…" : "Save settings"}</Button></div>
+        <div className="flex justify-end">
+          <Button onClick={() => save.mutate(current)} disabled={save.isPending}>
+            <Save className="h-4 w-4" /> {save.isPending ? "Saving…" : "Save settings"}
+          </Button>
+        </div>
       </section>
     </div>
   );
@@ -424,7 +536,9 @@ function Admin() {
 
   return (
     <div className="portfolio-admin-shell min-h-screen bg-background">
-      <a href="#main-content" className="portfolio-skip-link">Skip to admin content</a>
+      <a href="#main-content" className="portfolio-skip-link">
+        Skip to admin content
+      </a>
       <header className="portfolio-admin-header sticky top-0 z-40 border-b border-border">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-4 sm:px-6">
           <div>
@@ -443,7 +557,11 @@ function Admin() {
         </div>
       </header>
 
-      <main id="main-content" tabIndex={-1} className="portfolio-admin-main mx-auto max-w-6xl px-3 py-5 outline-none sm:px-6 sm:py-8 lg:py-10">
+      <main
+        id="main-content"
+        tabIndex={-1}
+        className="portfolio-admin-main mx-auto max-w-6xl px-3 py-5 outline-none sm:px-6 sm:py-8 lg:py-10"
+      >
         {isAdmin === null ? (
           <p className="text-sm text-muted-foreground">Checking access…</p>
         ) : !isAdmin ? (
@@ -462,7 +580,10 @@ function Admin() {
             <section className="portfolio-admin-intro">
               <span className="portfolio-admin-eyebrow">Portfolio control studio</span>
               <h2>Content management</h2>
-              <p>Maintain your public profile, projects, certificates and social-profile imports from one workspace.</p>
+              <p>
+                Maintain your public profile, projects, certificates and social-profile imports from
+                one workspace.
+              </p>
             </section>
             <TabsList className="admin-tabs-list portfolio-admin-tabs mb-6 flex w-full flex-nowrap justify-start gap-1 overflow-x-auto">
               <TabsTrigger value="profile">Profile</TabsTrigger>
@@ -474,7 +595,11 @@ function Admin() {
               <TabsTrigger value="memories">Memories</TabsTrigger>
               <TabsTrigger value="linkedin">LinkedIn sync</TabsTrigger>
             </TabsList>
-            <p className="portfolio-admin-guidance">The homepage shows up to five highlights per section. All saved records remain available here for editing, and the LinkedIn page retains its full professional profile sections.</p>
+            <p className="portfolio-admin-guidance">
+              The homepage shows up to five highlights per section. All saved records remain
+              available here for editing, and the LinkedIn page retains its full professional
+              profile sections.
+            </p>
 
             <TabsContent value="profile">
               <SettingsEditor />
@@ -556,8 +681,8 @@ function Admin() {
                 <div>
                   <h3 className="font-semibold">Public activity posts</h3>
                   <p className="mt-1 text-sm text-muted-foreground">
-                    Edit post text and links or switch individual imported posts on and off.
-                    Only posts marked Public / Anyone and enabled below are visible to visitors.
+                    Edit post text and links or switch individual imported posts on and off. Only
+                    posts marked Public / Anyone and enabled below are visible to visitors.
                   </p>
                 </div>
                 <CollectionEditor
@@ -582,10 +707,6 @@ function Admin() {
                   ]}
                 />
               </section>
-
-
-
-
             </TabsContent>
 
             <TabsContent value="projects">
@@ -628,10 +749,17 @@ function Admin() {
             </TabsContent>
 
             <TabsContent value="certs">
-              <section className="portfolio-admin-course-note" aria-label="IIT Patna AI and Data Science course status">
+              <section
+                className="portfolio-admin-course-note"
+                aria-label="IIT Patna AI and Data Science course status"
+              >
                 <span className="portfolio-admin-eyebrow">Public course feature</span>
                 <h3>AI &amp; Data Science — IIT Patna</h3>
-                <p>While the course is in progress, leave its certificate file empty. The public Certifications section will show the illustrated Ongoing card automatically. Add the issued PDF or image here when it becomes available.</p>
+                <p>
+                  While the course is in progress, leave its certificate file empty. The public
+                  Certifications section will show the illustrated Ongoing card automatically. Add
+                  the issued PDF or image here when it becomes available.
+                </p>
               </section>
               <BundledFilesUploader />
               <CollectionEditor

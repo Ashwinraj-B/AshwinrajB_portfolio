@@ -18,7 +18,7 @@ export function useSession() {
     return () => sub.subscription.unsubscribe();
   }, []);
 
-  return { session, user: session?.user ?? null as User | null, loading };
+  return { session, user: session?.user ?? (null as User | null), loading };
 }
 
 export function useIsAdmin(userId: string | undefined) {

@@ -82,20 +82,53 @@ export const Route = createFileRoute("/")({
       { property: "og:image:alt", content: "Ashwinraj B portfolio" },
       { name: "twitter:card", content: "summary_large_image" },
       { name: "twitter:title", content: "Ashwinraj B — AI & Data Science Engineer Portfolio" },
-      { name: "twitter:description", content: "AI/ML projects, internships, skills and certifications — a live portfolio built by Ashwinraj B." },
+      {
+        name: "twitter:description",
+        content:
+          "AI/ML projects, internships, skills and certifications — a live portfolio built by Ashwinraj B.",
+      },
       { name: "twitter:image", content: "https://ashwinraj-b.vercel.app/images/hero-bg.jpg" },
     ],
     links: [{ rel: "canonical", href: "https://ashwinraj-b.vercel.app/" }],
   }),
-  loader: ({ context }) => Promise.all([
-    context.queryClient.ensureQueryData({ queryKey: portfolioKeys.settings, queryFn: fetchSettings, staleTime: 60_000 }),
-    context.queryClient.ensureQueryData({ queryKey: portfolioKeys.experiences, queryFn: fetchExperiences, staleTime: 60_000 }),
-    context.queryClient.ensureQueryData({ queryKey: portfolioKeys.projects, queryFn: fetchProjects, staleTime: 60_000 }),
-    context.queryClient.ensureQueryData({ queryKey: portfolioKeys.skills, queryFn: fetchSkills, staleTime: 60_000 }),
-    context.queryClient.ensureQueryData({ queryKey: portfolioKeys.education, queryFn: fetchEducation, staleTime: 60_000 }),
-    context.queryClient.ensureQueryData({ queryKey: portfolioKeys.certifications, queryFn: fetchCertifications, staleTime: 60_000 }),
-    context.queryClient.ensureQueryData({ queryKey: portfolioKeys.memories, queryFn: fetchMemorableImages, staleTime: 60_000 }),
-  ]),
+  loader: ({ context }) =>
+    Promise.all([
+      context.queryClient.ensureQueryData({
+        queryKey: portfolioKeys.settings,
+        queryFn: fetchSettings,
+        staleTime: 60_000,
+      }),
+      context.queryClient.ensureQueryData({
+        queryKey: portfolioKeys.experiences,
+        queryFn: fetchExperiences,
+        staleTime: 60_000,
+      }),
+      context.queryClient.ensureQueryData({
+        queryKey: portfolioKeys.projects,
+        queryFn: fetchProjects,
+        staleTime: 60_000,
+      }),
+      context.queryClient.ensureQueryData({
+        queryKey: portfolioKeys.skills,
+        queryFn: fetchSkills,
+        staleTime: 60_000,
+      }),
+      context.queryClient.ensureQueryData({
+        queryKey: portfolioKeys.education,
+        queryFn: fetchEducation,
+        staleTime: 60_000,
+      }),
+      context.queryClient.ensureQueryData({
+        queryKey: portfolioKeys.certifications,
+        queryFn: fetchCertifications,
+        staleTime: 60_000,
+      }),
+      context.queryClient.ensureQueryData({
+        queryKey: portfolioKeys.memories,
+        queryFn: fetchMemorableImages,
+        staleTime: 60_000,
+      }),
+    ]),
   component: Home,
 });
 
@@ -142,31 +175,93 @@ function IITPatnaCourseFeature({ course }: CourseFeatureProps) {
     <article className="iit-course-feature">
       <div className="iit-course-art" aria-hidden="true">
         <svg viewBox="0 0 300 230" fill="none">
-          <circle cx="148" cy="112" r="72" stroke="var(--course-art-line)" strokeWidth="1.2" strokeDasharray="4 7" />
-          <ellipse cx="148" cy="112" rx="111" ry="43" transform="rotate(-27 148 112)" stroke="var(--course-art-line)" strokeWidth="1.5" />
-          <ellipse cx="148" cy="112" rx="111" ry="43" transform="rotate(47 148 112)" stroke="var(--course-art-line)" strokeWidth="1.2" />
-          <path d="M91 146L148 63L205 146H91Z" fill="var(--course-art-fill)" stroke="var(--course-art-accent)" strokeWidth="1.6" />
-          <path d="M118 129L148 85L178 129H118Z" fill="var(--course-art-accent)" fillOpacity=".22" stroke="var(--course-art-accent)" />
-          <circle cx="148" cy="111" r="15" fill="var(--panel-solid)" stroke="var(--course-art-accent)" strokeWidth="1.5" />
-          <path d="M141 111H155M148 104V118" stroke="var(--course-art-accent)" strokeWidth="2" strokeLinecap="round" />
+          <circle
+            cx="148"
+            cy="112"
+            r="72"
+            stroke="var(--course-art-line)"
+            strokeWidth="1.2"
+            strokeDasharray="4 7"
+          />
+          <ellipse
+            cx="148"
+            cy="112"
+            rx="111"
+            ry="43"
+            transform="rotate(-27 148 112)"
+            stroke="var(--course-art-line)"
+            strokeWidth="1.5"
+          />
+          <ellipse
+            cx="148"
+            cy="112"
+            rx="111"
+            ry="43"
+            transform="rotate(47 148 112)"
+            stroke="var(--course-art-line)"
+            strokeWidth="1.2"
+          />
+          <path
+            d="M91 146L148 63L205 146H91Z"
+            fill="var(--course-art-fill)"
+            stroke="var(--course-art-accent)"
+            strokeWidth="1.6"
+          />
+          <path
+            d="M118 129L148 85L178 129H118Z"
+            fill="var(--course-art-accent)"
+            fillOpacity=".22"
+            stroke="var(--course-art-accent)"
+          />
+          <circle
+            cx="148"
+            cy="111"
+            r="15"
+            fill="var(--panel-solid)"
+            stroke="var(--course-art-accent)"
+            strokeWidth="1.5"
+          />
+          <path
+            d="M141 111H155M148 104V118"
+            stroke="var(--course-art-accent)"
+            strokeWidth="2"
+            strokeLinecap="round"
+          />
           <circle cx="46" cy="65" r="6" fill="var(--course-art-accent)" />
           <circle cx="249" cy="60" r="4" fill="var(--course-art-accent)" opacity=".8" />
           <circle cx="229" cy="175" r="7" fill="var(--course-art-accent)" opacity=".55" />
-          <path d="M31 169C59 147 73 180 99 161M198 34C219 17 235 25 258 16" stroke="var(--course-art-line)" strokeWidth="2" strokeLinecap="round" />
-          <path d="M40 36L43 43L50 46L43 49L40 56L37 49L30 46L37 43L40 36Z" fill="var(--course-art-accent)" />
-          <path d="M260 123L263 130L270 133L263 136L260 143L257 136L250 133L257 130L260 123Z" fill="var(--course-art-accent)" opacity=".7" />
+          <path
+            d="M31 169C59 147 73 180 99 161M198 34C219 17 235 25 258 16"
+            stroke="var(--course-art-line)"
+            strokeWidth="2"
+            strokeLinecap="round"
+          />
+          <path
+            d="M40 36L43 43L50 46L43 49L40 56L37 49L30 46L37 43L40 36Z"
+            fill="var(--course-art-accent)"
+          />
+          <path
+            d="M260 123L263 130L270 133L263 136L260 143L257 136L250 133L257 130L260 123Z"
+            fill="var(--course-art-accent)"
+            opacity=".7"
+          />
         </svg>
-        <span className="iit-course-art-label">AI <i>/</i> DS</span>
+        <span className="iit-course-art-label">
+          AI <i>/</i> DS
+        </span>
       </div>
       <div className="iit-course-copy">
         <div className="iit-course-meta">
           <span className="iit-course-kicker">Current learning journey</span>
-          <span className="iit-course-status"><span aria-hidden="true" /> Ongoing</span>
+          <span className="iit-course-status">
+            <span aria-hidden="true" /> Ongoing
+          </span>
         </div>
         <h3>{name}</h3>
         <p className="iit-course-issuer">{issuer}</p>
         <p className="iit-course-description">
-          This programme is currently in progress. The illustrated course record stays here until the issued credential is added.
+          This programme is currently in progress. The illustrated course record stays here until
+          the issued credential is added.
         </p>
         <div className="iit-course-progress" role="img" aria-label="Course status: ongoing">
           <span />
@@ -191,8 +286,6 @@ const NAV_LINKS = [
   { href: "#certifications", label: "Certificates" },
   { href: "#memories", label: "Memories" },
 ];
-
-
 
 function useNearViewport<T extends Element>(rootMargin: string) {
   const ref = useRef<T | null>(null);
@@ -247,8 +340,12 @@ function MemoryGalleryPreview({ images }: { images: MemorableImage[] }) {
             {memory.title || memory.caption || memory.taken_on ? (
               <figcaption className="px-3 pb-3 pt-2 text-xs">
                 {memory.title ? <p className="font-medium">{memory.title}</p> : null}
-                {memory.caption ? <p className="mt-0.5 text-muted-foreground">{memory.caption}</p> : null}
-                {memory.taken_on ? <p className="mt-0.5 font-mono text-muted-foreground">{memory.taken_on}</p> : null}
+                {memory.caption ? (
+                  <p className="mt-0.5 text-muted-foreground">{memory.caption}</p>
+                ) : null}
+                {memory.taken_on ? (
+                  <p className="mt-0.5 font-mono text-muted-foreground">{memory.taken_on}</p>
+                ) : null}
               </figcaption>
             ) : null}
           </figure>
@@ -270,13 +367,41 @@ function Home() {
   const projectEnhancements = useNearViewport<HTMLDivElement>("700px 0px");
   const memoryEnhancements = useNearViewport<HTMLDivElement>("600px 0px");
 
-  const settings = useQuery({ queryKey: portfolioKeys.settings, queryFn: fetchSettings, staleTime: 60_000 });
-  const experiences = useQuery({ queryKey: portfolioKeys.experiences, queryFn: fetchExperiences, staleTime: 60_000 });
-  const projects = useQuery({ queryKey: portfolioKeys.projects, queryFn: fetchProjects, staleTime: 60_000 });
-  const skills = useQuery({ queryKey: portfolioKeys.skills, queryFn: fetchSkills, staleTime: 60_000 });
-  const education = useQuery({ queryKey: portfolioKeys.education, queryFn: fetchEducation, staleTime: 60_000 });
-  const certs = useQuery({ queryKey: portfolioKeys.certifications, queryFn: fetchCertifications, staleTime: 60_000 });
-  const memories = useQuery({ queryKey: portfolioKeys.memories, queryFn: fetchMemorableImages, staleTime: 60_000 });
+  const settings = useQuery({
+    queryKey: portfolioKeys.settings,
+    queryFn: fetchSettings,
+    staleTime: 60_000,
+  });
+  const experiences = useQuery({
+    queryKey: portfolioKeys.experiences,
+    queryFn: fetchExperiences,
+    staleTime: 60_000,
+  });
+  const projects = useQuery({
+    queryKey: portfolioKeys.projects,
+    queryFn: fetchProjects,
+    staleTime: 60_000,
+  });
+  const skills = useQuery({
+    queryKey: portfolioKeys.skills,
+    queryFn: fetchSkills,
+    staleTime: 60_000,
+  });
+  const education = useQuery({
+    queryKey: portfolioKeys.education,
+    queryFn: fetchEducation,
+    staleTime: 60_000,
+  });
+  const certs = useQuery({
+    queryKey: portfolioKeys.certifications,
+    queryFn: fetchCertifications,
+    staleTime: 60_000,
+  });
+  const memories = useQuery({
+    queryKey: portfolioKeys.memories,
+    queryFn: fetchMemorableImages,
+    staleTime: 60_000,
+  });
 
   // Live from GitHub in the visitor's browser: new repositories appear without any redeploy.
   const ghUser = githubUsername(settings.data?.github_url);
@@ -326,7 +451,8 @@ function Home() {
     if (href === "#about") return Boolean(aboutText);
     if (href === "#work") return experiences.isLoading || homeExperiences.length > 0;
     if (href === "#education") return education.isLoading || homeEducation.length > 0;
-    if (href === "#projects") return projects.isLoading || ghRepos.isLoading || allProjects.length > 0;
+    if (href === "#projects")
+      return projects.isLoading || ghRepos.isLoading || allProjects.length > 0;
     if (href === "#skills") return skills.isLoading || homeSkills.length > 0;
     if (href === "#certifications") return true;
     if (href === "#memories") return memories.isLoading || homeMemories.length > 0;
@@ -335,12 +461,20 @@ function Home() {
   const navSignature = activeNavLinks.map((item) => item.href).join("|");
   useEffect(() => {
     if (typeof IntersectionObserver === "undefined") return;
-    const targets = activeNavLinks.map((item) => document.getElementById(item.href.slice(1))).filter((node): node is HTMLElement => Boolean(node));
+    const targets = navSignature
+      .split("|")
+      .map((href) => document.getElementById(href.slice(1)))
+      .filter((node): node is HTMLElement => Boolean(node));
     if (!targets.length) return;
-    const observer = new IntersectionObserver((entries) => {
-      const visible = entries.filter((entry) => entry.isIntersecting).sort((a,b) => a.boundingClientRect.top-b.boundingClientRect.top);
-      if (visible[0]) setActiveSection(visible[0].target.id);
-    }, { rootMargin: "-18% 0px -68% 0px", threshold: [0,0.12,0.35,0.6] });
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries
+          .filter((entry) => entry.isIntersecting)
+          .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
+        if (visible[0]) setActiveSection(visible[0].target.id);
+      },
+      { rootMargin: "-18% 0px -68% 0px", threshold: [0, 0.12, 0.35, 0.6] },
+    );
     targets.forEach((target) => observer.observe(target));
     return () => observer.disconnect();
   }, [navSignature]);
@@ -350,7 +484,8 @@ function Home() {
     if (!navOpen) return;
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
-    navPanelRef.current?.querySelector<HTMLElement>('a[href], button:not([disabled])')?.focus();
+    const toggle = navToggleRef.current;
+    navPanelRef.current?.querySelector<HTMLElement>("a[href], button:not([disabled])")?.focus();
 
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
@@ -359,7 +494,7 @@ function Home() {
       }
       if (event.key !== "Tab") return;
       const focusable = navPanelRef.current?.querySelectorAll<HTMLElement>(
-        'a[href], button:not([disabled])',
+        "a[href], button:not([disabled])",
       );
       if (!focusable?.length) return;
       const first = focusable[0];
@@ -377,7 +512,7 @@ function Home() {
     return () => {
       document.body.style.overflow = previousOverflow;
       window.removeEventListener("keydown", handleKeyDown);
-      navToggleRef.current?.focus();
+      toggle?.focus();
     };
   }, [navOpen]);
 
@@ -437,8 +572,12 @@ function Home() {
                 </h1>
               </div>
             </div>
-            <p className="mt-4 max-w-2xl text-base leading-relaxed text-foreground/90 sm:mt-5 sm:text-lg">{s?.headline}</p>
-            <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted-foreground">{s?.tagline}</p>
+            <p className="mt-4 max-w-2xl text-base leading-relaxed text-foreground/90 sm:mt-5 sm:text-lg">
+              {s?.headline}
+            </p>
+            <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted-foreground">
+              {s?.tagline}
+            </p>
 
             <div className="mt-6 flex flex-wrap items-center gap-2.5 sm:mt-8 sm:gap-3">
               {s?.email ? (
@@ -482,14 +621,26 @@ function Home() {
         linkedinUrl={linkedinUrl}
         githubUrl={s?.github_url}
       />
-      <a href="#main-content" className="portfolio-skip-link">Skip to main content</a>
+      <a href="#main-content" className="portfolio-skip-link">
+        Skip to main content
+      </a>
       <header className="portfolio-site-header sticky top-2 z-50 px-2 sm:px-4 lg:px-6">
         <div className="float-panel mx-auto max-w-6xl overflow-hidden rounded-2xl">
           <div className="flex min-w-0 items-center justify-between gap-3 px-3 py-2.5 sm:px-5">
-            <a href="#top" className="flex min-w-0 items-center gap-2.5 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
-              <img src="/favicon.svg" alt="" aria-hidden="true" className="h-8 w-8 shrink-0 rounded-full" />
+            <a
+              href="#top"
+              className="flex min-w-0 items-center gap-2.5 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            >
+              <img
+                src="/favicon.svg"
+                alt=""
+                aria-hidden="true"
+                className="h-8 w-8 shrink-0 rounded-full"
+              />
               <span className="hidden min-w-0 sm:block">
-                <span className="block truncate font-display text-sm font-semibold">{s?.full_name || "Portfolio"}</span>
+                <span className="block truncate font-display text-sm font-semibold">
+                  {s?.full_name || "Portfolio"}
+                </span>
                 <span className="text-[11px] text-muted-foreground">Personal portfolio</span>
               </span>
             </a>
@@ -505,19 +656,46 @@ function Home() {
               <Menu className="h-4 w-4" />
               <span className="hidden sm:inline">Sections</span>
             </button>
-            <nav className="portfolio-nav-inline flex min-w-0 flex-1 items-center gap-1 overflow-x-auto" aria-label="Section navigation">
+            <nav
+              className="portfolio-nav-inline flex min-w-0 flex-1 items-center gap-1 overflow-x-auto"
+              aria-label="Section navigation"
+            >
               {activeNavLinks.map((item) => (
-                <a key={item.href} href={item.href}
+                <a
+                  key={item.href}
+                  href={item.href}
                   aria-current={activeSection === item.href.slice(1) ? "location" : undefined}
-                  className="portfolio-nav-link shrink-0 rounded-xl px-2.5 py-2 text-xs sm:px-3 sm:text-sm">
+                  className="portfolio-nav-link shrink-0 rounded-xl px-2.5 py-2 text-xs sm:px-3 sm:text-sm"
+                >
                   {item.label}
                 </a>
               ))}
             </nav>
             <div className="flex shrink-0 items-center gap-1">
-              <Link to="/linkedin" aria-label="LinkedIn profile" className="rounded-xl p-2 text-muted-foreground hover:bg-secondary hover:text-foreground"><Linkedin className="h-4 w-4" /></Link>
-              <Link to="/github" aria-label="GitHub projects" className="rounded-xl p-2 text-muted-foreground hover:bg-secondary hover:text-foreground"><Github className="h-4 w-4" /></Link>
-              {isAdmin ? <Button asChild size="sm" variant="secondary" className="hidden h-9 rounded-xl sm:inline-flex"><Link to="/admin">Admin</Link></Button> : null}
+              <Link
+                to="/linkedin"
+                aria-label="LinkedIn profile"
+                className="rounded-xl p-2 text-muted-foreground hover:bg-secondary hover:text-foreground"
+              >
+                <Linkedin className="h-4 w-4" />
+              </Link>
+              <Link
+                to="/github"
+                aria-label="GitHub projects"
+                className="rounded-xl p-2 text-muted-foreground hover:bg-secondary hover:text-foreground"
+              >
+                <Github className="h-4 w-4" />
+              </Link>
+              {isAdmin ? (
+                <Button
+                  asChild
+                  size="sm"
+                  variant="secondary"
+                  className="hidden h-9 rounded-xl sm:inline-flex"
+                >
+                  <Link to="/admin">Admin</Link>
+                </Button>
+              ) : null}
               <ThemeSwitcher />
             </div>
           </div>
@@ -525,7 +703,11 @@ function Home() {
       </header>
 
       {navOpen ? (
-        <div className="portfolio-nav-overlay" role="presentation" onClick={() => setNavOpen(false)}>
+        <div
+          className="portfolio-nav-overlay"
+          role="presentation"
+          onClick={() => setNavOpen(false)}
+        >
           <aside
             id="portfolio-nav-drawer"
             ref={navPanelRef}
@@ -564,16 +746,33 @@ function Home() {
               ))}
             </nav>
             <div className="portfolio-nav-drawer-footer">
-              <p className="px-3 pb-1 text-[11px] font-semibold uppercase tracking-[.16em] text-muted-foreground">More</p>
-              <Link to="/linkedin" onClick={() => setNavOpen(false)} className="portfolio-nav-drawer-link">
-                <span>LinkedIn profile</span><ChevronRight className="h-4 w-4 shrink-0 opacity-60" />
+              <p className="px-3 pb-1 text-[11px] font-semibold uppercase tracking-[.16em] text-muted-foreground">
+                More
+              </p>
+              <Link
+                to="/linkedin"
+                onClick={() => setNavOpen(false)}
+                className="portfolio-nav-drawer-link"
+              >
+                <span>LinkedIn profile</span>
+                <ChevronRight className="h-4 w-4 shrink-0 opacity-60" />
               </Link>
-              <Link to="/github" onClick={() => setNavOpen(false)} className="portfolio-nav-drawer-link">
-                <span>GitHub projects</span><ChevronRight className="h-4 w-4 shrink-0 opacity-60" />
+              <Link
+                to="/github"
+                onClick={() => setNavOpen(false)}
+                className="portfolio-nav-drawer-link"
+              >
+                <span>GitHub projects</span>
+                <ChevronRight className="h-4 w-4 shrink-0 opacity-60" />
               </Link>
               {isAdmin ? (
-                <Link to="/admin" onClick={() => setNavOpen(false)} className="portfolio-nav-drawer-link">
-                  <span>Admin dashboard</span><ChevronRight className="h-4 w-4 shrink-0 opacity-60" />
+                <Link
+                  to="/admin"
+                  onClick={() => setNavOpen(false)}
+                  className="portfolio-nav-drawer-link"
+                >
+                  <span>Admin dashboard</span>
+                  <ChevronRight className="h-4 w-4 shrink-0 opacity-60" />
                 </Link>
               ) : null}
             </div>
@@ -581,7 +780,11 @@ function Home() {
         </div>
       ) : null}
 
-      <main id="main-content" tabIndex={-1} className="mx-auto max-w-6xl space-y-6 px-3 pb-10 pt-5 outline-none sm:space-y-8 sm:px-5 sm:pt-6 lg:px-7">
+      <main
+        id="main-content"
+        tabIndex={-1}
+        className="mx-auto max-w-6xl space-y-6 px-3 pb-10 pt-5 outline-none sm:space-y-8 sm:px-5 sm:pt-6 lg:px-7"
+      >
         {/* Hero */}
         <section id="top" className="scroll-mt-24">
           {dragon ? (
@@ -723,9 +926,7 @@ function Home() {
             ) : null}
             {allProjects.map((p) => {
               const card = (
-                <FloatingCard
-                  className="overflow-hidden transition-shadow hover:glow-ring"
-                >
+                <FloatingCard className="overflow-hidden transition-shadow hover:glow-ring">
                   <div className="flex min-w-0 flex-col md:flex-row">
                     {p.image_path ? (
                       <img
@@ -737,71 +938,71 @@ function Home() {
                       />
                     ) : null}
                     <div className={cn(pad, "min-w-0 flex-1")}>
-                    <div className="flex items-start justify-between gap-3">
-                      <h3 className="text-lg font-semibold">{p.title}</h3>
-                      {p.featured ? <Badge variant="secondary">Featured</Badge> : null}
-                    </div>
-                    <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
-                      {p.summary}
-                    </p>
-                    {p.tech?.length ? (
-                      <ul className="mt-4 flex flex-wrap gap-2">
-                        {p.tech.map((t) => (
-                          <li
-                            key={t}
-                            className="rounded-md border border-border bg-secondary/80 px-2 py-0.5 font-mono text-xs text-secondary-foreground"
-                          >
-                            {t}
-                          </li>
-                        ))}
-                      </ul>
-                    ) : null}
-                    {p.fromGithub ? (
-                      <p className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground">
-                        {p.language ? <span>{p.language}</span> : null}
-                        {p.stars ? (
-                          <span className="inline-flex items-center gap-1">
-                            <Star className="h-3 w-3" /> {p.stars}
-                          </span>
-                        ) : null}
-                        {p.pushedAt ? (
-                          <span>
-                            Updated{" "}
-                            {new Date(p.pushedAt).toLocaleDateString("en-GB", {
-                              month: "short",
-                              year: "numeric",
-                            })}
-                          </span>
-                        ) : null}
+                      <div className="flex items-start justify-between gap-3">
+                        <h3 className="text-lg font-semibold">{p.title}</h3>
+                        {p.featured ? <Badge variant="secondary">Featured</Badge> : null}
+                      </div>
+                      <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
+                        {p.summary}
                       </p>
-                    ) : null}
-                    <div className="mt-4 flex gap-3 text-sm font-medium">
-                      {p.repo_url ? (
-                        <a
-                          className="inline-flex items-center gap-1 text-link hover:underline"
-                          href={p.repo_url}
-                          target="_blank"
-                          rel="noreferrer"
-                        >
-                          Code <ArrowUpRight className="h-3.5 w-3.5" />
-                        </a>
+                      {p.tech?.length ? (
+                        <ul className="mt-4 flex flex-wrap gap-2">
+                          {p.tech.map((t) => (
+                            <li
+                              key={t}
+                              className="rounded-md border border-border bg-secondary/80 px-2 py-0.5 font-mono text-xs text-secondary-foreground"
+                            >
+                              {t}
+                            </li>
+                          ))}
+                        </ul>
                       ) : null}
-                      {projectEnhancements.ready && p.repo_url ? (
-                        <Suspense fallback={null}>
-                          <LazyReadmeButton repoUrl={p.repo_url} title={p.title} />
-                        </Suspense>
+                      {p.fromGithub ? (
+                        <p className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground">
+                          {p.language ? <span>{p.language}</span> : null}
+                          {p.stars ? (
+                            <span className="inline-flex items-center gap-1">
+                              <Star className="h-3 w-3" /> {p.stars}
+                            </span>
+                          ) : null}
+                          {p.pushedAt ? (
+                            <span>
+                              Updated{" "}
+                              {new Date(p.pushedAt).toLocaleDateString("en-GB", {
+                                month: "short",
+                                year: "numeric",
+                              })}
+                            </span>
+                          ) : null}
+                        </p>
                       ) : null}
-                      {p.demo_url ? (
-                        <a
-                          className="inline-flex items-center gap-1 text-accent hover:underline"
-                          href={p.demo_url}
-                          target="_blank"
-                          rel="noreferrer"
-                        >
-                          Live demo <ArrowUpRight className="h-3.5 w-3.5" />
-                        </a>
-                      ) : null}
-                    </div>
+                      <div className="mt-4 flex gap-3 text-sm font-medium">
+                        {p.repo_url ? (
+                          <a
+                            className="inline-flex items-center gap-1 text-link hover:underline"
+                            href={p.repo_url}
+                            target="_blank"
+                            rel="noreferrer"
+                          >
+                            Code <ArrowUpRight className="h-3.5 w-3.5" />
+                          </a>
+                        ) : null}
+                        {projectEnhancements.ready && p.repo_url ? (
+                          <Suspense fallback={null}>
+                            <LazyReadmeButton repoUrl={p.repo_url} title={p.title} />
+                          </Suspense>
+                        ) : null}
+                        {p.demo_url ? (
+                          <a
+                            className="inline-flex items-center gap-1 text-accent hover:underline"
+                            href={p.demo_url}
+                            target="_blank"
+                            rel="noreferrer"
+                          >
+                            Live demo <ArrowUpRight className="h-3.5 w-3.5" />
+                          </a>
+                        ) : null}
+                      </div>
                     </div>
                   </div>
                 </FloatingCard>
@@ -839,11 +1040,15 @@ function Home() {
           {skills.isError ? (
             <div className="portfolio-data-state" role="alert">
               <p>Skills could not be loaded right now.</p>
-              <Button size="sm" variant="secondary" onClick={() => void skills.refetch()}>Try again</Button>
+              <Button size="sm" variant="secondary" onClick={() => void skills.refetch()}>
+                Try again
+              </Button>
             </div>
           ) : null}
           {!skills.isLoading && !skills.isError && !homeSkills.length ? (
-            <p className="text-sm text-muted-foreground">Skills will appear here when they are added in Admin.</p>
+            <p className="text-sm text-muted-foreground">
+              Skills will appear here when they are added in Admin.
+            </p>
           ) : null}
           {categories.length ? (
             <div className="skill-weave">
@@ -852,13 +1057,17 @@ function Home() {
                 return (
                   <section key={cat} className="skill-weave-band" data-pattern={categoryIndex % 4}>
                     <div className="skill-weave-heading">
-                      <span className="skill-weave-index">{String(categoryIndex + 1).padStart(2, "0")}</span>
+                      <span className="skill-weave-index">
+                        {String(categoryIndex + 1).padStart(2, "0")}
+                      </span>
                       <h3>{cat}</h3>
                       <span className="skill-weave-count">{items.length}</span>
                     </div>
                     <ul className="skill-weave-tags">
                       {items.map((skill, skillIndex) => (
-                        <li key={skill.id} data-pattern={skillIndex % 5}>{skill.name}</li>
+                        <li key={skill.id} data-pattern={skillIndex % 5}>
+                          {skill.name}
+                        </li>
                       ))}
                     </ul>
                   </section>
@@ -875,21 +1084,33 @@ function Home() {
             <span>{homeCertifications.length} records</span>
           </div>
 
-          {showIITPatnaOngoing && iitPatnaCourse ? <IITPatnaCourseFeature course={iitPatnaCourse} /> : null}
+          {showIITPatnaOngoing && iitPatnaCourse ? (
+            <IITPatnaCourseFeature course={iitPatnaCourse} />
+          ) : null}
 
           {certs.isLoading ? <Skeleton className="mt-5 h-24 w-full rounded-2xl" /> : null}
           {certs.isError ? (
             <div className="portfolio-data-state mt-5" role="alert">
-              <p>Certificate records could not be loaded. The IIT Patna course illustration remains visible.</p>
-              <Button size="sm" variant="secondary" onClick={() => void certs.refetch()}>Retry certificates</Button>
+              <p>
+                Certificate records could not be loaded. The IIT Patna course illustration remains
+                visible.
+              </p>
+              <Button size="sm" variant="secondary" onClick={() => void certs.refetch()}>
+                Retry certificates
+              </Button>
             </div>
           ) : null}
           {!certs.isLoading && !certs.isError && !homeCertifications.length ? (
-            <p className="mt-5 text-sm text-muted-foreground">No completed certificates have been added yet. The current IIT Patna programme remains visible above.</p>
+            <p className="mt-5 text-sm text-muted-foreground">
+              No completed certificates have been added yet. The current IIT Patna programme remains
+              visible above.
+            </p>
           ) : null}
 
           <LicenseCertificationList
-            items={homeCertifications.filter((item) => !showIITPatnaOngoing || !isIITPatnaAICourse(item))}
+            items={homeCertifications.filter(
+              (item) => !showIITPatnaOngoing || !isIITPatnaAICourse(item),
+            )}
             label="Latest licenses and certifications"
           />
         </FloatingSection>

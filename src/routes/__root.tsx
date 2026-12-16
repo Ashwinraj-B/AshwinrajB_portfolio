@@ -21,7 +21,9 @@ function NotFoundComponent() {
       className="flex min-h-screen items-center justify-center bg-background px-4"
     >
       <div className="max-w-md text-center">
-        <h1 id="not-found-title" className="text-7xl font-bold text-foreground">404</h1>
+        <h1 id="not-found-title" className="text-7xl font-bold text-foreground">
+          404
+        </h1>
         <h2 className="mt-4 text-xl font-semibold text-foreground">Page not found</h2>
         <p className="mt-2 text-sm text-muted-foreground">
           The page you're looking for doesn't exist or has been moved.
@@ -91,6 +93,8 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { property: "og:title", content: "Ashwinraj B — Portfolio" },
       { property: "og:description", content: "Portfolio of Ashwinraj B." },
       { property: "og:type", content: "website" },
+      { property: "og:site_name", content: "Ashwinraj B" },
+      { name: "theme-color", content: "#0b0b10" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
     links: [

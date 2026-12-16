@@ -52,14 +52,28 @@ export function FloatingSection({
 
   const heading = title ? <SectionHeading index={index} title={title} /> : null;
   return (
-    <section ref={sectionRef} id={id} data-reveal className={cn("floating-flow-section scroll-mt-28", revealReady && "reveal-section", revealed && "is-revealed")}>
+    <section
+      ref={sectionRef}
+      id={id}
+      data-reveal
+      className={cn(
+        "floating-flow-section scroll-mt-28",
+        revealReady && "reveal-section",
+        revealed && "is-revealed",
+      )}
+    >
       {dragon ? (
-        <DracoFrame variant="red-wing-crest" className={cn("draco-section portfolio-section-surface", className)}>
+        <DracoFrame
+          variant="red-wing-crest"
+          className={cn("draco-section portfolio-section-surface", className)}
+        >
           {heading}
           {children}
         </DracoFrame>
       ) : (
-        <div className={cn("float-panel portfolio-section-surface rounded-3xl p-6 sm:p-10", className)}>
+        <div
+          className={cn("float-panel portfolio-section-surface rounded-3xl p-6 sm:p-10", className)}
+        >
           {heading}
           {children}
         </div>

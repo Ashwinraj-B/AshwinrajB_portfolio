@@ -50,21 +50,33 @@ function toIsoDate(valueText: string): string | null {
 async function importRows(files: ExportFiles) {
   const posts = (files.shares ? toRecords(files.shares) : []).flatMap((row) => {
     const url = value(row, "sharelink", "share link", "url");
-    const content = value(row, "sharecommentary", "share commentary", "commentary", "text", "content");
+    const content = value(
+      row,
+      "sharecommentary",
+      "share commentary",
+      "commentary",
+      "text",
+      "content",
+    );
     const visibility = value(row, "visibility") || "Private";
     const publiclyVisible = /^(public|anyone)$/i.test(visibility);
     const postedAt = toIsoDate(value(row, "sharedate", "share date", "date", "posted at"));
     const mediaCandidate = value(row, "media url", "media_url", "image url", "image_url");
-    const mediaUrl = mediaCandidate.startsWith("https://") || mediaCandidate.startsWith("http://") ? mediaCandidate : "";
+    const mediaUrl =
+      mediaCandidate.startsWith("https://") || mediaCandidate.startsWith("http://")
+        ? mediaCandidate
+        : "";
     if (!url && !content) return [];
-    return [{
-      content,
-      share_url: url || null,
-      media_url: mediaUrl || null,
-      posted_at: postedAt,
-      visibility,
-      show_on_page: publiclyVisible,
-    }];
+    return [
+      {
+        content,
+        share_url: url || null,
+        media_url: mediaUrl || null,
+        posted_at: postedAt,
+        visibility,
+        show_on_page: publiclyVisible,
+      },
+    ];
   });
 
   const connections = (files.connections ? toRecords(files.connections) : []).flatMap((row) => {
@@ -75,15 +87,17 @@ async function importRows(files: ExportFiles) {
     const position = value(row, "position", "job title");
     const connectedOn = toIsoDate(value(row, "connected on", "connectedon", "date connected"));
     if (!firstName && !lastName && !profileUrl) return [];
-    return [{
-      first_name: firstName,
-      last_name: lastName,
-      profile_url: profileUrl || null,
-      company,
-      position,
-      connected_on: connectedOn,
-      show_on_page: false,
-    }];
+    return [
+      {
+        first_name: firstName,
+        last_name: lastName,
+        profile_url: profileUrl || null,
+        company,
+        position,
+        connected_on: connectedOn,
+        show_on_page: false,
+      },
+    ];
   });
   return { posts, connections };
 }
@@ -107,16 +121,25 @@ export function LinkedInSocialImport() {
         return;
       }
       const rows = await importRows(exportFiles);
-      const db = supabase as unknown as { from: (table: string) => {
-        upsert: (rows: unknown[], options: { onConflict: string }) => Promise<{ error: { message: string } | null }>;
-        insert: (rows: unknown[]) => Promise<{ error: { message: string } | null }>;
-      }};
+      const db = supabase as unknown as {
+        from: (table: string) => {
+          upsert: (
+            rows: unknown[],
+            options: { onConflict: string },
+          ) => Promise<{ error: { message: string } | null }>;
+          insert: (rows: unknown[]) => Promise<{ error: { message: string } | null }>;
+        };
+      };
       if (rows.posts.length) {
-        const { error } = await db.from("linkedin_posts").upsert(rows.posts, { onConflict: "share_url" });
+        const { error } = await db
+          .from("linkedin_posts")
+          .upsert(rows.posts, { onConflict: "share_url" });
         if (error) throw new Error(error.message);
       }
       if (rows.connections.length) {
-        const { error } = await db.from("linkedin_connections").upsert(rows.connections, { onConflict: "profile_url" });
+        const { error } = await db
+          .from("linkedin_connections")
+          .upsert(rows.connections, { onConflict: "profile_url" });
         if (error) throw new Error(error.message);
       }
       setSummary({ posts: rows.posts.length, connections: rows.connections.length });
@@ -130,57 +153,115 @@ export function LinkedInSocialImport() {
   }
 
   async function setPublished(row: LinkedInConnection, published: boolean) {
-    const db = supabase as unknown as { from: (table: string) => {
-      update: (value: unknown) => { eq: (key: string, id: string) => Promise<{ error: { message: string } | null }> };
-    }};
-    const { error } = await db.from("linkedin_connections").update({ show_on_page: published }).eq("id", row.id);
+    const db = supabase as unknown as {
+      from: (table: string) => {
+        update: (value: unknown) => {
+          eq: (key: string, id: string) => Promise<{ error: { message: string } | null }>;
+        };
+      };
+    };
+    const { error } = await db
+      .from("linkedin_connections")
+      .update({ show_on_page: published })
+      .eq("id", row.id);
     if (error) {
       toast.error(error.message);
       return;
     }
     await qc.invalidateQueries({ queryKey: ["linkedin-connections-admin"] });
     await qc.invalidateQueries({ queryKey: ["linkedin-connections"] });
-    toast.success(published ? "Connection is visible on LinkedIn page" : "Connection hidden from LinkedIn page");
+    toast.success(
+      published ? "Connection is visible on LinkedIn page" : "Connection hidden from LinkedIn page",
+    );
   }
 
   return (
     <div className="mt-8 space-y-6 rounded-2xl border border-border p-5">
       <div>
-        <h3 className="flex items-center gap-2 font-semibold"><Linkedin className="h-4 w-4" /> LinkedIn posts and network</h3>
+        <h3 className="flex items-center gap-2 font-semibold">
+          <Linkedin className="h-4 w-4" /> LinkedIn posts and network
+        </h3>
         <p className="mt-2 text-sm text-muted-foreground">
-          Import the Shares.csv / Posts.csv and Connections.csv files from your LinkedIn data export.
-          Public posts are eligible for display. Connections are private on this portfolio until you
-          turn on their individual visibility switch below.
+          Import the Shares.csv / Posts.csv and Connections.csv files from your LinkedIn data
+          export. Public posts are eligible for display. Connections are private on this portfolio
+          until you turn on their individual visibility switch below.
         </p>
       </div>
       <label className="flex cursor-pointer items-center gap-3 rounded-xl border border-dashed border-border p-4 hover:bg-secondary/40">
         <Upload className="h-5 w-5 text-muted-foreground" />
         <span className="text-sm">{busy ? "Importing…" : "Choose LinkedIn ZIP or CSV files"}</span>
-        <input type="file" multiple accept=".zip,.csv" disabled={busy} className="hidden"
-          onChange={(event) => { void onPick(event.target.files); event.target.value = ""; }} />
+        <input
+          type="file"
+          multiple
+          accept=".zip,.csv"
+          disabled={busy}
+          className="hidden"
+          onChange={(event) => {
+            void onPick(event.target.files);
+            event.target.value = "";
+          }}
+        />
       </label>
-      {summary ? <p className="text-xs text-muted-foreground">Imported or refreshed {summary.posts} posts and {summary.connections} connections.</p> : null}
+      {summary ? (
+        <p className="text-xs text-muted-foreground">
+          Imported or refreshed {summary.posts} posts and {summary.connections} connections.
+        </p>
+      ) : null}
       <div className="space-y-3">
         <div>
           <h4 className="font-medium">Publish connections</h4>
-          <p className="text-xs text-muted-foreground">Only names, company, role and public profile link are shown. Contact details are not imported.</p>
+          <p className="text-xs text-muted-foreground">
+            Only names, company, role and public profile link are shown. Contact details are not
+            imported.
+          </p>
         </div>
-        {connections.isLoading ? <p className="text-sm text-muted-foreground">Loading imported connections…</p> : null}
-        {connections.data?.length ? connections.data.map((row: LinkedInConnection) => (
-          <div key={row.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-secondary/40 p-3">
-            <div className="min-w-0">
-              <p className="font-medium">{[row.first_name, row.last_name].filter(Boolean).join(" ") || "LinkedIn connection"}</p>
-              <p className="text-xs text-muted-foreground">{[row.position, row.company].filter(Boolean).join(" · ")}</p>
+        {connections.isLoading ? (
+          <p className="text-sm text-muted-foreground">Loading imported connections…</p>
+        ) : null}
+        {connections.data?.length ? (
+          connections.data.map((row: LinkedInConnection) => (
+            <div
+              key={row.id}
+              className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-secondary/40 p-3"
+            >
+              <div className="min-w-0">
+                <p className="font-medium">
+                  {[row.first_name, row.last_name].filter(Boolean).join(" ") ||
+                    "LinkedIn connection"}
+                </p>
+                <p className="text-xs text-muted-foreground">
+                  {[row.position, row.company].filter(Boolean).join(" · ")}
+                </p>
+              </div>
+              <div className="flex shrink-0 items-center gap-2">
+                <Label htmlFor={"connection-" + row.id} className="text-xs">
+                  Show on LinkedIn page
+                </Label>
+                <Switch
+                  id={"connection-" + row.id}
+                  checked={row.show_on_page}
+                  onCheckedChange={(value) => void setPublished(row, value)}
+                />
+              </div>
             </div>
-            <div className="flex shrink-0 items-center gap-2">
-              <Label htmlFor={"connection-" + row.id} className="text-xs">Show on LinkedIn page</Label>
-              <Switch id={"connection-" + row.id} checked={row.show_on_page} onCheckedChange={(value) => void setPublished(row, value)} />
-            </div>
-          </div>
-        )) : !connections.isLoading ? <p className="text-sm text-muted-foreground">No imported connections yet.</p> : null}
+          ))
+        ) : !connections.isLoading ? (
+          <p className="text-sm text-muted-foreground">No imported connections yet.</p>
+        ) : null}
       </div>
-      <p className="flex items-start gap-2 text-xs text-muted-foreground"><Check className="mt-0.5 h-3.5 w-3.5 shrink-0" />Imported data is read in your browser. Emails, phone numbers, messages and other private fields are ignored.</p>
-      <Button size="sm" variant="outline" disabled={busy} onClick={() => void qc.invalidateQueries()}>Refresh imported data</Button>
+      <p className="flex items-start gap-2 text-xs text-muted-foreground">
+        <Check className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+        Imported data is read in your browser. Emails, phone numbers, messages and other private
+        fields are ignored.
+      </p>
+      <Button
+        size="sm"
+        variant="outline"
+        disabled={busy}
+        onClick={() => void qc.invalidateQueries()}
+      >
+        Refresh imported data
+      </Button>
     </div>
   );
 }

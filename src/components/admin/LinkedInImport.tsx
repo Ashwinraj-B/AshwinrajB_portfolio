@@ -118,8 +118,17 @@ export function LinkedInImport() {
         const { error } = await supabase.from("skills").insert(plan.skills);
         fail(error);
       }
-      const db = supabase as unknown as { from: (table: string) => { update: (row: Record<string, string>) => { eq: (column: string, value: boolean) => Promise<{ error: { message: string } | null }> } } };
-      const { error: syncError } = await db.from("site_settings").update({ linkedin_imported_at: new Date().toISOString() }).eq("id", true);
+      const db = supabase as unknown as {
+        from: (table: string) => {
+          update: (row: Record<string, string>) => {
+            eq: (column: string, value: boolean) => Promise<{ error: { message: string } | null }>;
+          };
+        };
+      };
+      const { error: syncError } = await db
+        .from("site_settings")
+        .update({ linkedin_imported_at: new Date().toISOString() })
+        .eq("id", true);
       fail(syncError);
       await qc.invalidateQueries();
       toast.success("Portfolio updated from LinkedIn");

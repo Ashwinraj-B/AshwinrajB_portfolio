@@ -71,7 +71,9 @@ function AuthPage() {
         }
       })
       .catch(() => {
-        toast.error("The previous browser session could not be cleared. Please try signing in again.");
+        toast.error(
+          "The previous browser session could not be cleared. Please try signing in again.",
+        );
       })
       .finally(() => setClearingSession(false));
   }, [session, sessionLoading]);
