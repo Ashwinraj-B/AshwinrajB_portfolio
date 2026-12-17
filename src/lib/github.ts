@@ -60,9 +60,30 @@ export type GithubProfile = {
   bio: string | null;
   avatar_url: string;
   html_url: string;
+  company: string | null;
+  blog: string | null;
+  location: string | null;
+  email: string | null;
+  twitter_username: string | null;
+  hireable: boolean | null;
   public_repos: number;
   followers: number;
+  following: number;
+  created_at: string | null;
 };
+
+/** A profile's website field as a safe https/http link ("" when empty or not a web address). */
+export function externalUrl(value: string | null | undefined): string {
+  const raw = value?.trim();
+  if (!raw) return "";
+  const withScheme = /^[a-z][a-z0-9+.-]*:/i.test(raw) ? raw : `https://${raw}`;
+  try {
+    const url = new URL(withScheme);
+    return url.protocol === "https:" || url.protocol === "http:" ? url.toString() : "";
+  } catch {
+    return "";
+  }
+}
 
 /** Fetches the public profile (bio, follower and repository counts) straight from GitHub. */
 export async function fetchGithubProfile(username: string): Promise<GithubProfile> {

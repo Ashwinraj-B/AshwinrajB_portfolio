@@ -9,6 +9,10 @@ import {
   FileText,
   Github,
   Linkedin,
+  AtSign,
+  Building2,
+  CalendarDays,
+  Globe,
   Mail,
   MapPin,
   Menu,
@@ -33,9 +37,11 @@ import {
   type MemorableImage,
 } from "@/lib/portfolio";
 import { MEDIA_BUCKET, getPublicUrl } from "@/lib/storage";
+import { fetchReadme } from "@/lib/readme";
 import {
   fetchGithubProfile,
   fetchGithubRepos,
+  externalUrl,
   githubUsername,
   mergeProjects,
   resolveGithubUrl,
@@ -61,6 +67,7 @@ const LazyReadmeButton = lazy(() =>
     default: module.ReadmeButton,
   })),
 );
+const LazyReadmeMarkdown = lazy(() => import("@/components/ReadmeMarkdown"));
 const LazyMemoryGallery = lazy(() =>
   import("@/components/MemoryGallery").then((module) => ({
     default: module.MemoryGallery,
@@ -427,7 +434,29 @@ function Home() {
     retry: false,
   });
 
+  // The profile README (github.com/<user>/<user>) is GitHub's own "About" section.
+  const ghAbout = useQuery({
+    queryKey: ["github-profile-readme", ghUser],
+    queryFn: () => fetchReadme({ owner: ghUser, repo: ghUser }),
+    enabled: !!ghUser,
+    staleTime: 10 * 60 * 1000,
+    retry: false,
+  });
+
   const s = settings.data;
+  // GitHub is the default source for the public profile; saved settings are the fallback.
+  const gh = ghProfile.data;
+  const displayName = gh?.name?.trim() || s?.full_name || "";
+  const headline = gh?.bio?.trim() || s?.headline || "";
+  const avatarUrl =
+    gh?.avatar_url || (s?.avatar_path ? getPublicUrl(MEDIA_BUCKET, s.avatar_path) : "");
+  const location = gh?.location?.trim() || s?.location || "";
+  const contactEmail = gh?.email?.trim() || s?.email || "";
+  const websiteUrl = externalUrl(gh?.blog);
+  const twitterHandle = gh?.twitter_username?.trim() || "";
+  const company = gh?.company?.trim() || "";
+  const joinedYear = gh?.created_at ? new Date(gh.created_at).getFullYear() : null;
+  const profileReadme = ghAbout.data?.trim() || "";
   const linkedinUrl = getLinkedInProfileUrl(s?.linkedin_url);
   const heroImage = s?.hero_image_path ? getPublicUrl(MEDIA_BUCKET, s.hero_image_path) : "";
 
@@ -439,8 +468,9 @@ function Home() {
   const homeMemories = (memories.data ?? []).slice(0, 5);
   const allProjects = mergeProjects(projects.data ?? [], ghRepos.data, ghUser).slice(0, 5);
   const categories = Array.from(new Set(homeSkills.map((k) => k.category)));
-  // Prefer the LinkedIn-sourced About text; fall back to the GitHub bio until it is imported.
-  const aboutText = s?.about?.trim() || ghProfile.data?.bio?.trim() || "";
+  // About: the GitHub profile README, then the GitHub bio, then the saved (LinkedIn) text.
+  const aboutText = gh?.bio?.trim() || s?.about?.trim() || "";
+  const hasAbout = Boolean(profileReadme || aboutText);
   const totalStars = (ghRepos.data ?? []).reduce(
     (n, r) => n + (r.fork ? 0 : r.stargazers_count),
     0,
@@ -455,7 +485,7 @@ function Home() {
 
   const activeNavLinks = NAV_LINKS.filter(({ href }) => {
     if (href === "#top") return true;
-    if (href === "#about") return Boolean(aboutText);
+    if (href === "#about") return hasAbout;
     if (href === "#work") return experiences.isLoading || homeExperiences.length > 0;
     if (href === "#education") return education.isLoading || homeEducation.length > 0;
     if (href === "#projects")
@@ -562,10 +592,10 @@ function Home() {
         ) : (
           <>
             <div className="flex flex-col items-start gap-4 sm:flex-row sm:items-center sm:gap-6">
-              {s?.avatar_path ? (
+              {avatarUrl ? (
                 <img
-                  src={getPublicUrl(MEDIA_BUCKET, s.avatar_path)}
-                  alt={s.full_name}
+                  src={avatarUrl}
+                  alt={displayName}
                   className="h-24 w-24 shrink-0 rounded-full object-cover ring-2 ring-primary/70 ring-offset-2 ring-offset-transparent sm:h-28 sm:w-28 lg:h-32 lg:w-32"
                 />
               ) : null}
@@ -575,20 +605,20 @@ function Home() {
                   Open to AI / ML & Data Science roles
                 </p>
                 <h1 className="max-w-3xl break-words text-3xl font-bold leading-[1.08] sm:text-5xl lg:text-6xl">
-                  {s?.full_name}
+                  {displayName}
                 </h1>
               </div>
             </div>
             <p className="mt-4 max-w-2xl text-base leading-relaxed text-foreground/90 sm:mt-5 sm:text-lg">
-              {s?.headline}
+              {headline}
             </p>
             <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted-foreground">
               {s?.tagline}
             </p>
 
             <div className="mt-6 flex flex-wrap items-center gap-2.5 sm:mt-8 sm:gap-3">
-              {s?.email ? (
-                <CtaLink href={`mailto:${s.email}`}>
+              {contactEmail ? (
+                <CtaLink href={`mailto:${contactEmail}`}>
                   <Mail className="h-4 w-4" /> Get in touch
                 </CtaLink>
               ) : null}
@@ -602,6 +632,20 @@ function Home() {
                   <Github className="h-4 w-4" /> GitHub
                 </CtaLink>
               ) : null}
+              {websiteUrl ? (
+                <CtaLink href={websiteUrl} variant="secondary" external>
+                  <Globe className="h-4 w-4" /> Website
+                </CtaLink>
+              ) : null}
+              {twitterHandle ? (
+                <CtaLink
+                  href={`https://x.com/${encodeURIComponent(twitterHandle)}`}
+                  variant="secondary"
+                  external
+                >
+                  <AtSign className="h-4 w-4" /> X
+                </CtaLink>
+              ) : null}
               {s?.resume_url ? (
                 <CtaLink href={s.resume_url} variant="ghost" external>
                   Résumé <ArrowUpRight className="h-4 w-4" />
@@ -609,9 +653,23 @@ function Home() {
               ) : null}
             </div>
 
-            {s?.location ? (
-              <p className="mt-4 inline-flex items-center gap-2 text-sm text-muted-foreground sm:mt-6">
-                <MapPin className="h-4 w-4" /> {s.location}
+            {location || company || joinedYear ? (
+              <p className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-1 text-sm text-muted-foreground sm:mt-6">
+                {location ? (
+                  <span className="inline-flex items-center gap-2">
+                    <MapPin className="h-4 w-4" /> {location}
+                  </span>
+                ) : null}
+                {company ? (
+                  <span className="inline-flex items-center gap-2">
+                    <Building2 className="h-4 w-4" /> {company}
+                  </span>
+                ) : null}
+                {joinedYear ? (
+                  <span className="inline-flex items-center gap-2">
+                    <CalendarDays className="h-4 w-4" /> On GitHub since {joinedYear}
+                  </span>
+                ) : null}
               </p>
             ) : null}
           </>
@@ -623,8 +681,8 @@ function Home() {
   return (
     <div className="portfolio-home min-h-screen text-foreground">
       <PersonSchema
-        name={s?.full_name}
-        headline={s?.headline}
+        name={displayName}
+        headline={headline}
         linkedinUrl={linkedinUrl}
         githubUrl={githubUrl}
       />
@@ -646,7 +704,7 @@ function Home() {
               />
               <span className="hidden min-w-0 sm:block">
                 <span className="block truncate font-display text-sm font-semibold">
-                  {s?.full_name || "Portfolio"}
+                  {displayName || "Portfolio"}
                 </span>
                 <span className="text-[11px] text-muted-foreground">Personal portfolio</span>
               </span>
@@ -804,7 +862,7 @@ function Home() {
         </section>
 
         {/* About */}
-        {aboutText ? (
+        {hasAbout ? (
           <FloatingSection id="about" index="01" title="About">
             <div
               className={
@@ -814,19 +872,28 @@ function Home() {
               }
             >
               <div className="min-w-0 flex-1">
-                <div className="max-w-3xl space-y-3 text-sm leading-relaxed text-muted-foreground sm:space-y-4 sm:text-base">
-                  {aboutText
-                    .split("\n")
-                    .filter(Boolean)
-                    .map((para, i) => (
-                      <p key={i}>{para}</p>
-                    ))}
-                </div>
+                {profileReadme ? (
+                  <div className="max-w-3xl">
+                    <Suspense fallback={<Skeleton className="h-24 w-full" />}>
+                      <LazyReadmeMarkdown source={profileReadme} owner={ghUser} repo={ghUser} />
+                    </Suspense>
+                  </div>
+                ) : (
+                  <div className="max-w-3xl space-y-3 text-sm leading-relaxed text-muted-foreground sm:space-y-4 sm:text-base">
+                    {aboutText
+                      .split("\n")
+                      .filter(Boolean)
+                      .map((para, i) => (
+                        <p key={i}>{para}</p>
+                      ))}
+                  </div>
+                )}
                 {ghProfile.data ? (
                   <ul className="mt-6 flex flex-wrap gap-2 text-xs">
                     {[
                       `${ghProfile.data.public_repos} public repositories`,
                       `${ghProfile.data.followers} followers`,
+                      `${ghProfile.data.following} following`,
                       ...(totalStars ? [`${totalStars} stars earned`] : []),
                     ].map((t) => (
                       <li
@@ -844,6 +911,9 @@ function Home() {
                   </ProfileLink>
                   <ProfileLink href={githubUrl} icon={Github}>
                     Follow on GitHub
+                  </ProfileLink>
+                  <ProfileLink href={websiteUrl} icon={Globe}>
+                    Website
                   </ProfileLink>
                 </div>
               </div>
@@ -1135,7 +1205,7 @@ function Home() {
       <footer className="px-4 pb-8 sm:px-6">
         <div className="float-panel mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 rounded-3xl px-4 py-4 text-sm text-muted-foreground sm:px-6 sm:py-5">
           <p>
-            © {new Date().getFullYear()} {s?.full_name}
+            © {new Date().getFullYear()} {displayName}
           </p>
           <p className="text-xs">Built with TanStack Start, Supabase &amp; Draco UI</p>
         </div>
