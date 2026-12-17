@@ -300,12 +300,12 @@ const NAV_LINKS = [
 ];
 
 function useNearViewport<T extends Element>(rootMargin: string) {
-  const ref = useRef<T | null>(null);
+  // A callback ref, so the observer attaches whenever the element mounts (even after a loading state).
+  const [node, setNode] = useState<T | null>(null);
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
-    const node = ref.current;
-    if (!node) return;
+    if (!node || ready) return;
     if (typeof IntersectionObserver === "undefined") {
       setReady(true);
       return;
@@ -322,9 +322,9 @@ function useNearViewport<T extends Element>(rootMargin: string) {
     );
     observer.observe(node);
     return () => observer.disconnect();
-  }, [rootMargin]);
+  }, [node, ready, rootMargin]);
 
-  return { ref, ready };
+  return { ref: setNode, ready };
 }
 
 function MemoryGalleryPreview({ images }: { images: MemorableImage[] }) {
@@ -444,7 +444,7 @@ function Home() {
   // Keep every homepage section focused on its five most relevant records.
   const homeExperiences = (experiences.data ?? []).slice(0, 5);
   const homeEducation = (education.data ?? []).slice(0, 5);
-  const homeSkills = (skills.data ?? []).slice(0, 5);
+  const homeSkills = skills.data ?? [];
   const homeCertifications = (certs.data ?? []).slice(0, 5);
   const homeMemories = (memories.data ?? []).slice(0, 5);
   const allProjects = mergeProjects(projects.data ?? [], ghRepos.data, ghUser).slice(0, 5);
@@ -1154,6 +1154,7 @@ function Home() {
               (item) => !showIITPatnaOngoing || !isIITPatnaAICourse(item),
             )}
             label="Latest licenses and certifications"
+            credentialsUrl={getLinkedInProfileUrl(s?.linkedin_url, "details/certifications")}
           />
         </FloatingSection>
 

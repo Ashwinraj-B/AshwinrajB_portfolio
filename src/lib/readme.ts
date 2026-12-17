@@ -30,7 +30,7 @@ export async function fetchReadme({ owner, repo }: RepoRef): Promise<string | nu
   let reachable = false;
   for (const name of README_NAMES) {
     try {
-      const res = await fetch(base + name, { cache: "no-cache" });
+      const res = await fetch(base + name);
       if (res.ok) return (await res.text()).slice(0, MAX_README_CHARS);
       if (res.status === 404) reachable = true;
     } catch {
@@ -41,7 +41,6 @@ export async function fetchReadme({ owner, repo }: RepoRef): Promise<string | nu
   try {
     const res = await fetch(`https://api.github.com/repos/${owner}/${repo}/readme`, {
       headers: { Accept: "application/vnd.github.raw+json" },
-      cache: "no-cache",
     });
     if (res.ok) return (await res.text()).slice(0, MAX_README_CHARS);
     if (res.status === 404) return null;

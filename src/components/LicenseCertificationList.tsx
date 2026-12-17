@@ -8,11 +8,14 @@ import { CERTIFICATES_BUCKET, getPublicUrl } from "@/lib/storage";
 type LicenseCertificationListProps = {
   items: Certification[];
   label?: string;
+  /** The profile's LinkedIn certifications page, linked when a certificate has no file. */
+  credentialsUrl?: string;
 };
 
 export function LicenseCertificationList({
   items,
   label = "Licenses and certifications",
+  credentialsUrl = "",
 }: LicenseCertificationListProps) {
   if (!items.length) return null;
 
@@ -53,25 +56,28 @@ export function LicenseCertificationList({
                 {item.year ? (
                   <p className="mt-2 text-xs font-mono text-muted-foreground">{item.year}</p>
                 ) : null}
-                {fileUrl ? (
-                  <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1">
-                    <CertificatePreviewButton
-                      previewUrl={previewUrl}
-                      fileUrl={fileUrl}
-                      isPdf={isPdf}
-                      name={item.name}
-                      issuer={item.issuer}
-                    />
+                <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1">
+                  <CertificatePreviewButton
+                    previewUrl={previewUrl}
+                    fileUrl={fileUrl}
+                    isPdf={isPdf}
+                    name={item.name}
+                    issuer={item.issuer}
+                    year={item.year}
+                    credentialsUrl={credentialsUrl}
+                  />
+                  {fileUrl || credentialsUrl ? (
                     <a
-                      href={fileUrl}
+                      href={fileUrl || credentialsUrl}
                       target="_blank"
                       rel="noreferrer noopener"
                       className="inline-flex items-center gap-1 text-xs font-medium text-link hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                     >
-                      View certificate <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
+                      {fileUrl ? "View certificate" : "View on LinkedIn"}{" "}
+                      <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
                     </a>
-                  </div>
-                ) : null}
+                  ) : null}
+                </div>
               </div>
             </div>
           </FloatingCard>
@@ -86,6 +92,7 @@ export function LicenseCertificationList({
               name={item.name}
               issuer={item.issuer}
               year={item.year}
+              credentialsUrl={credentialsUrl}
             >
               {card}
             </CertificateHover>

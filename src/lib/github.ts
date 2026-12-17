@@ -55,15 +55,10 @@ export class GithubApiError extends Error {
   }
 }
 
-/**
- * GET a GitHub API URL from the browser. `no-cache` makes the browser revalidate with the
- * ETag on every call, and GitHub answers an unchanged resource with a cheap 304 that does not
- * count against the anonymous quota, so syncing often stays free.
- */
+/** GET a GitHub API URL from the browser (the browser revalidates stale responses by ETag itself). */
 async function githubApi<T>(url: string): Promise<T> {
   const res = await fetch(url, {
     headers: { Accept: "application/vnd.github+json" },
-    cache: "no-cache",
   });
   if (!res.ok) {
     const exhausted = res.headers.get("x-ratelimit-remaining") === "0";
