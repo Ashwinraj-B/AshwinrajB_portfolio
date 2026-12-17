@@ -107,7 +107,7 @@ export function ProjectReadmeHover({
               Open on GitHub <ArrowUpRight className="h-3 w-3" />
             </a>
           </div>
-          <div className="max-h-[22rem] overflow-y-auto overscroll-contain px-4 py-3">
+          <div className="max-h-[min(28rem,65vh)] overflow-y-auto overscroll-contain px-4 py-3">
             <ReadmeBody repo={repo} />
           </div>
         </PopupSurface>

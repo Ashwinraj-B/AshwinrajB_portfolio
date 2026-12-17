@@ -415,16 +415,6 @@ function LinkedInPage() {
                             Source code <ArrowUpRight className="h-3 w-3" />
                           </a>
                         ) : null}
-                        {project.demo_url ? (
-                          <a
-                            href={project.demo_url}
-                            target="_blank"
-                            rel="noreferrer"
-                            className="inline-flex items-center gap-1 text-link hover:underline"
-                          >
-                            Live project <ArrowUpRight className="h-3 w-3" />
-                          </a>
-                        ) : null}
                       </div>
                     </div>
                   </div>

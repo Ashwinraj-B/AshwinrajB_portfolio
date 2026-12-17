@@ -721,7 +721,6 @@ function Admin() {
                   { key: "summary", label: "Summary", type: "textarea" },
                   { key: "tech", label: "Tech (comma separated)", type: "list" },
                   { key: "repo_url", label: "Repo URL" },
-                  { key: "demo_url", label: "Demo URL" },
                   {
                     key: "image_path",
                     label: "Project cover image",

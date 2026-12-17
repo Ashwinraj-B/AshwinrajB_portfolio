@@ -1060,16 +1060,6 @@ function Home() {
                             <LazyReadmeButton repoUrl={p.repo_url} title={p.title} />
                           </Suspense>
                         ) : null}
-                        {p.demo_url ? (
-                          <a
-                            className="inline-flex items-center gap-1 text-accent hover:underline"
-                            href={p.demo_url}
-                            target="_blank"
-                            rel="noreferrer"
-                          >
-                            Live demo <ArrowUpRight className="h-3.5 w-3.5" />
-                          </a>
-                        ) : null}
                       </div>
                     </div>
                   </div>

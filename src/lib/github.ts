@@ -139,7 +139,7 @@ export function mergeProjects(
         summary: r.description?.trim() || saved?.summary || "Open-source project on GitHub.",
         tech: tech.length ? tech : (saved?.tech ?? []),
         repo_url: r.html_url,
-        demo_url: r.homepage?.trim() || saved?.demo_url || "",
+        demo_url: "",
         featured: saved?.featured ?? false,
         sort_order: saved?.sort_order ?? maxOrder + 1 + i,
         image_path: saved?.image_path ?? "",
