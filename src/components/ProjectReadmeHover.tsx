@@ -41,10 +41,24 @@ function ReadmeBody({ repo }: { repo: RepoRef }) {
       </div>
     );
   }
-  if (!q.data) {
+  if (q.isError) {
+    return (
+      <div className="space-y-2 text-sm text-muted-foreground">
+        <p>GitHub couldn&apos;t be reached, so the README could not be loaded.</p>
+        <button
+          type="button"
+          onClick={() => void q.refetch()}
+          className="text-link hover:underline"
+        >
+          Try again
+        </button>
+      </div>
+    );
+  }
+  if (!q.data?.trim()) {
     return (
       <p className="text-sm text-muted-foreground">
-        This repository doesn&apos;t have a README yet (or GitHub couldn&apos;t be reached).
+        This repository doesn&apos;t have a README yet.
       </p>
     );
   }
@@ -93,7 +107,7 @@ export function ProjectReadmeHover({
               Open on GitHub <ArrowUpRight className="h-3 w-3" />
             </a>
           </div>
-          <div className="max-h-[22rem] overflow-y-auto px-4 py-3">
+          <div className="max-h-[22rem] overflow-y-auto overscroll-contain px-4 py-3">
             <ReadmeBody repo={repo} />
           </div>
         </PopupSurface>

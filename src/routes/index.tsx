@@ -33,7 +33,13 @@ import {
   type MemorableImage,
 } from "@/lib/portfolio";
 import { MEDIA_BUCKET, getPublicUrl } from "@/lib/storage";
-import { fetchGithubProfile, fetchGithubRepos, githubUsername, mergeProjects } from "@/lib/github";
+import {
+  fetchGithubProfile,
+  fetchGithubRepos,
+  githubUsername,
+  mergeProjects,
+  resolveGithubUrl,
+} from "@/lib/github";
 import { LicenseCertificationList } from "@/components/LicenseCertificationList";
 import { CtaLink, FloatingCard, FloatingSection } from "@/components/Floating";
 import { DracoFrame } from "@/components/draco/Draco";
@@ -404,7 +410,8 @@ function Home() {
   });
 
   // Live from GitHub in the visitor's browser: new repositories appear without any redeploy.
-  const ghUser = githubUsername(settings.data?.github_url);
+  const githubUrl = resolveGithubUrl(settings.data?.github_url);
+  const ghUser = githubUsername(githubUrl);
   const ghRepos = useQuery({
     queryKey: ["github-repos", ghUser],
     queryFn: () => fetchGithubRepos(ghUser),
@@ -590,8 +597,8 @@ function Home() {
                   <Linkedin className="h-4 w-4" /> LinkedIn
                 </CtaLink>
               ) : null}
-              {s?.github_url ? (
-                <CtaLink href={s.github_url} variant="secondary" external>
+              {githubUrl ? (
+                <CtaLink href={githubUrl} variant="secondary" external>
                   <Github className="h-4 w-4" /> GitHub
                 </CtaLink>
               ) : null}
@@ -619,7 +626,7 @@ function Home() {
         name={s?.full_name}
         headline={s?.headline}
         linkedinUrl={linkedinUrl}
-        githubUrl={s?.github_url}
+        githubUrl={githubUrl}
       />
       <a href="#main-content" className="portfolio-skip-link">
         Skip to main content
@@ -835,7 +842,7 @@ function Home() {
                   <ProfileLink href={linkedinUrl} icon={Linkedin}>
                     Connect on LinkedIn
                   </ProfileLink>
-                  <ProfileLink href={s?.github_url ?? ""} icon={Github}>
+                  <ProfileLink href={githubUrl} icon={Github}>
                     Follow on GitHub
                   </ProfileLink>
                 </div>
@@ -965,15 +972,6 @@ function Home() {
                               <Star className="h-3 w-3" /> {p.stars}
                             </span>
                           ) : null}
-                          {p.pushedAt ? (
-                            <span>
-                              Updated{" "}
-                              {new Date(p.pushedAt).toLocaleDateString("en-GB", {
-                                month: "short",
-                                year: "numeric",
-                              })}
-                            </span>
-                          ) : null}
                         </p>
                       ) : null}
                       <div className="mt-4 flex gap-3 text-sm font-medium">
@@ -1022,7 +1020,7 @@ function Home() {
             })}
           </div>
           <div className="mt-6">
-            <ProfileLink href={profileUrl(s?.github_url, "?tab=repositories")} icon={Github}>
+            <ProfileLink href={profileUrl(githubUrl, "?tab=repositories")} icon={Github}>
               All repositories on GitHub
             </ProfileLink>
             {ghRepos.isSuccess ? (

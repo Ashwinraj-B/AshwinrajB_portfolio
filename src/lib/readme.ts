@@ -10,15 +10,43 @@ export function parseRepo(url: string | null | undefined): RepoRef | null {
   return owner && repo ? { owner, repo } : null;
 }
 
-/** Fetches a repository's README straight from GitHub (default branch). Null when it has none. */
+const README_NAMES = [
+  "README.md",
+  "readme.md",
+  "Readme.md",
+  "README.markdown",
+  "README.txt",
+  "README",
+];
+const MAX_README_CHARS = 40_000;
+
+/**
+ * Fetches a repository's README straight from GitHub (default branch).
+ * Returns null when the repository has no README, and throws when GitHub could not be
+ * reached, so a temporary failure is not cached as "no README".
+ */
 export async function fetchReadme({ owner, repo }: RepoRef): Promise<string | null> {
-  for (const name of ["README.md", "readme.md", "Readme.md", "README"]) {
+  const base = `https://raw.githubusercontent.com/${owner}/${repo}/HEAD/`;
+  let reachable = false;
+  for (const name of README_NAMES) {
     try {
-      const res = await fetch(`https://raw.githubusercontent.com/${owner}/${repo}/HEAD/${name}`);
-      if (res.ok) return (await res.text()).slice(0, 40_000);
+      const res = await fetch(base + name);
+      if (res.ok) return (await res.text()).slice(0, MAX_README_CHARS);
+      if (res.status === 404) reachable = true;
     } catch {
       /* network error: try the next name */
     }
   }
-  return null;
+  // Unusual file names (README.rst, docs/README.md, ...): ask the GitHub API, which finds it.
+  try {
+    const res = await fetch(`https://api.github.com/repos/${owner}/${repo}/readme`, {
+      headers: { Accept: "application/vnd.github.raw+json" },
+    });
+    if (res.ok) return (await res.text()).slice(0, MAX_README_CHARS);
+    if (res.status === 404) return null;
+  } catch {
+    /* fall through */
+  }
+  if (reachable) return null;
+  throw new Error("GitHub could not be reached");
 }

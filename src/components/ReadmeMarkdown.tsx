@@ -1,4 +1,6 @@
 import ReactMarkdown, { type Components } from "react-markdown";
+import rehypeRaw from "rehype-raw";
+import rehypeSanitize from "rehype-sanitize";
 import remarkGfm from "remark-gfm";
 
 // Absolute URLs, protocol-relative URLs and in-page anchors are left alone.
@@ -7,7 +9,8 @@ const strip = (p: string) => p.replace(/^\.?\//, "");
 
 /**
  * Renders a GitHub README as formatted text (headings, lists, tables, code, images).
- * Raw HTML inside the README is NOT rendered, which keeps third-party content safe.
+ * Raw HTML in the README (centred logos, badges, <details>) is rendered, but sanitised with
+ * GitHub's own allow-list, so scripts, styles and event handlers are removed.
  * Relative image/link paths are pointed back at the repository.
  */
 export default function ReadmeMarkdown({
@@ -85,7 +88,11 @@ export default function ReadmeMarkdown({
 
   return (
     <div className="text-sm text-foreground/90 [&_:not(pre)>code]:rounded [&_:not(pre)>code]:bg-secondary [&_:not(pre)>code]:px-1 [&_:not(pre)>code]:py-0.5 [&_:not(pre)>code]:text-[0.85em]">
-      <ReactMarkdown remarkPlugins={[remarkGfm]} components={components}>
+      <ReactMarkdown
+        remarkPlugins={[remarkGfm]}
+        rehypePlugins={[rehypeRaw, rehypeSanitize]}
+        components={components}
+      >
         {source}
       </ReactMarkdown>
     </div>

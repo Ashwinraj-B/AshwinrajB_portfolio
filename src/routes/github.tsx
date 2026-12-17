@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { ArrowUpRight, Github, GitFork, House, Linkedin, Star } from "lucide-react";
+import { ArrowUpRight, Github, House, Linkedin, Star } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -12,17 +12,8 @@ import {
   fetchGithubRepos,
   githubTimestamp,
   githubUsername,
+  resolveGithubUrl,
 } from "@/lib/github";
-
-function dateLabel(value: string | null | undefined): string {
-  const parsed = githubTimestamp(value);
-  if (!parsed) return "Date unavailable";
-  return new Intl.DateTimeFormat("en-IN", {
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-  }).format(new Date(parsed));
-}
 
 export const Route = createFileRoute("/github")({
   head: () => ({
@@ -68,7 +59,7 @@ function GithubPage() {
     queryFn: fetchSettings,
     staleTime: 60_000,
   });
-  const profileUrl = settings.data?.github_url ?? "";
+  const profileUrl = resolveGithubUrl(settings.data?.github_url);
   const username = githubUsername(profileUrl);
   const profile = useQuery({
     queryKey: ["github-profile", username],
@@ -286,10 +277,6 @@ function GithubPage() {
                         <Star className="h-3 w-3" />
                         {repo.stargazers_count}
                       </span>
-                      <span className="inline-flex items-center gap-1">
-                        <GitFork className="h-3 w-3" />
-                        {repo.fork ? "Fork" : "Project"}
-                      </span>
                     </div>
                     <a
                       href={repo.html_url}
@@ -300,9 +287,6 @@ function GithubPage() {
                       Open repository <ArrowUpRight className="h-3 w-3" />
                     </a>
                   </div>
-                  <p className="mt-3 text-[11px] text-muted-foreground">
-                    Updated {dateLabel(repo.pushed_at)}
-                  </p>
                 </FloatingCard>
               ))}
             </div>
