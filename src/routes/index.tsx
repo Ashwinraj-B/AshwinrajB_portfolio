@@ -37,15 +37,14 @@ import {
   type MemorableImage,
 } from "@/lib/portfolio";
 import { MEDIA_BUCKET, getPublicUrl } from "@/lib/storage";
-import { fetchReadme } from "@/lib/readme";
+import { GithubSyncStatus } from "@/components/GithubSyncStatus";
 import {
-  fetchGithubProfile,
-  fetchGithubRepos,
-  externalUrl,
-  githubUsername,
-  mergeProjects,
-  resolveGithubUrl,
-} from "@/lib/github";
+  useGithubAbout,
+  useGithubProfile,
+  useGithubRepos,
+  useGithubSync,
+} from "@/hooks/useGithubSync";
+import { externalUrl, githubUsername, mergeProjects, resolveGithubUrl } from "@/lib/github";
 import { LicenseCertificationList } from "@/components/LicenseCertificationList";
 import { CtaLink, FloatingCard, FloatingSection } from "@/components/Floating";
 import { DracoFrame } from "@/components/draco/Draco";
@@ -419,29 +418,11 @@ function Home() {
   // Live from GitHub in the visitor's browser: new repositories appear without any redeploy.
   const githubUrl = resolveGithubUrl(settings.data?.github_url);
   const ghUser = githubUsername(githubUrl);
-  const ghRepos = useQuery({
-    queryKey: ["github-repos", ghUser],
-    queryFn: () => fetchGithubRepos(ghUser),
-    enabled: !!ghUser,
-    staleTime: 10 * 60 * 1000,
-    retry: false, // rate-limited or offline: fall back to the saved projects
-  });
-  const ghProfile = useQuery({
-    queryKey: ["github-profile", ghUser],
-    queryFn: () => fetchGithubProfile(ghUser),
-    enabled: !!ghUser,
-    staleTime: 10 * 60 * 1000,
-    retry: false,
-  });
-
+  const ghRepos = useGithubRepos(ghUser);
+  const ghProfile = useGithubProfile(ghUser);
   // The profile README (github.com/<user>/<user>) is GitHub's own "About" section.
-  const ghAbout = useQuery({
-    queryKey: ["github-profile-readme", ghUser],
-    queryFn: () => fetchReadme({ owner: ghUser, repo: ghUser }),
-    enabled: !!ghUser,
-    staleTime: 10 * 60 * 1000,
-    retry: false,
-  });
+  const ghAbout = useGithubAbout(ghUser);
+  const ghSync = useGithubSync([ghRepos, ghProfile, ghAbout]);
 
   const s = settings.data;
   // GitHub is the default source for the public profile; saved settings are the fallback.
@@ -1084,10 +1065,13 @@ function Home() {
               All repositories on GitHub
             </ProfileLink>
             {ghRepos.isSuccess ? (
-              <p className="mt-1 text-xs text-muted-foreground">
-                Repositories are loaded live from GitHub. Rest the pointer on a project for a second
-                to preview its README.
-              </p>
+              <>
+                <p className="mt-1 text-xs text-muted-foreground">
+                  Repositories are loaded live from GitHub. Rest the pointer on a project for a
+                  second to preview its README.
+                </p>
+                <GithubSyncStatus sync={ghSync} className="mt-1" />
+              </>
             ) : null}
           </div>
         </FloatingSection>

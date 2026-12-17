@@ -43,14 +43,40 @@ export function githubUsername(profileUrl: string | undefined | null): string {
   return m?.[1] ?? "";
 }
 
+/** A failed GitHub API call. `rateLimited` is true when the hourly anonymous quota is used up. */
+export class GithubApiError extends Error {
+  readonly status: number;
+  readonly rateLimited: boolean;
+  constructor(status: number, rateLimited: boolean) {
+    super(rateLimited ? "GitHub rate limit reached" : `GitHub API responded ${status}`);
+    this.name = "GithubApiError";
+    this.status = status;
+    this.rateLimited = rateLimited;
+  }
+}
+
+/**
+ * GET a GitHub API URL from the browser. `no-cache` makes the browser revalidate with the
+ * ETag on every call, and GitHub answers an unchanged resource with a cheap 304 that does not
+ * count against the anonymous quota, so syncing often stays free.
+ */
+async function githubApi<T>(url: string): Promise<T> {
+  const res = await fetch(url, {
+    headers: { Accept: "application/vnd.github+json" },
+    cache: "no-cache",
+  });
+  if (!res.ok) {
+    const exhausted = res.headers.get("x-ratelimit-remaining") === "0";
+    throw new GithubApiError(res.status, res.status === 429 || (res.status === 403 && exhausted));
+  }
+  return (await res.json()) as T;
+}
+
 /** Fetches the user's public repositories straight from GitHub (works from the browser; CORS is open). */
-export async function fetchGithubRepos(username: string): Promise<GithubRepo[]> {
-  const res = await fetch(
+export function fetchGithubRepos(username: string): Promise<GithubRepo[]> {
+  return githubApi<GithubRepo[]>(
     `https://api.github.com/users/${encodeURIComponent(username)}/repos?per_page=100&sort=pushed`,
-    { headers: { Accept: "application/vnd.github+json" } },
   );
-  if (!res.ok) throw new Error(`GitHub API responded ${res.status}`);
-  return (await res.json()) as GithubRepo[];
 }
 
 /** A GitHub profile as returned by the REST API (only the fields we use). */
@@ -86,12 +112,8 @@ export function externalUrl(value: string | null | undefined): string {
 }
 
 /** Fetches the public profile (bio, follower and repository counts) straight from GitHub. */
-export async function fetchGithubProfile(username: string): Promise<GithubProfile> {
-  const res = await fetch(`https://api.github.com/users/${encodeURIComponent(username)}`, {
-    headers: { Accept: "application/vnd.github+json" },
-  });
-  if (!res.ok) throw new Error(`GitHub API responded ${res.status}`);
-  return (await res.json()) as GithubProfile;
+export function fetchGithubProfile(username: string): Promise<GithubProfile> {
+  return githubApi<GithubProfile>(`https://api.github.com/users/${encodeURIComponent(username)}`);
 }
 
 const normUrl = (u: string) => u.trim().toLowerCase().replace(/\/+$/, "");

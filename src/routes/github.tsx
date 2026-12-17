@@ -6,14 +6,10 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { FloatingCard, FloatingSection } from "@/components/Floating";
 import { ThemeSwitcher } from "@/components/ThemeSwitcher";
+import { GithubSyncStatus } from "@/components/GithubSyncStatus";
+import { useGithubProfile, useGithubRepos, useGithubSync } from "@/hooks/useGithubSync";
 import { fetchSettings, portfolioKeys } from "@/lib/portfolio";
-import {
-  fetchGithubProfile,
-  fetchGithubRepos,
-  githubTimestamp,
-  githubUsername,
-  resolveGithubUrl,
-} from "@/lib/github";
+import { githubTimestamp, githubUsername, resolveGithubUrl } from "@/lib/github";
 
 export const Route = createFileRoute("/github")({
   head: () => ({
@@ -61,20 +57,9 @@ function GithubPage() {
   });
   const profileUrl = resolveGithubUrl(settings.data?.github_url);
   const username = githubUsername(profileUrl);
-  const profile = useQuery({
-    queryKey: ["github-profile", username],
-    queryFn: () => fetchGithubProfile(username),
-    enabled: Boolean(username),
-    staleTime: 30 * 60 * 1000,
-    retry: false,
-  });
-  const repositories = useQuery({
-    queryKey: ["github-repos", username],
-    queryFn: () => fetchGithubRepos(username),
-    enabled: Boolean(username),
-    staleTime: 30 * 60 * 1000,
-    retry: false,
-  });
+  const profile = useGithubProfile(username);
+  const repositories = useGithubRepos(username);
+  const sync = useGithubSync([profile, repositories]);
   const latestRepos = [...(repositories.data ?? [])]
     .filter((repo) => !repo.fork && !repo.archived)
     .sort((a, b) => githubTimestamp(b.pushed_at) - githubTimestamp(a.pushed_at))
@@ -309,6 +294,8 @@ function GithubPage() {
             </a>
           ) : null}
         </FloatingSection>
+
+        <GithubSyncStatus sync={sync} />
 
         <div className="flex flex-wrap items-center justify-between gap-3">
           <Link to="/" className="text-sm text-link hover:underline">
