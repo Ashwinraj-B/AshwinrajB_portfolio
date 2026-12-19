@@ -17,6 +17,7 @@ import { DracoClose } from "@/components/draco/Draco";
 import { PopupSurface } from "@/components/Floating";
 import { usePopupClass } from "@/hooks/usePopupClass";
 import { useDragon } from "@/hooks/useDragon";
+import { useEscapeClose } from "@/hooks/useEscapeClose";
 import { cn } from "@/lib/utils";
 import { HOVER_POPUP_CLOSE_DELAY_MS, HOVER_POPUP_DELAY_MS } from "@/lib/ui";
 
@@ -121,6 +122,7 @@ export function ReadmeButton({ repoUrl, title }: { repoUrl: string; title: strin
   const repo = parseRepo(repoUrl);
   const dragon = useDragon();
   const [open, setOpen] = useState(false);
+  useEscapeClose(open, () => setOpen(false));
   if (!repo) return null;
   return (
     <Dialog open={open} onOpenChange={setOpen}>

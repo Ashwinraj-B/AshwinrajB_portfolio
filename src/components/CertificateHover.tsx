@@ -13,6 +13,7 @@ import {
 import { DracoClose } from "@/components/draco/Draco";
 import { PopupSurface } from "@/components/Floating";
 import { useDragon } from "@/hooks/useDragon";
+import { useEscapeClose } from "@/hooks/useEscapeClose";
 import { usePopupClass } from "@/hooks/usePopupClass";
 import { cn } from "@/lib/utils";
 import { HOVER_POPUP_CLOSE_DELAY_MS, HOVER_POPUP_DELAY_MS } from "@/lib/ui";
@@ -131,6 +132,7 @@ export function CertificateHover({
 export function CertificatePreviewButton(info: CertificateInfo) {
   const dragon = useDragon();
   const [open, setOpen] = useState(false);
+  useEscapeClose(open, () => setOpen(false));
   const hasFile = Boolean(info.previewUrl || info.fileUrl);
   return (
     <Dialog open={open} onOpenChange={setOpen}>
