@@ -76,13 +76,13 @@ const LazyMemoryGallery = lazy(() =>
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Ashwinraj B — AI & Data Science Engineer Portfolio" },
+      { title: "Ashwinraj B — AI & Data Science Portfolio" },
       {
         name: "description",
         content:
-          "Portfolio of Ashwinraj B: AI & Data Science student, Corizo and IIT Patna intern, building ML systems, Android apps and the #100ProjectsChallenge.",
+          "Portfolio of Ashwinraj B: AI & Data Science student and intern building ML systems, Android apps and the #100ProjectsChallenge.",
       },
-      { property: "og:title", content: "Ashwinraj B — AI & Data Science Engineer Portfolio" },
+      { property: "og:title", content: "Ashwinraj B — AI & Data Science Portfolio" },
       {
         property: "og:description",
         content:
@@ -93,7 +93,7 @@ export const Route = createFileRoute("/")({
       { property: "og:image", content: "https://ashwinraj-b.vercel.app/images/hero-bg.jpg" },
       { property: "og:image:alt", content: "Ashwinraj B portfolio" },
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:title", content: "Ashwinraj B — AI & Data Science Engineer Portfolio" },
+      { name: "twitter:title", content: "Ashwinraj B — AI & Data Science Portfolio" },
       {
         name: "twitter:description",
         content:
