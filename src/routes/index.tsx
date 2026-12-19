@@ -437,7 +437,9 @@ function Home() {
   const twitterHandle = gh?.twitter_username?.trim() || "";
   const company = gh?.company?.trim() || "";
   const joinedYear = gh?.created_at ? new Date(gh.created_at).getFullYear() : null;
-  const profileReadme = ghAbout.data?.trim() || "";
+  // About: the LinkedIn text (saved from the LinkedIn import) first; GitHub only fills in when it is empty.
+  const linkedinAbout = s?.about?.trim() || "";
+  const profileReadme = linkedinAbout ? "" : ghAbout.data?.trim() || "";
   const linkedinUrl = getLinkedInProfileUrl(s?.linkedin_url);
   const heroImage = s?.hero_image_path ? getPublicUrl(MEDIA_BUCKET, s.hero_image_path) : "";
 
@@ -449,8 +451,7 @@ function Home() {
   const homeMemories = (memories.data ?? []).slice(0, 5);
   const allProjects = mergeProjects(projects.data ?? [], ghRepos.data, ghUser).slice(0, 5);
   const categories = Array.from(new Set(homeSkills.map((k) => k.category)));
-  // About: the GitHub profile README, then the GitHub bio, then the saved (LinkedIn) text.
-  const aboutText = gh?.bio?.trim() || s?.about?.trim() || "";
+  const aboutText = linkedinAbout || gh?.bio?.trim() || "";
   const hasAbout = Boolean(profileReadme || aboutText);
   const totalStars = (ghRepos.data ?? []).reduce(
     (n, r) => n + (r.fork ? 0 : r.stargazers_count),
